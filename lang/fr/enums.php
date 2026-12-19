@@ -17,7 +17,7 @@ return [
         'draft' => 'Brouillon',
         'submitted' => 'Soumis',
         'in_review' => 'En traitement',
-        'incomplete' => 'Pièce manquante',
+        'incomplete' => 'À compléter',
         'awaiting_payment' => 'En attente de paiement',
         'validated' => 'Validé',
         'rejected' => 'Refusé',

@@ -17,7 +17,7 @@ return [
         'draft' => 'Draft',
         'submitted' => 'Submitted',
         'in_review' => 'In review',
-        'incomplete' => 'Missing document',
+        'incomplete' => 'To be completed',
         'awaiting_payment' => 'Awaiting payment',
         'validated' => 'Validated',
         'rejected' => 'Rejected',

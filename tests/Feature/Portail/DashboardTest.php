@@ -103,10 +103,10 @@ test('les indicateurs et leurs sous-textes suivent les dossiers, au singulier et
     foreach ([BscStatus::Submitted, BscStatus::InReview, BscStatus::Incomplete, BscStatus::AwaitingPayment, BscStatus::Validated, BscStatus::Rejected, BscStatus::Cancelled] as $status) {
         ($this->make)(BscRequest::class, ['status' => $status]);
     }
-    expect(($this->kpi)('BSC en traitement'))->toBe([4, 'Dont 1 en attente de pièce']);
+    expect(($this->kpi)('BSC en traitement'))->toBe([4, 'Dont 1 à compléter']);
     ($this->make)(BscRequest::class, ['status' => BscStatus::Incomplete]);
-    expect(($this->kpi)('BSC en traitement'))->toBe([5, 'Dont 2 en attente de pièce'])
-        ->and(($this->kpi)('BSCs in progress', SPACE_EN))->toBe([5, 'Including 2 awaiting a document']);
+    expect(($this->kpi)('BSC en traitement'))->toBe([5, 'Dont 2 à compléter'])
+        ->and(($this->kpi)('BSCs in progress', SPACE_EN))->toBe([5, 'Including 2 to be completed']);
 
     ($this->make)(DutDocument::class, ['status' => DutStatus::InTransit]);
     expect(($this->kpi)('DUT émis ce mois-ci'))->toBe([1, '1 voyage en cours']);
@@ -175,7 +175,7 @@ test('les cinq dossiers les plus récents sont réunis par date, avec leur badge
         'PARC-2026-70005', 'Parc de stationnement · 1 camion', '13 déc. 2026', 'st--draft', 'Brouillon',
         'DUT-2026-70002', 'Abidjan → Bouaké', '12 déc. 2026', 'st--ok', 'Émis',
         'ESC-2026-70003', 'Escorte convoi CV-7003 · Abidjan → Bouaké', '11 déc. 2026', 'st--wait', 'À confirmer',
-        'BSC-2026-70001', 'Riz en sacs · Anvers → Abidjan', '10 déc. 2026', 'st--wait', 'Pièce manquante',
+        'BSC-2026-70001', 'Riz en sacs · Anvers → Abidjan', '10 déc. 2026', 'st--wait', 'À compléter',
     ], false)->assertDontSee('BSC-2026-60000')->getContent();
 
     preg_match_all('~<td class="ref"><a href="([^"]+)"~', $html, $links);
@@ -360,7 +360,7 @@ test('les dossiers de démonstration donnent les chiffres attendus', function ()
     $this->actingAs(User::firstWhere('email', 'aminata.kone@societe-demo.example'));
 
     $this->get(ESPACE)->assertSee('Bonjour, Aminata')->assertSee('Société Démo SA · Importateur');
-    expect(($this->kpi)('BSC en traitement'))->toBe([2, 'Dont 1 en attente de pièce'])
+    expect(($this->kpi)('BSC en traitement'))->toBe([2, 'Dont 1 à compléter'])
         ->and(($this->kpi)('Convois en route'))->toBe([2, '9 camions suivis'])
         ->and(($this->kpi)('Demandes de terrain'))->toBe([2, 'Dont 1 à confirmer']);
 });

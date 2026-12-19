@@ -58,7 +58,7 @@ components:
         status:
           type: string
           enum: [draft, submitted, in_review, incomplete, awaiting_payment, validated, rejected, cancelled]
-        status_label: { type: string, example: Pièce manquante }
+        status_label: { type: string, example: À compléter }
         vessel_name: { type: string }
         bill_of_lading: { type: string }
         port_of_loading: { type: string, example: BEANR }
@@ -151,6 +151,26 @@ paths:
       responses:
         '200': { description: Soumis }
         '409': { description: Transition impossible, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /bsc/{uuid}/duplicate:
+    post:
+      summary: Refaire une demande refusée (nouveau brouillon)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_uuid]
+              properties:
+                client_uuid: { type: string, format: uuid, description: Nouveau pour chaque copie ; le même renvoie le même brouillon }
+      responses:
+        '200': { description: Brouillon déjà créé avec ce client_uuid, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/BscRequest' } } } } } }
+        '201': { description: Nouveau brouillon, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/BscRequest' } } } } } }
+        '404': { description: Dossier d'une autre structure, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: Dossier non refusé (bsc.not_rejected), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: client_uuid absent ou invalide, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /convoys/{uuid}/positions:
     get:
       summary: Positions d'un convoi depuis une date

@@ -24,7 +24,7 @@
 
     <section class="ep-grid">
         <h2 class="ep-h3">status-badge</h2>
-        <div class="ep-chips">@foreach (['ok' => 'Validé', 'wait' => 'Pièce manquante', 'info' => 'En traitement', 'draft' => 'Brouillon'] as $color => $label)<x-portail.status-badge :color="$color" :label="$label" />@endforeach</div>
+        <div class="ep-chips">@foreach (['ok' => 'Validé', 'wait' => 'À compléter', 'info' => 'En traitement', 'draft' => 'Brouillon'] as $color => $label)<x-portail.status-badge :color="$color" :label="$label" />@endforeach</div>
     </section>
 
     <section class="ep-grid">
@@ -34,7 +34,7 @@
 
     <section class="ep-grid">
         <h2 class="ep-h3">kpi</h2>
-        <div class="ep-grid ep-g4"><x-portail.kpi href="#" label="BSC en traitement" value="3" note="Dont 1 en attente de pièce" /><x-portail.kpi label="Distance parcourue ce mois-ci" value="8 420" unit="km" note="Tous convois confondus" /></div>
+        <div class="ep-grid ep-g4"><x-portail.kpi href="#" label="BSC en traitement" value="3" note="Dont 1 à compléter" /><x-portail.kpi label="Distance parcourue ce mois-ci" value="8 420" unit="km" note="Tous convois confondus" /></div>
     </section>
 
     <section class="ep-grid">

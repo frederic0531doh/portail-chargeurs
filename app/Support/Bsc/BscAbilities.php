@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
  */
 final class BscAbilities
 {
-    /** @return array{can_edit: bool, can_submit: bool, can_cancel: bool, can_pay: bool, can_download_pdf: bool} */
+    /** @return array{can_edit: bool, can_submit: bool, can_cancel: bool, can_pay: bool, can_download_pdf: bool, can_duplicate: bool} */
     public static function for(?User $user, BscRequest $bsc): array
     {
         $gate = Gate::forUser($user);
@@ -24,6 +24,7 @@ final class BscAbilities
             'can_cancel' => $bsc->status->canTransitionTo(BscStatus::Cancelled) && $gate->allows('cancel', $bsc),
             'can_pay' => $bsc->amountDue() !== null && $gate->allows('pay', $bsc),
             'can_download_pdf' => $bsc->status === BscStatus::Validated && $bsc->pdf_path !== null && $gate->allows('view', $bsc),
+            'can_duplicate' => $bsc->status === BscStatus::Rejected && $gate->allows('duplicate', $bsc),
         ];
     }
 }

@@ -59,6 +59,7 @@ return [
     'bsc' => [
         'open' => 'Ouvrir le dossier',
         'amount' => 'Montant à payer : :amount',
+        'no_fee' => 'Aucun frais n’est à payer pour ce dossier.',
         'to_review' => ['title' => 'BSC à instruire', 'body' => 'Le dossier :reference a été envoyé et attend votre contrôle.'],
         'incomplete' => ['title' => 'BSC à compléter', 'body' => 'L’OIC demande un complément pour le dossier :reference.'],
         'awaiting_payment' => ['title' => 'BSC à payer', 'body' => 'Le dossier :reference a été contrôlé. Il sera validé après votre paiement.'],

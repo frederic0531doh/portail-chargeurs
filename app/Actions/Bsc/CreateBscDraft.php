@@ -23,8 +23,11 @@ class CreateBscDraft
         return ['client_uuid' => ['sometimes', 'nullable', 'uuid'], ...BscFields::rules()];
     }
 
-    /** @param  array<string, mixed>  $data */
-    public function handle(Organization $organization, User $user, array $data = []): BscRequest
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  BscRequest|null  $copiedFrom  dossier d'origine, inscrit au journal (DuplicateBscRequest)
+     */
+    public function handle(Organization $organization, User $user, array $data = [], ?BscRequest $copiedFrom = null): BscRequest
     {
         Gate::forUser($user)->authorize('draft', $organization);
 
@@ -37,12 +40,12 @@ class CreateBscDraft
         }
 
         try {
-            return DB::transaction(function () use ($organization, $user, $data, $clientUuid) {
+            return DB::transaction(function () use ($organization, $user, $data, $clientUuid, $copiedFrom) {
                 $bsc = new BscRequest([...$data, 'client_uuid' => $clientUuid]);
                 $bsc->organization()->associate($organization);
                 $bsc->creator()->associate($user);
                 $bsc->save();
-                $bsc->logActivity('bsc_request.created', by: $user);
+                $bsc->logActivity('bsc_request.created', $copiedFrom ? ['copied_from' => $copiedFrom->reference] : [], $user);
 
                 return $bsc;
             });

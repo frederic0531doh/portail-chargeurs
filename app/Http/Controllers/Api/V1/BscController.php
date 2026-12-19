@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Bsc\CancelBscRequest;
 use App\Actions\Bsc\CreateBscDraft;
+use App\Actions\Bsc\DuplicateBscRequest;
 use App\Actions\Bsc\SubmitBscRequest;
 use App\Actions\Bsc\UpdateBscDraft;
 use App\Enums\BscStatus;
@@ -78,6 +79,18 @@ class BscController extends Controller
     public function cancel(Request $request, BscRequest $bsc, CancelBscRequest $cancel): BscDetailResource
     {
         return $this->detail($cancel->handle($bsc, $request->user()));
+    }
+
+    /**
+     * Refait une demande refusée : nouveau brouillon (201) avec les informations déjà saisies, sans les pièces, ou
+     * brouillon déjà créé avec le même `client_uuid` (200).
+     */
+    public function duplicate(Request $request, BscRequest $bsc, DuplicateBscRequest $duplicate): JsonResponse
+    {
+        $clientUuid = $request->validate(['client_uuid' => ['required', 'uuid']])['client_uuid'];
+        $draft = $duplicate->handle($bsc, $request->user(), $clientUuid);
+
+        return $this->detail($draft)->response()->setStatusCode($draft->wasRecentlyCreated ? 201 : 200);
     }
 
     /** Changements de statut, du plus récent au plus ancien. */

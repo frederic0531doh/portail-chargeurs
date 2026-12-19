@@ -1,12 +1,14 @@
 <?php
 
 use App\Actions\Bsc\CorrectBscFees;
+use App\Actions\Bsc\ValidateBscRequest;
 use App\Actions\Payment\StartPayment;
 use App\Enums\BscFeeDecision;
 use App\Enums\BscStatus;
 use App\Enums\GuceStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\StaffRole;
+use App\Events\BscStatusChanged;
 use App\Events\PaymentToRegularize;
 use App\Exceptions\ActionRefused;
 use App\Models\ActivityLog;
@@ -26,6 +28,7 @@ use Database\Seeders\CatalogSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -323,3 +326,37 @@ test('l’écran du chargeur et l’API montrent le nouveau montant et le paieme
     ($this->correct)(null, 30000, 'Secret interne');
     $this->actingAs($this->owner)->get($page)->assertOk()->assertSee('Sans frais')->assertDontSee('/paiement"', false)->assertDontSee('Secret interne');
 });
+
+test('l’e-mail « BSC validé » ne dit « aucun frais » que pour un dossier sans frais', function (Closure $validate, bool $mentioned) {
+    Notification::fake();
+    $validate->call($this);
+    expect($this->bsc->fresh()->status)->toBe(BscStatus::Validated);
+
+    Notification::assertSentTo($this->owner, BscStatusUpdated::class, function (BscStatusUpdated $sent) use ($mentioned) {
+        if ($sent->status !== BscStatus::Validated) {
+            return false;
+        }
+
+        $notification = new BscStatusUpdated($sent->bsc->fresh(), $sent->status); // relu en base, comme dans la file
+
+        foreach (['fr' => 'Aucun frais n’est à payer pour ce dossier.', 'en' => 'No fee is due for this file.'] as $locale => $sentence) {
+            app()->setLocale($locale);
+            expect(in_array($sentence, $notification->toMail($this->owner)->introLines, true))->toBe($mentioned)
+                ->and($notification->toArray($this->owner)['body'])->not->toContain($sentence)
+                ->and($notification->toPush($this->owner)->body)->not->toContain($sentence);
+        }
+
+        return true;
+    });
+})->with([
+    'sans frais dès la validation' => [function () {
+        $this->bsc->forceFill(['status' => BscStatus::InReview, 'fee_decision' => null, 'amount_xof' => null])->save();
+        app(ValidateBscRequest::class)->handle($this->bsc, $this->officer, BscFeeDecision::Waived);
+    }, true],
+    'sans frais après une correction' => [fn () => ($this->correct)(null), true],
+    'payé' => [fn () => ($this->announce)(($this->start)())->assertOk(), false],
+    'décision nulle' => [function () {
+        $this->bsc->forceFill(['status' => BscStatus::Validated, 'fee_decision' => null, 'amount_xof' => null])->save();
+        BscStatusChanged::dispatch($this->bsc);
+    }, false],
+]);

@@ -59,6 +59,7 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
             Route::put('/etape/{step}', 'update')->where('step', '[12]')->name('update');
             Route::post('/envoi', 'submit')->name('submit');
             Route::post('/annulation', 'cancel')->name('cancel');
+            Route::post('/nouvelle-demande', 'duplicate')->name('duplicate');
             Route::post('/paiement', 'pay')->name('pay');
 
             Route::controller(BscFileController::class)->group(function () {

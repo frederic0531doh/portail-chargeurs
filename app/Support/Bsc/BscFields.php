@@ -5,6 +5,7 @@ namespace App\Support\Bsc;
 use App\Enums\Packaging;
 use App\Models\BscRequest;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -123,6 +124,28 @@ final class BscFields
             'eta' => $bsc->eta?->format('Y-m-d'),
             'packaging' => $bsc->packaging?->value,
         ];
+    }
+
+    /**
+     * Valeurs à reprendre dans une nouvelle demande. Une arrivée prévue passée et toute valeur que les règles actuelles
+     * refusent sont laissées de côté : le chargeur les ressaisit.
+     *
+     * @return array<string, mixed>
+     */
+    public static function reusable(BscRequest $bsc): array
+    {
+        $values = self::normalize(self::values($bsc));
+
+        if ($values['eta'] !== null && $values['eta'] < now(config('portail.timezone'))->format('Y-m-d')) {
+            unset($values['eta']);
+        }
+
+        $invalid = array_map(
+            fn (string $key) => Str::before($key, '.'), // container_numbers.3
+            Validator::make($values, self::rules())->errors()->keys(),
+        );
+
+        return Arr::except($values, $invalid);
     }
 
     /** @return list<string> champs exigés et encore vides */

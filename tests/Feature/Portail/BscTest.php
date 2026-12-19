@@ -2,6 +2,7 @@
 
 use App\Enums\BscFeeDecision;
 use App\Enums\BscStatus;
+use App\Enums\GuceStatus;
 use App\Enums\OrganizationRole;
 use App\Enums\PaymentStatus;
 use App\Enums\ReviewStatus;
@@ -167,7 +168,7 @@ test('un dossier d’une autre structure est introuvable, dans les pages et dans
     foreach (['', '/etape/1', '/pdf', "/pieces/{$document->uuid}"] as $path) {
         $this->get(BSC_URL."/{$other->uuid}{$path}")->assertNotFound();
     }
-    foreach (['envoi', 'annulation', 'paiement', 'pieces'] as $path) {
+    foreach (['envoi', 'annulation', 'paiement', 'pieces', 'nouvelle-demande'] as $path) {
         $this->post(BSC_URL."/{$other->uuid}/{$path}")->assertNotFound();
     }
     $this->put(BSC_URL."/{$other->uuid}/etape/1", ['vessel_name' => 'Pirate'])->assertNotFound();
@@ -232,8 +233,8 @@ test('la fiche explique chaque statut et n’offre que les actions possibles', f
     'à payer' => [BscStatus::AwaitingPayment, ['fee_decision' => 'charged', 'amount_xof' => 25000], ["25\u{00A0}000\u{00A0}FCFA", '/paiement"'], ['/etape/', 'Sans frais']],
     'validé sans frais, PDF en préparation' => [BscStatus::Validated, ['fee_decision' => 'waived'], ['Sans frais', 'en cours de préparation'], ['FCFA', '/pdf?', '/paiement"']],
     'validé avant la décision de frais' => [BscStatus::Validated, [], ['Aucune décision de frais enregistrée'], ['Sans frais']],
-    'refusé' => [BscStatus::Rejected, ['rejection_reason' => 'Doublon du dossier'], ['Doublon du dossier'], ['/etape/', '/annulation"']],
-    'annulé' => [BscStatus::Cancelled, [], ['est annulée'], ['/etape/', '/annulation"']],
+    'refusé' => [BscStatus::Rejected, ['rejection_reason' => 'Doublon du dossier'], ['Doublon du dossier', '/nouvelle-demande"', 'Refaire une demande', 'Contacter l’OIC'], ['/etape/', '/annulation"']],
+    'annulé' => [BscStatus::Cancelled, [], ['est annulée'], ['/etape/', '/annulation"', '/nouvelle-demande"']],
 ]);
 
 test('l’historique donne l’origine et le motif, jamais le nom d’un agent', function () {
@@ -243,8 +244,63 @@ test('l’historique donne l’origine et le motif, jamais le nom d’un agent',
     $bsc->transitionTo(BscStatus::InReview, $agent);
     $bsc->transitionTo(BscStatus::Incomplete, $agent, 'Facture absente');
 
-    $this->get(BSC_URL."/{$bsc->uuid}")->assertSeeInOrder(['Historique', 'Pièce manquante', 'OIC', 'Facture absente', 'En traitement', 'Soumis', 'Votre structure', 'Demande créée'])
+    $this->get(BSC_URL."/{$bsc->uuid}")->assertSeeInOrder(['Historique', 'À compléter', 'OIC', 'Facture absente', 'En traitement', 'Soumis', 'Votre structure', 'Demande créée'])
         ->assertDontSee('Agent Secret');
+});
+
+test('un échec de transmission au GUCE se lit « en cours » chez le chargeur', function () {
+    $bsc = ($this->at)(BscStatus::Validated, ['guce_status' => GuceStatus::Failed]);
+
+    $this->get(BSC_URL."/{$bsc->uuid}")->assertSee('Transmission en cours')->assertDontSee('Transmission en échec');
+    $this->get(BSC_URL_EN."/{$bsc->uuid}")->assertSee(__('enums.guce_status.pending', locale: 'en'))->assertDontSee(__('enums.guce_status.failed', locale: 'en'));
+});
+
+test('un BSC refusé se refait : nouveau brouillon à l’étape 1, informations reprises et message', function (string $base, string $message) {
+    $bsc = ($this->at)(BscStatus::Rejected, ['rejection_reason' => 'Doublon', 'eta' => '2026-12-18']);
+    ($this->as)(OrganizationRole::Agent);
+    preg_match('~/nouvelle-demande".*?name="cle" value="([^"]+)"~s', $this->get("{$base}/{$bsc->uuid}")->assertOk()->getContent(), $found);
+
+    $response = $this->post("{$base}/{$bsc->uuid}/nouvelle-demande", ['cle' => $found[1]]);
+
+    $draft = BscRequest::query()->whereKeyNot($bsc->id)->sole();
+    $response->assertRedirect("{$base}/{$draft->uuid}/etape/1");
+    $this->get("{$base}/{$draft->uuid}/etape/1")->assertOk()->assertSee($message)->assertSee($bsc->reference)->assertSee('value="Navire de test"', false)
+        ->assertSee('name="eta"', false)->assertDontSee('2026-12-18')->assertDontSee('portail.');
+    expect($draft->status)->toBe(BscStatus::Draft)->and($draft->documents()->count())->toBe(0)->and($bsc->fresh()->status)->toBe(BscStatus::Rejected);
+})->with([[BSC_URL, 'les pièces sont à joindre de nouveau'], [BSC_URL_EN, 'documents must be attached again']]);
+
+test('le même formulaire « Refaire une demande » ramène à la copie, même si elle n’est plus modifiable', function () {
+    $bsc = ($this->at)(BscStatus::Rejected);
+    $again = fn () => $this->post(BSC_URL."/{$bsc->uuid}/nouvelle-demande", ['cle' => '0b6f3f0e-5a43-4d8e-9c1b-2f7d5a1c9e10']);
+
+    $again();
+    $draft = BscRequest::query()->whereKeyNot($bsc->id)->sole();
+    $again()->assertRedirect(BSC_URL."/{$draft->uuid}/etape/1")->assertSessionHas('info')->assertSessionMissing('success');
+
+    $draft->forceFill(['status' => BscStatus::Submitted])->save();
+    $again()->assertRedirect(BSC_URL."/{$draft->uuid}");
+    $this->get(BSC_URL."/{$draft->uuid}")->assertOk()->assertSee('ne peut plus être modifié')->assertSee($draft->reference);
+    $this->assertDatabaseCount('bsc_requests', 2);
+});
+
+test('seul un BSC refusé se refait, avec une clé', function () {
+    $submitted = ($this->at)(BscStatus::Submitted);
+    $rejected = ($this->at)(BscStatus::Rejected);
+
+    $this->post(BSC_URL."/{$submitted->uuid}/nouvelle-demande", ['cle' => (string) Str::uuid()])
+        ->assertSessionHas('error', __('domain.bsc_not_rejected', ['status' => 'Soumis']));
+    $this->post(BSC_URL."/{$rejected->uuid}/nouvelle-demande")->assertSessionHasErrors('cle');
+    $this->assertDatabaseCount('bsc_requests', 2);
+});
+
+test('suspendue, une structure lit pourquoi elle ne peut pas refaire sa demande', function () {
+    $bsc = ($this->at)(BscStatus::Rejected, ['rejection_reason' => 'Doublon']);
+    $this->organization->forceFill(['verification_status' => VerificationStatus::Suspended])->save();
+    $this->actingAs($this->user->fresh());
+
+    $this->get(BSC_URL."/{$bsc->uuid}")->assertOk()->assertSee('Doublon')->assertSee('ne peut être ni modifié')->assertDontSee('/nouvelle-demande"', false)->assertDontSee('Refaire une demande');
+    $this->post(BSC_URL."/{$bsc->uuid}/nouvelle-demande", ['cle' => (string) Str::uuid()])->assertForbidden();
+    $this->assertDatabaseCount('bsc_requests', 1);
 });
 
 test('le lien de l’e-mail ouvre le dossier', function () {

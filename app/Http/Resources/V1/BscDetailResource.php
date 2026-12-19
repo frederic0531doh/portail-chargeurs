@@ -15,6 +15,7 @@ class BscDetailResource extends BscResource
     public function toArray(Request $request): array
     {
         $required = app(RequiredDocuments::class);
+        $guceStatus = $this->guceStatusForShipper();
 
         return [
             ...parent::toArray($request),
@@ -25,9 +26,9 @@ class BscDetailResource extends BscResource
             ],
             'documents' => BscDocumentResource::collection($this->documents),
             'payment' => $this->latestPayment ? new PaymentResource($this->latestPayment->setRelation('payable', $this->resource)) : null,
-            'guce' => $this->guce_status ? [
-                'status' => $this->guce_status->value,
-                'status_label' => $this->guce_status->label(),
+            'guce' => $guceStatus ? [
+                'status' => $guceStatus->value,
+                'status_label' => $guceStatus->label(),
                 'reference' => $this->guce_reference,
             ] : null,
         ];

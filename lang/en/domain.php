@@ -35,6 +35,7 @@ return [
     'bsc_fee_not_correctable' => 'This BSC is “:status”: its fees can only be corrected while it is awaiting payment.',
     'bsc_fee_outdated' => 'The amount of this BSC has changed in the meantime. Reload the page before correcting it.',
     'bsc_not_validated' => 'The document is only available once the BSC is approved.',
+    'bsc_not_rejected' => 'This BSC is “:status”: only a rejected request can be made again.',
     'bsc_pdf_pending' => 'The document is being prepared. Try again in a moment.',
     'bsc_guce_not_failed' => 'The GUCE transmission has not failed: there is nothing to retry.',
     'file_type' => 'The file must be a valid PDF, JPG or PNG document.',

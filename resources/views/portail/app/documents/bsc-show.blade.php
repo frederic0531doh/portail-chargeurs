@@ -30,6 +30,7 @@
             <x-portail.status-badge :status="$status" />
             <h2 class="ep-h3" id="suite">{{ __('portail.bsc.next')[$status->value] }}</h2>
             @if (filled($reason))<p class="dc-reason">{{ __('portail.dashboard.reason', ['reason' => $reason]) }}</p>@endif
+            @if ($can['can_duplicate'])<p class="ep-txt" id="refaire">{{ __('portail.bsc.duplicate_text') }}</p>@endif
             @if ($status === BscStatus::AwaitingPayment)
                 <p class="ep-txt">{{ __('portail.bsc.fees.due') }} <b>{{ $screen->fee($bsc) }}</b></p>
                 @if ($payment?->status === PaymentStatus::Failed)<p class="dc-refusal">{{ __('portail.bsc.payment.failed') }}</p>@endif
@@ -55,6 +56,14 @@
             @endif
             @if ($pdfReady)
                 <x-portail.pill :href="$screen->fileUrl('app.bsc.pdf', $bsc)" icon="download">{{ __('portail.bsc.actions.download_bsc') }}</x-portail.pill>
+            @endif
+            @if ($can['can_duplicate'])
+                <form method="post" action="{{ route('app.bsc.duplicate', $bsc) }}" data-once>
+                    @csrf
+                    {{-- Reconnaît un formulaire envoyé deux fois : un seul brouillon est créé. --}}
+                    <input type="hidden" name="cle" value="{{ Str::uuid() }}" autocomplete="off">
+                    <x-portail.pill type="submit" icon="arrow" aria-describedby="refaire">{{ __('portail.bsc.actions.duplicate') }}</x-portail.pill>
+                </form>
             @endif
             @if ($status === BscStatus::Rejected)
                 <x-portail.pill variant="line" :href="route('help')">{{ __('portail.help.contact') }}</x-portail.pill>
@@ -110,7 +119,7 @@
                     <h2 class="ep-h4" id="validation">{{ $steps[4] }}</h2>
                     <dl class="dc-dl">
                         @if ($bsc->validated_at)<dt>{{ __('portail.bsc.validated_at') }}</dt><dd>{{ BscScreen::moment($bsc->validated_at) }}</dd>@endif
-                        @if ($bsc->guce_status)<dt>{{ __('portail.bsc.guce') }}</dt><dd>{{ $bsc->guce_status->label() }}</dd>@endif
+                        @if ($guceStatus = $bsc->guceStatusForShipper())<dt>{{ __('portail.bsc.guce') }}</dt><dd>{{ $guceStatus->label() }}</dd>@endif
                         @if ($bsc->guce_reference)<dt>{{ __('portail.bsc.guce_reference') }}</dt><dd>{{ $bsc->guce_reference }}</dd>@endif
                     </dl>
                 </section>

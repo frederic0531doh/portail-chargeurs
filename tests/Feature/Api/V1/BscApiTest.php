@@ -5,6 +5,7 @@ use App\Actions\Bsc\RequestBscComplement;
 use App\Actions\Bsc\TakeBscRequest;
 use App\Enums\BscDocumentKind;
 use App\Enums\BscStatus;
+use App\Enums\GuceStatus;
 use App\Enums\OrganizationRole;
 use App\Enums\ReviewStatus;
 use App\Enums\StaffRole;
@@ -37,7 +38,7 @@ test('tous les points d’accès refusent un invité', function (string $method,
 
     $this->json($method, '/api/v1'.$path)->assertUnauthorized()->assertJsonPath('code', 'auth.unauthenticated');
 })->with([
-    ['GET', '/bsc'], ['POST', '/bsc'], ['GET', '/bsc/{bsc}'], ['PATCH', '/bsc/{bsc}'], ['POST', '/bsc/{bsc}/submit'], ['POST', '/bsc/{bsc}/cancel'],
+    ['GET', '/bsc'], ['POST', '/bsc'], ['GET', '/bsc/{bsc}'], ['PATCH', '/bsc/{bsc}'], ['POST', '/bsc/{bsc}/submit'], ['POST', '/bsc/{bsc}/cancel'], ['POST', '/bsc/{bsc}/duplicate'],
     ['POST', '/bsc/{bsc}/documents'], ['GET', '/bsc/{bsc}/documents/{document}/download'], ['DELETE', '/bsc/{bsc}/documents/{document}'],
     ['GET', '/bsc/{bsc}/history'], ['GET', '/bsc/{bsc}/pdf'], ['GET', '/bsc/{bsc}/pdf/download'],
     ['POST', '/payments'], ['GET', '/payments/{uuid}'], ['GET', '/payments/{uuid}/receipt'], ['GET', '/payments/{uuid}/receipt/download'],
@@ -57,7 +58,7 @@ test('un dossier d’une autre structure n’existe pas, quel que soit le point 
 
     foreach ([
         fn () => $this->getJson($base), fn () => $this->patchJson($base, ['eta' => 'faux']), fn () => $this->postJson("{$base}/submit"),
-        fn () => $this->postJson("{$base}/cancel"), fn () => $this->postJson("{$base}/documents"), fn () => $this->deleteJson("{$base}/documents/{$document->uuid}"),
+        fn () => $this->postJson("{$base}/cancel"), fn () => $this->postJson("{$base}/duplicate"), fn () => $this->postJson("{$base}/documents"), fn () => $this->deleteJson("{$base}/documents/{$document->uuid}"),
         fn () => $this->getJson("{$base}/history"), fn () => $this->getJson("{$base}/pdf"), fn () => $this->getJson($links['document']), fn () => $this->getJson($links['pdf']),
     ] as $call) {
         $call()->assertNotFound()->assertJsonPath('code', 'not_found');
@@ -89,7 +90,7 @@ test('créer un brouillon vide ou partiel ; les champs réservés à l’OIC son
         ->assertJsonPath('data.amount_xof', null)->assertJsonPath('data.fee_decision', null)->assertJsonPath('data.guce', null)
         ->assertJsonPath('data.missing_documents', ['bill_of_lading', 'commercial_invoice'])
         ->assertJsonPath('data.required_documents.unspecified', ['[Autres pièces à confirmer par l’OIC]'])
-        ->assertJsonPath('data.actions', ['can_edit' => true, 'can_submit' => true, 'can_cancel' => true, 'can_pay' => false, 'can_download_pdf' => false]);
+        ->assertJsonPath('data.actions', ['can_edit' => true, 'can_submit' => true, 'can_cancel' => true, 'can_pay' => false, 'can_download_pdf' => false, 'can_duplicate' => false]);
 
     expect($response->json('data.missing_fields'))->toContain('eta')->not->toContain('vessel_name')
         ->and(BscRequest::query()->latest('id')->first())->organization_id->toBe($this->organization->id)->assigned_to->toBeNull()
@@ -273,7 +274,7 @@ test('historique : origine du changement, jamais le nom de l’agent', function 
     app(RequestBscComplement::class)->handle($bsc, $officer, 'Facture illisible');
 
     $this->getJson("/api/v1/bsc/{$bsc->uuid}/history")->assertOk()->assertJsonCount(3, 'data')->assertDontSee('Agent Secret')
-        ->assertJsonPath('data.0.to', 'incomplete')->assertJsonPath('data.0.to_label', 'Pièce manquante')->assertJsonPath('data.0.by', 'oic')->assertJsonPath('data.0.comment', 'Facture illisible')
+        ->assertJsonPath('data.0.to', 'incomplete')->assertJsonPath('data.0.to_label', 'À compléter')->assertJsonPath('data.0.by', 'oic')->assertJsonPath('data.0.comment', 'Facture illisible')
         ->assertJsonPath('data.2.by', 'shipper');
     $this->getJson("/api/v1/bsc/{$bsc->uuid}")->assertJsonPath('data.complement_reason', 'Facture illisible')->assertDontSee('Agent Secret');
 });
@@ -301,3 +302,43 @@ test('les libellés suivent la langue demandée', function () {
     $this->getJson("/api/v1/bsc/{$bsc->uuid}", ['Accept-Language' => 'en'])->assertJsonPath('data.status_label', __('enums.bsc_status.incomplete', locale: 'en'))
         ->assertJsonPath('data.documents.0.kind_label', BscDocumentKind::BillOfLading->label());
 });
+
+test('un échec de transmission au GUCE se lit « en cours » pour le chargeur', function () {
+    $bsc = bscAt(BscStatus::Validated, $this->organization, ['guce_status' => GuceStatus::Failed]);
+
+    $this->getJson("/api/v1/bsc/{$bsc->uuid}")->assertOk()
+        ->assertJsonPath('data.guce', ['status' => 'pending', 'status_label' => 'Transmission en cours', 'reference' => null]);
+    expect($bsc->fresh()->guce_status)->toBe(GuceStatus::Failed);
+
+    foreach ([GuceStatus::Pending, GuceStatus::Simulated, GuceStatus::Sent] as $status) {
+        $bsc->forceFill(['guce_status' => $status])->save();
+        $this->getJson("/api/v1/bsc/{$bsc->uuid}")->assertJsonPath('data.guce.status', $status->value);
+    }
+});
+
+test('refaire une demande refusée : un seul brouillon par client_uuid', function () {
+    $bsc = bscAt(BscStatus::Rejected, $this->organization, ['eta' => now()->addMonth()]);
+    $this->getJson("/api/v1/bsc/{$bsc->uuid}")->assertJsonPath('data.actions.can_duplicate', true);
+    $key = (string) Str::uuid();
+
+    $draft = $this->postJson("/api/v1/bsc/{$bsc->uuid}/duplicate", ['client_uuid' => $key])->assertCreated()
+        ->assertJsonPath('data.status', 'draft')->assertJsonPath('data.client_uuid', $key)->assertJsonPath('data.route.vessel_name', 'Navire de test')
+        ->assertJsonPath('data.missing_fields', [])->assertJsonPath('data.missing_documents', ['bill_of_lading', 'commercial_invoice'])
+        ->assertJsonPath('data.actions.can_duplicate', false)->json('data.uuid');
+    $this->postJson("/api/v1/bsc/{$bsc->uuid}/duplicate", ['client_uuid' => strtoupper($key)])->assertOk()->assertJsonPath('data.uuid', $draft);
+    expect($draft)->not->toBe($bsc->uuid)->and($this->organization->bscRequests()->count())->toBe(2);
+
+    foreach ([[], ['client_uuid' => 'x']] as $body) {
+        $this->postJson("/api/v1/bsc/{$bsc->uuid}/duplicate", $body)->assertUnprocessable()->assertJsonValidationErrors('client_uuid');
+    }
+});
+
+test('seule une demande refusée se refait', function (BscStatus $status) {
+    $bsc = bscAt($status, $this->organization);
+
+    $this->postJson("/api/v1/bsc/{$bsc->uuid}/duplicate", ['client_uuid' => (string) Str::uuid()])->assertConflict()
+        ->assertJsonPath('code', 'bsc.not_rejected')
+        ->assertJsonPath('message', "Ce BSC est au statut « {$status->label()} » : seule une demande refusée peut être refaite.");
+    $this->getJson("/api/v1/bsc/{$bsc->uuid}")->assertJsonPath('data.actions.can_duplicate', false);
+    expect(BscRequest::query()->count())->toBe(1);
+})->with(array_filter(BscStatus::cases(), fn (BscStatus $status) => $status !== BscStatus::Rejected));

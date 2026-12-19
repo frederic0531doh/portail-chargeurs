@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portail\App;
 
 use App\Actions\Bsc\CancelBscRequest;
 use App\Actions\Bsc\CreateBscDraft;
+use App\Actions\Bsc\DuplicateBscRequest;
 use App\Actions\Bsc\SubmitBscRequest;
 use App\Actions\Bsc\UpdateBscDraft;
 use App\Actions\Payment\StartPayment;
@@ -114,16 +115,18 @@ class BscController extends Controller
     {
         $bsc->load(['organization', 'documents', 'latestPayment', 'statusHistories.user']);
         $payment = $bsc->latestPayment;
+        $can = BscAbilities::for($request->user(), $bsc);
+        $explainsBlock = in_array($bsc->status, [BscStatus::Draft, BscStatus::Incomplete, BscStatus::AwaitingPayment], true)
+            || ($bsc->status === BscStatus::Rejected && ! $can['can_duplicate']);
 
         return view('portail.app.documents.bsc-show', [
             'bsc' => $bsc,
             'screen' => $this->screen,
-            'can' => BscAbilities::for($request->user(), $bsc),
+            'can' => $can,
             'pdfReady' => $this->screen->pdfReady($request->user(), $bsc),
             'payment' => $payment,
             'simulated' => $payment?->status === PaymentStatus::Pending && $payment->provider === FakePaymentGateway::NAME,
-            'blockers' => in_array($bsc->status, [BscStatus::Draft, BscStatus::Incomplete, BscStatus::AwaitingPayment], true)
-                ? $this->screen->blockers($request->user(), $bsc) : [],
+            'blockers' => $explainsBlock ? $this->screen->blockers($request->user(), $bsc) : [],
         ]);
     }
 
@@ -139,6 +142,20 @@ class BscController extends Controller
         $cancel->handle($bsc, $request->user());
 
         return to_route('app.bsc.show', $bsc)->with('success', __('portail.bsc.flash.cancelled'));
+    }
+
+    /** Refait une demande refusée. Un formulaire renvoyé ramène à la copie déjà créée, qui a pu avancer depuis. */
+    public function duplicate(Request $request, BscRequest $bsc, DuplicateBscRequest $duplicate): RedirectResponse
+    {
+        $key = $request->validate(['cle' => ['required', 'uuid']])['cle'];
+        $draft = $duplicate->handle($bsc, $request->user(), $key);
+        $names = ['source' => $bsc->reference, 'reference' => $draft->reference];
+
+        return match (true) {
+            $draft->wasRecentlyCreated => to_route('app.bsc.step', [$draft, 1])->with('success', __('portail.bsc.flash.duplicated', $names)),
+            $draft->isEditable() => to_route('app.bsc.step', [$draft, 1])->with('info', __('portail.bsc.flash.already_duplicated', $names)),
+            default => to_route('app.bsc.show', $draft)->with('info', __('portail.bsc.flash.duplicate_closed', $names)),
+        };
     }
 
     /** Ouvre la page du prestataire. Le prestataire simulé n'en a pas : le dossier l'explique. */

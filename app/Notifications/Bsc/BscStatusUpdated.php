@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Bsc;
 
+use App\Enums\BscFeeDecision;
 use App\Enums\BscStatus;
 use App\Models\BscRequest;
 use App\Models\User;
@@ -37,6 +38,7 @@ class BscStatusUpdated extends Notification implements ShouldQueue
     {
         // Les frais peuvent être supprimés entre la mise en file et l'envoi.
         $due = $this->status === BscStatus::AwaitingPayment && $this->bsc->amount_xof !== null;
+        $waived = $this->status === BscStatus::Validated && $this->bsc->fee_decision === BscFeeDecision::Waived;
 
         return (new MailMessage)
             ->subject($this->text('title'))
@@ -44,6 +46,7 @@ class BscStatusUpdated extends Notification implements ShouldQueue
             ->line($this->text('body'))
             ->lineIf($this->reason !== null, __('notifications.reason', ['reason' => $this->reason]))
             ->lineIf($due, __('notifications.bsc.amount', ['amount' => Money::xof((int) $this->bsc->amount_xof)]))
+            ->lineIf($waived, __('notifications.bsc.no_fee'))
             ->action(__('notifications.bsc.open'), PortailUrl::to('espace/bsc/'.$this->bsc->uuid, app()->getLocale()))
             ->salutation(__('notifications.salutation'));
     }

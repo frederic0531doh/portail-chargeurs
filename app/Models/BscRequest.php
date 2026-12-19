@@ -111,6 +111,15 @@ class BscRequest extends Model implements Payable
         return in_array($this->status, [BscStatus::Draft, BscStatus::Incomplete], true);
     }
 
+    /**
+     * Transmission au GUCE telle qu'elle est présentée au chargeur : un échec reste « en cours », les agents le relancent.
+     * Toute sortie vers le chargeur passe par ici ; `guce_status` est réservé à l'administration.
+     */
+    public function guceStatusForShipper(): ?GuceStatus
+    {
+        return $this->guce_status === GuceStatus::Failed ? GuceStatus::Pending : $this->guce_status;
+    }
+
     public function amountDue(): ?int
     {
         return $this->status === BscStatus::AwaitingPayment && $this->fee_decision === BscFeeDecision::Charged

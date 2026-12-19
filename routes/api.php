@@ -66,6 +66,7 @@ Route::name('api.v1.')->group(function () {
                     Route::patch('/', 'update')->name('update');
                     Route::post('/submit', 'submit')->middleware('idempotent')->name('submit');
                     Route::post('/cancel', 'cancel')->name('cancel');
+                    Route::post('/duplicate', 'duplicate')->name('duplicate');
                     Route::get('/history', 'history')->name('history');
                     Route::get('/pdf', 'pdf')->name('pdf');
                     Route::get('/pdf/download', 'downloadPdf')->middleware('signed')->name('pdf.download');

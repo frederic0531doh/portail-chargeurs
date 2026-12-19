@@ -36,6 +36,12 @@ class BscRequestPolicy extends OrganizationOwnedPolicy
         return Gate::forUser($user)->inspect('draft', $bsc->organization);
     }
 
+    /** Refaire une demande refusée : même droit que la création d'un brouillon. */
+    public function duplicate(User $user, BscRequest $bsc): Response
+    {
+        return Gate::forUser($user)->inspect('draft', $bsc->organization);
+    }
+
     /** Envoyer à l'OIC : titulaire ou gestionnaire, structure vérifiée. */
     public function submit(User $user, BscRequest $bsc): Response
     {

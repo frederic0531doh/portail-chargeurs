@@ -27,11 +27,14 @@ draft / incomplete ──C annuler──▶ cancelled
 - `awaiting_payment` mène à `validated` par un paiement confirmé par le prestataire, ou par une correction des frais en « sans frais ». Un agent ne peut pas déclarer un dossier payé.
 - **Corriger les frais** : en `awaiting_payment`, sans paiement confirmé, avec un motif (non montré au chargeur). Un nouveau montant ne change pas le statut ; les paiements en attente sont annulés et le chargeur prévenu. Dossier verrouillé d'abord, paiements ensuite, comme pour un paiement : entre une correction et une confirmation simultanées, la première passe et l'autre est refusée.
 - `validated` : PDF du BSC généré en file, puis transmission au GUCE en file (connecteur `GuceClient`, à définir avec l'OIC). Une panne de l'un ou de l'autre ne défait pas la validation.
+- Échec de la transmission au GUCE : visible des agents seulement, qui la relancent ; le chargeur lit « Transmission en cours ».
+- **Refaire une demande** : `rejected` reste final ; le chargeur peut en tirer un nouveau brouillon, sans changer le dossier refusé (voir `domaine.md`).
 - Pièces : `pending ──A──▶ accepted | rejected` (commentaire), corrigeable (`accepted ⇄ rejected`) tant que le dossier est `in_review`.
 
 | Transition | Action (`App\Actions\Bsc`) | Permission |
 | --- | --- | --- |
 | création, modification | `CreateBscDraft`, `UpdateBscDraft`, `AddBscDocument`, `RemoveBscDocument` | `draft` (structure), `update` |
+| `rejected` → nouveau dossier `draft` | `DuplicateBscRequest` | `duplicate` |
 | `draft` / `incomplete` → `submitted` | `SubmitBscRequest` | `submit` |
 | `draft` / `incomplete` → `cancelled` | `CancelBscRequest` | `cancel` |
 | `submitted` → `in_review` | `TakeBscRequest` | `take` |
@@ -43,7 +46,7 @@ draft / incomplete ──C annuler──▶ cancelled
 | `awaiting_payment` → `validated` | `CompleteBscPayment` (système) | paiement confirmé |
 | `awaiting_payment` (autre montant), ou → `validated` (« sans frais ») | `CorrectBscFees` | `correctFees` |
 | (relance du PDF ou du GUCE, dossier `validated`) | `RetryBscPdf`, `ResendBscToGuce` | `retryDelivery` |
-- Libellés : brouillon, soumis, en traitement, pièce manquante, en attente de paiement, validé, refusé, annulé.
+- Libellés : brouillon, soumis, en traitement, à compléter, en attente de paiement, validé, refusé, annulé. « À compléter » s'écarte de la maquette (« Pièce manquante »), par décision de l'utilisateur.
 
 ### Paiement
 

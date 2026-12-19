@@ -59,6 +59,7 @@ return [
     'bsc' => [
         'open' => 'Open the file',
         'amount' => 'Amount to pay: :amount',
+        'no_fee' => 'No fee is due for this file.',
         'to_review' => ['title' => 'BSC to process', 'body' => 'File :reference has been submitted and is waiting for your review.'],
         'incomplete' => ['title' => 'BSC to complete', 'body' => 'The OIC needs more information on file :reference.'],
         'awaiting_payment' => ['title' => 'BSC to pay', 'body' => 'File :reference has been checked. It will be approved after your payment.'],

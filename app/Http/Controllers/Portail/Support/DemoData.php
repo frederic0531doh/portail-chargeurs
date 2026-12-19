@@ -22,7 +22,7 @@ final class DemoData
     {
         // Démonstration des composants seulement : le tableau de bord lit les vrais dossiers (ShipperFiles)
         return [
-            ['reference' => 'BSC-2026-04812', 'code' => 'BSC', 'subject' => 'Conteneurs 2 × 40’ · Anvers → Abidjan', 'date' => '16 déc. 2026', 'label' => 'Pièce manquante', 'color' => 'wait'],
+            ['reference' => 'BSC-2026-04812', 'code' => 'BSC', 'subject' => 'Conteneurs 2 × 40’ · Anvers → Abidjan', 'date' => '16 déc. 2026', 'label' => 'À compléter', 'color' => 'wait'],
             ['reference' => 'BSC-2026-04790', 'code' => 'BSC', 'subject' => 'Vrac riz · Bangkok → San Pedro', 'date' => '14 déc. 2026', 'label' => 'En traitement', 'color' => 'info'],
             ['reference' => 'DUT-2026-11873', 'code' => 'DUT', 'subject' => 'Abidjan → Ouagadougou · 3 camions', 'date' => '13 déc. 2026', 'label' => 'Émis', 'color' => 'ok'],
             ['reference' => 'ESC-2026-00341', 'code' => 'ESC', 'subject' => 'Escorte convoi CV-0412 · Abidjan → Bouaké', 'date' => '12 déc. 2026', 'label' => 'À confirmer', 'color' => 'wait'],
