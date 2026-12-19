@@ -24,6 +24,9 @@ class Organization extends Model
     /** @use HasFactory<OrganizationFactory> */
     use HasFactory, HasStatus, HasUuid;
 
+    /** Informations contrôlées par l'OIC : une structure vérifiée qui en change une est vérifiée de nouveau. */
+    public const CONTROLLED = ['legal_name', 'profile', 'ncc', 'rccm'];
+
     protected $attributes = ['verification_status' => 'pending'];
 
     protected function casts(): array
@@ -43,6 +46,15 @@ class Organization extends Model
     public function isVerified(): bool
     {
         return $this->verification_status === VerificationStatus::Verified;
+    }
+
+    /**
+     * Empreinte des informations contrôlées. La page de contrôle la transmet avec la décision, pour qu'un agent ne
+     * valide que ce qu'il a lu (VerifyOrganization).
+     */
+    public function controlledFingerprint(): string
+    {
+        return hash('sha256', (string) json_encode(array_map($this->getRawOriginal(...), self::CONTROLLED)));
     }
 
     /** NCC comparé sans espaces ni différence de casse (colonne unique). */
@@ -75,6 +87,18 @@ class Organization extends Model
         return $this->members()->wherePivot('role', OrganizationRole::Owner->value);
     }
 
+    /** Un autre titulaire peut encore gérer la structure : compte actif et e-mail vérifié. */
+    public function hasOtherActiveOwner(User $user): bool
+    {
+        return $this->owners()->whereKeyNot($user->getKey())->where('is_active', true)->whereNotNull('email_verified_at')->exists();
+    }
+
+    /** @return HasMany<OrganizationInvitation, $this> */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(OrganizationInvitation::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function verifier(): BelongsTo
     {
@@ -84,7 +108,7 @@ class Organization extends Model
     /** @return HasMany<OrganizationDocument, $this> */
     public function documents(): HasMany
     {
-        return $this->hasMany(OrganizationDocument::class);
+        return $this->hasMany(OrganizationDocument::class)->oldest('id')->chaperone('organization');
     }
 
     /** @return HasMany<BscRequest, $this> */

@@ -57,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
             'user' => Models\User::class,
             'organization' => Models\Organization::class,
             'organization_document' => Models\OrganizationDocument::class,
+            'organization_invitation' => Models\OrganizationInvitation::class,
             'service' => Models\Service::class,
             'faq' => Models\Faq::class,
             'document' => Models\Document::class,

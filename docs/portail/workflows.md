@@ -9,7 +9,18 @@ Légende : **C** = chargeur (web ou mobile), **A** = agent OIC (admin), **S** = 
 ```
 pending ──A valider──▶ verified ──A suspendre──▶ suspended ──A réactiver──▶ verified
    └──A refuser (motif)──▶ rejected ──C corriger et renvoyer──▶ pending
+verified ──C changer une information contrôlée──▶ pending
 ```
+| Transition | Action (`App\Actions\Organization`) | Permission |
+| --- | --- | --- |
+| `pending` → `verified`, `pending` → `rejected` | `VerifyOrganization`, `RejectOrganization` | `review` |
+| `verified` → `suspended`, `suspended` → `verified` | `SuspendOrganization`, `ReactivateOrganization` | `review` |
+| `rejected` → `pending` | `ResubmitOrganization` | `resubmit` |
+| `verified` → `pending` (raison sociale, profil, NCC ou RCCM) | `ChangeOrganizationIdentity` | `changeIdentity` |
+| pièce → `accepted` ou `rejected` | `ReviewOrganizationDocument` | `review` (pièce) |
+
+Invitation d'un membre : `pending ──C accepter──▶ accepted` ; `pending ──C annuler──▶ cancelled` ; `pending ──S échéance──▶ expired ──C renvoyer──▶ pending`.
+
 Tant que la structure n'est pas `verified`, le chargeur peut consulter et préparer des brouillons, mais pas soumettre, payer ni voir les coordonnées de la Bourse de Fret.
 
 ## BSC

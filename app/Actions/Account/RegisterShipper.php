@@ -97,17 +97,8 @@ class RegisterShipper
         self::ensureOpen();
 
         return DB::transaction(function () use ($data, $locale) {
-            $user = new User([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'phone' => $data['phone'],
-                'password' => $data['password'],
-                'locale' => $locale,
-            ]);
-            $user->forceFill([
-                'terms_accepted_at' => now(),
-                'terms_version' => Setting::get('terms_version'), // null : texte [à fournir] par l'OIC
-            ])->save();
+            $user = self::newAccount($data, $locale);
+            $user->save();
 
             $organization = Organization::query()->create([
                 'legal_name' => $data['legal_name'],
@@ -125,5 +116,27 @@ class RegisterShipper
 
             return $user;
         });
+    }
+
+    /**
+     * Compte chargeur non enregistré, conditions d'utilisation acceptées maintenant. Commun à l'inscription et à
+     * l'invitation d'un membre (RegisterInvitedMember).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function newAccount(array $data, string $locale): User
+    {
+        $user = new User([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'],
+            'password' => $data['password'],
+            'locale' => $locale,
+        ]);
+
+        return $user->forceFill([
+            'terms_accepted_at' => now(),
+            'terms_version' => Setting::get('terms_version'), // null : texte [à fournir] par l'OIC
+        ]);
     }
 }

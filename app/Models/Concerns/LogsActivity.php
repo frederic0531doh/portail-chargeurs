@@ -9,7 +9,8 @@ use App\Models\User;
 trait LogsActivity
 {
     /**
-     * Ne jamais passer de donnée personnelle dans `$changes` : noms de champs, statuts et rôles seulement.
+     * Ne jamais passer de donnée personnelle dans `$changes` : noms de champs, statuts, rôles et
+     * identifiants publics (`uuid`, référence) seulement.
      * Seul texte libre admis : `reason`, motif d'une réinitialisation d'accès (App\Actions\Staff) ou
      * d'une correction de frais (App\Actions\Bsc\CorrectBscFees).
      *

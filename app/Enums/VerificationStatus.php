@@ -27,7 +27,7 @@ enum VerificationStatus: string implements Status
     {
         return match ($this) {
             self::Pending => [self::Verified, self::Rejected],
-            self::Verified => [self::Suspended],
+            self::Verified => [self::Suspended, self::Pending], // Pending : information contrôlée modifiée
             self::Rejected => [self::Pending],
             self::Suspended => [self::Verified],
         };

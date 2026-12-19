@@ -50,6 +50,24 @@ return [
             'title' => 'Votre structure est suspendue',
             'body' => 'Vos démarches en ligne sont suspendues. Vos dossiers restent consultables.',
         ],
+        'document_rejected' => [
+            'title' => 'Une pièce de votre structure est refusée',
+            'body' => 'L’OIC a refusé la pièce « :document ». Remplacez-la dans les informations de votre structure.',
+        ],
+        'invitation' => [
+            'subject' => 'Invitation sur le Portail des Chargeurs',
+            'greeting' => 'Bonjour,',
+            'intro' => 'La structure « :organization » vous invite à rejoindre son espace sur le Portail des Chargeurs, avec le rôle « :role ».',
+            'account' => 'Si vous avez déjà un compte à cette adresse, connectez-vous pour accepter. Sinon, vous pourrez le créer.',
+            'action' => 'Voir l’invitation',
+            'expires' => 'Ce lien ne sert qu’une fois et est valable jusqu’au :date. Ne le transmettez à personne.',
+            'ignore' => 'Si vous ne connaissez pas cette structure, ignorez cet e-mail.',
+        ],
+        'member_removed' => [
+            'title' => 'Vous ne faites plus partie d’une structure',
+            'body' => 'Un titulaire vous a retiré de la structure « :organization » : vous n’avez plus accès à ses dossiers.',
+            'contact' => 'Si vous pensez qu’il s’agit d’une erreur, contactez un titulaire de cette structure.',
+        ],
         'to_review' => [
             'title' => 'Structure à vérifier',
             'body' => ':name attend la vérification de son compte.',

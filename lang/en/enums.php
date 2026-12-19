@@ -126,6 +126,12 @@ return [
         'support' => 'Support',
         'finance' => 'Finance',
     ],
+    'organization_invitation_status' => [
+        'pending' => 'Pending',
+        'expired' => 'Expired',
+        'accepted' => 'Accepted',
+        'cancelled' => 'Cancelled',
+    ],
     'organization_document_kind' => [
         'ncc' => 'Taxpayer account (NCC)',
         'rccm' => 'RCCM',

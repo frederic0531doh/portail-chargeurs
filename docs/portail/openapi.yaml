@@ -179,6 +179,251 @@ paths:
         - { name: since, in: query, schema: { type: string, format: date-time } }
       responses:
         '200': { description: Positions par véhicule }
+  /organization:
+    get:
+      summary: Structure active, rôle et boutons
+      responses:
+        '200': { description: "Structure" }
+    patch:
+      summary: Modifier les coordonnées
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                address: { type: [string, 'null'] }
+                city: { type: [string, 'null'] }
+                phone: { type: string }
+                email: { type: string }
+      responses:
+        '200': { description: "Structure" }
+        '403': { description: "Rôle insuffisant ou structure suspendue", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/identity:
+    put:
+      summary: Changer une information contrôlée (retour en vérification)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [legal_name, profile, ncc, rccm, reverification_accepted]
+              properties:
+                legal_name: { type: string }
+                profile: { type: string, enum: [importer, exporter, forwarder, carrier, shipping_agent, other] }
+                ncc: { type: string }
+                rccm: { type: string }
+                reverification_accepted: { type: boolean, const: true }
+      responses:
+        '200': { description: "Structure, au statut pending" }
+        '409': { description: "organization.identity_locked", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/resubmit:
+    post:
+      summary: Renvoyer une structure refusée
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [legal_name, profile, ncc, rccm]
+              properties:
+                legal_name: { type: string }
+                profile: { type: string, enum: [importer, exporter, forwarder, carrier, shipping_agent, other] }
+                ncc: { type: string }
+                rccm: { type: string }
+      responses:
+        '200': { description: "Structure, au statut pending" }
+        '409': { description: "organization.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/leave:
+    post:
+      summary: Quitter la structure
+      responses:
+        '204': { description: "Parti ; jetons révoqués si aucune autre structure" }
+        '409': { description: "organization.last_owner", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/documents:
+    get:
+      summary: Pièces de vérification
+      responses:
+        '200': { description: "Liste" }
+        '403': { description: "Rôle agent", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      summary: Ajouter une pièce
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [kind, file]
+              properties:
+                kind: { type: string, enum: [ncc, rccm, id_representative, other] }
+                file: { type: string, format: binary, description: "PDF, JPG ou PNG, 10 Mo au plus" }
+      responses:
+        '201': { description: "Pièce ajoutée" }
+        '409': { description: "organization.too_many_documents", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/documents/{uuid}:
+    post:
+      summary: Remplacer une pièce non acceptée
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: "PDF, JPG ou PNG, 10 Mo au plus" }
+      responses:
+        '201': { description: "Nouvelle pièce" }
+        '404': { description: "Pièce d'une autre structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "organization.document_locked", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    delete:
+      summary: Retirer une pièce non acceptée
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: "Retirée" }
+        '404': { description: "Pièce d'une autre structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "organization.document_locked", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/members:
+    get:
+      summary: Membres (titulaire)
+      responses:
+        '200': { description: "Liste" }
+        '403': { description: "Réservé au titulaire", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/members/{uuid}:
+    patch:
+      summary: Changer le rôle d'un membre
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [owner, manager, agent] }
+      responses:
+        '204': { description: "Modifié" }
+        '404': { description: "Membre inconnu de la structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "organization.last_owner", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    delete:
+      summary: Retirer un membre
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: "Retiré" }
+        '404': { description: "Membre inconnu de la structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "organization.own_membership", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/invitations:
+    get:
+      summary: Invitations sans réponse (titulaire)
+      responses:
+        '200': { description: "Liste" }
+    post:
+      summary: Inviter par e-mail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, role]
+              properties:
+                email: { type: string }
+                role: { type: string, enum: [owner, manager, agent] }
+      responses:
+        '201': { description: "Invitation ; même réponse que l'adresse ait un compte ou non" }
+        '409': { description: "organization.already_member ou organization.invitation_exists", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { description: "organization.too_many_invitations", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/invitations/{uuid}:
+    delete:
+      summary: Annuler une invitation
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: "Annulée" }
+        '409': { description: "organization.invitation_closed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /organization/invitations/{uuid}/resend:
+    post:
+      summary: Envoyer un nouveau lien
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Invitation" }
+        '409': { description: "organization.invitation_closed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { description: "organization.too_many_invitations", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /auth/invitations/preview:
+    post:
+      security: []
+      summary: Lire une invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '200': { description: "organization, email, role, role_label, expires_at, account_exists" }
+        '404': { description: "invitation.invalid", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /auth/invitations/accept:
+    post:
+      summary: Accepter avec son compte
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '200': { description: "Comme GET /me" }
+        '403': { description: "invitation.wrong_account, auth.unverified", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: "invitation.invalid", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /auth/invitations/register:
+    post:
+      security: []
+      summary: Créer son compte et rejoindre la structure
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, name, phone, password, terms_accepted, device_name]
+              properties:
+                token: { type: string }
+                name: { type: string }
+                phone: { type: string }
+                password: { type: string }
+                terms_accepted: { type: boolean, const: true }
+                device_name: { type: string }
+      responses:
+        '201': { description: "Comme POST /auth/register" }
+        '403': { description: "auth.registration_closed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: "invitation.invalid", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "invitation.account_exists", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /devices:
     post:
       summary: Enregistrer le jeton push (FCM) de l'appareil

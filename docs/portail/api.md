@@ -38,8 +38,17 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 | GET | `/me` | Utilisateur, structure active, rôle dans la structure, droits (`can.submit_bsc`…) |
 | PATCH | `/me` | Nom, téléphone, langue |
 | PUT | `/me/password` | Changement de mot de passe |
+| GET/PATCH | `/organization` | Structure active et boutons ; `PATCH` : coordonnées seulement |
+| PUT | `/organization/identity` | Changer une information contrôlée d'une structure vérifiée (retour en vérification) |
+| POST | `/organization/resubmit` | Corriger et renvoyer une structure refusée |
 | GET/POST | `/organization/documents` | Pièces de vérification (NCC, RCCM, pièce du représentant) |
-| GET/POST/DELETE | `/organization/members` | Membres de la structure (rôle `owner`) |
+| POST/DELETE | `/organization/documents/{uuid}` | Remplacer (nouveau fichier) / retirer une pièce |
+| GET | `/organization/members` | Membres de la structure (rôle `owner`) |
+| PATCH/DELETE | `/organization/members/{uuid}` | Changer le rôle / retirer un membre (rôle `owner`) |
+| POST | `/organization/leave` | Quitter la structure |
+| GET/POST | `/organization/invitations` | Invitations en cours / inviter par e-mail (rôle `owner`) |
+| POST/DELETE | `/organization/invitations/{uuid}/resend` · `/organization/invitations/{uuid}` | Renvoyer / annuler une invitation |
+| POST | `/auth/invitations/preview` · `/auth/invitations/register` · `/auth/invitations/accept` | Lire une invitation / créer son compte / accepter avec son compte |
 | POST/DELETE | `/devices` | Enregistrer / retirer le jeton push FCM de l'appareil |
 
 ### Espace invité (sans jeton)
@@ -146,13 +155,13 @@ Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config
 | --- | --- |
 | `bad_request`, `idempotency.key_required` | 400 |
 | `auth.unauthenticated`, `payment.invalid_signature` | 401 |
-| `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required`, `auth.registration_closed` | 403 |
-| `not_found` | 404 |
+| `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required`, `auth.registration_closed`, `invitation.wrong_account` | 403 |
+| `not_found`, `invitation.invalid` | 404 |
 | `method_not_allowed` | 405 |
-| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.not_rejected`, `bsc.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.amount_changed`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`) | 409 |
+| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.not_rejected`, `bsc.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.amount_changed`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`), `organization.identity_locked`, `organization.document_locked`, `organization.too_many_documents`, `organization.last_owner`, `organization.own_membership`, `organization.already_member`, `organization.invitation_exists`, `organization.invitation_closed`, `invitation.account_exists` | 409 |
 | `validation.failed` (avec `errors`), `idempotency.key_reused`, `payment.amount_mismatch` | 422 |
 | `app.update_required` (avec `min_version`, `update_url`) | 426 |
-| `rate_limited`, `auth.too_many_codes`, `auth.too_many_email_changes` | 429 |
+| `rate_limited`, `auth.too_many_codes`, `auth.too_many_email_changes`, `organization.too_many_invitations` | 429 |
 | `server_error` | 500 |
 | `maintenance` (avec `retry_after`), `payment.unavailable` (aucun prestataire) | 503 |
 
@@ -178,3 +187,18 @@ Points d'accès ouverts : `/bsc…`, `/payments…`, `/dashboard`, `/search` et 
 - **`GET /dashboard`** : `counters` (`bsc_pending`, `dut_issued_this_month`, `dut_in_transit`, `convoys_active`, `field_requests_pending`, `unread_notifications`), `recent_files` (5), `active_convoys` (3), `card`. Mêmes définitions que le tableau de bord web.
 - **`GET /search?q=`** : 100 caractères au plus, 20 résultats au plus ; `meta.truncated` signale qu'il y en a d'autres.
 - **`GET /services/{slug}`** : une question dont le texte ou la réponse est vide ou porte encore un passage entre crochets n'est plus renvoyée.
+
+## Précisions du module Profil et structure (2026-12-19)
+
+Ajouts compatibles. Toutes les adresses `/organization…` portent sur la structure active (`GET /me`) et demandent un e-mail vérifié.
+
+- **`GET /organization`** : les champs de `organization` déjà connus, plus `role`, `role_label` et `actions` (`can_edit_contact`, `can_change_identity`, `can_resubmit`, `can_view_documents`, `can_add_document`, `can_manage_members`, `can_leave`). `GET /me` ne change pas.
+- **`PATCH /organization`** : `address`, `city`, `phone`, `email`, tous facultatifs ; `null` efface `address` et `city`. Les autres champs sont ignorés.
+- **`PUT /organization/identity`** : `legal_name`, `profile`, `ncc`, `rccm` et `reverification_accepted` à `true`, tous obligatoires. La structure repasse à `pending` : ni envoi ni paiement avant la nouvelle vérification. L'application prévient l'utilisateur avant l'envoi. Sans aucun changement, rien n'est modifié. `409` `organization.identity_locked` si la structure n'est pas vérifiée.
+- **`POST /organization/resubmit`** : mêmes quatre champs, en-tête `Idempotency-Key` obligatoire. `409` `organization.invalid_transition` si la structure n'est pas refusée.
+- **Pièces** : `multipart/form-data`, `kind` (`ncc`, `rccm`, `id_representative`, `other`) et `file` ; PDF, JPG ou PNG, 10 Mo au plus, type lu dans le contenu. Remplacer : `POST /organization/documents/{uuid}` avec `file` seulement ; le type est gardé et la nouvelle pièce a un nouvel `uuid`. Pièce acceptée : `409` `organization.document_locked`. `download_url` : adresse signée, 15 minutes, à appeler avec le jeton. Rôle `agent` : `403`. Pièces obligatoires : `[à fournir]` par l'OIC.
+- **Inviter** : `POST /organization/invitations`, `{ email, role }`. La réponse ne dit jamais si l'adresse possède un compte, et ne contient jamais le lien. `409` `organization.already_member` ou `organization.invitation_exists`, `429` `organization.too_many_invitations`.
+- **Répondre à une invitation** : le jeton du lien reçu par e-mail est envoyé dans le corps (`token`), jamais dans l'adresse. `preview` (sans jeton d'accès) → `{ data: { organization, email, role, role_label, expires_at, account_exists } }`. `account_exists` à `true` : se connecter, puis `accept` (réponse identique à `GET /me`). Sinon `register` : `token`, `name`, `phone`, `password`, `terms_accepted`, `device_name`, en-tête `Idempotency-Key` ; réponse identique à `POST /auth/register`. Lien inconnu, expiré, annulé ou déjà utilisé : même réponse, `404` `invitation.invalid`.
+- **Membres** : identifiés par leur `uuid`. `PATCH` : `{ role }`, réponse `204`. `409` `organization.last_owner` si la structure n'avait plus de titulaire actif ; `409` `organization.own_membership` pour se retirer soi-même (`POST /organization/leave`).
+- **Retrait ou départ** : si le compte n'a plus de structure, ses jetons sont révoqués (`401` à l'appel suivant) ; il peut se reconnecter, mais l'espace chargeur répond `403` `auth.organization_required`.
+- **Push** : pièce refusée, `type=organization`, `uuid` de la structure, aux titulaires et gestionnaires.

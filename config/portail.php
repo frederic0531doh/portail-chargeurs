@@ -56,6 +56,15 @@ return [
         'max_document_kb' => 10240,
     ],
 
+    'organization' => [
+        'max_documents' => 20, // pièces de vérification, par structure
+        'max_document_kb' => 10240,
+        'invitation_ttl_days' => 7,
+        'invitations_per_hour' => 10, // envois et renvois, par structure
+        'invitations_per_address_per_day' => 3, // par structure et par adresse invitée
+        'invitation_retention_days' => 30, // après l'acceptation, l'annulation ou l'échéance
+    ],
+
     /*
     | Connecteurs externes. `fake` simule le service et reste refusé en production ; aucun connecteur réel n'existe
     | encore : prestataire de paiement et accès au GUCE [à fournir].

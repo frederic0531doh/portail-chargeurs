@@ -19,10 +19,42 @@ class OrganizationPolicy
             : $this->member($user, $organization, fn () => true);
     }
 
-    /** Gérer les membres et les pièces de la structure. */
+    /** Lire la liste des membres, inviter, changer un rôle, retirer. */
     public function manageMembers(User $user, Organization $organization): Response
     {
         return $this->member($user, $organization, fn (OrganizationRole $role) => $role === OrganizationRole::Owner);
+    }
+
+    /** Quitter la structure. LeaveOrganization refuse le départ du dernier titulaire actif. */
+    public function leave(User $user, Organization $organization): Response
+    {
+        return $this->member($user, $organization, fn () => true);
+    }
+
+    /** Modifier les coordonnées, sans nouvelle vérification. */
+    public function updateContact(User $user, Organization $organization): Response
+    {
+        return $this->member($user, $organization, fn (OrganizationRole $role) => $role->canSubmit() && ! $this->suspended($organization));
+    }
+
+    /** Changer une information contrôlée : suspend les envois et les paiements, donc titulaire seulement. */
+    public function changeIdentity(User $user, Organization $organization): Response
+    {
+        return $this->member($user, $organization, fn (OrganizationRole $role) => $role === OrganizationRole::Owner && ! $this->suspended($organization));
+    }
+
+    /** Lire les pièces de vérification, dont une pièce d'identité : pas un simple agent de la structure. */
+    public function viewDocuments(User $user, Organization $organization): Response
+    {
+        return $user->hasStaffRole(StaffRole::AccountOfficer)
+            ? Response::allow()
+            : $this->member($user, $organization, fn (OrganizationRole $role) => $role->canSubmit());
+    }
+
+    /** Ajouter, remplacer ou retirer une pièce. */
+    public function manageDocuments(User $user, Organization $organization): Response
+    {
+        return $this->member($user, $organization, fn (OrganizationRole $role) => $role->canSubmit() && ! $this->suspended($organization));
     }
 
     /** Corriger et renvoyer une structure refusée. */
@@ -34,7 +66,7 @@ class OrganizationPolicy
     /** Préparer des brouillons : permis avant la vérification, pas pendant une suspension. */
     public function draft(User $user, Organization $organization): Response
     {
-        return $this->member($user, $organization, fn () => $organization->verification_status !== VerificationStatus::Suspended);
+        return $this->member($user, $organization, fn () => ! $this->suspended($organization));
     }
 
     /** Soumettre, émettre, publier, payer. */
@@ -54,6 +86,11 @@ class OrganizationPolicy
     public function review(User $user, Organization $organization): bool
     {
         return $user->hasStaffRole(StaffRole::AccountOfficer);
+    }
+
+    private function suspended(Organization $organization): bool
+    {
+        return $organization->verification_status === VerificationStatus::Suspended;
     }
 
     /** @param  callable(OrganizationRole): bool  $allows */

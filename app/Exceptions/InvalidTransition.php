@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 class InvalidTransition extends PortailException
 {
     private const MODULES = [
+        'organization_document' => 'organization',
         'bsc_request' => 'bsc',
         'bsc_document' => 'bsc',
         'dut_document' => 'dut',

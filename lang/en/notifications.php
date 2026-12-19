@@ -50,6 +50,24 @@ return [
             'title' => 'Your company is suspended',
             'body' => 'Your online procedures are suspended. Your files remain available for consultation.',
         ],
+        'document_rejected' => [
+            'title' => 'A company document was rejected',
+            'body' => 'The OIC has rejected the document “:document”. Replace it in your company information.',
+        ],
+        'invitation' => [
+            'subject' => 'Invitation to the Shippers’ Portal',
+            'greeting' => 'Hello,',
+            'intro' => 'The company “:organization” invites you to join its space on the Shippers’ Portal, as “:role”.',
+            'account' => 'If you already have an account with this address, sign in to accept. Otherwise, you can create one.',
+            'action' => 'View the invitation',
+            'expires' => 'This link works only once and is valid until :date. Do not share it with anyone.',
+            'ignore' => 'If you do not know this company, ignore this e-mail.',
+        ],
+        'member_removed' => [
+            'title' => 'You are no longer a member of a company',
+            'body' => 'An owner has removed you from the company “:organization”: you no longer have access to its files.',
+            'contact' => 'If you think this is a mistake, contact an owner of this company.',
+        ],
         'to_review' => [
             'title' => 'Company to review',
             'body' => ':name is waiting for its account to be verified.',

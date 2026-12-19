@@ -7,7 +7,12 @@ use App\Http\Controllers\Api\V1\ConfigController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EmailVerificationController;
+use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\OrganizationDocumentController;
+use App\Http\Controllers\Api\V1\OrganizationInvitationController;
+use App\Http\Controllers\Api\V1\OrganizationMemberController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
@@ -37,6 +42,8 @@ Route::name('api.v1.')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->name('login');
         Route::post('/forgot-password', [PasswordResetController::class, 'store'])->name('forgot-password');
         Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('reset-password');
+        Route::post('/invitations/preview', [InvitationController::class, 'preview'])->name('invitations.preview');
+        Route::post('/invitations/register', [InvitationController::class, 'register'])->middleware('idempotent')->name('invitations.register');
     });
 
     Route::middleware(['auth:sanctum', 'abilities:shipper'])->group(function () {
@@ -44,6 +51,9 @@ Route::name('api.v1.')->group(function () {
         Route::put('/auth/email', [EmailVerificationController::class, 'update'])->middleware('throttle:auth')->name('auth.email.update');
         Route::post('/auth/email/verify', [EmailVerificationController::class, 'verify'])->middleware('throttle:auth')->name('auth.email.verify');
         Route::post('/auth/email/resend', [EmailVerificationController::class, 'resend'])->middleware('throttle:auth')->name('auth.email.resend');
+
+        // Hors du groupe `shipper` : la personne invitée peut n'avoir encore aucune structure.
+        Route::post('/auth/invitations/accept', [InvitationController::class, 'accept'])->middleware('throttle:auth')->name('auth.invitations.accept');
 
         Route::get('/me', [MeController::class, 'show'])->name('me.show');
         Route::patch('/me', [MeController::class, 'update'])->name('me.update');
@@ -56,6 +66,39 @@ Route::name('api.v1.')->group(function () {
 
             Route::get('/dashboard', DashboardController::class)->name('dashboard');
             Route::get('/search', SearchController::class)->name('search');
+
+            Route::prefix('organization')->name('organization.')->group(function () {
+                Route::controller(OrganizationController::class)->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::patch('/', 'update')->name('update');
+                    Route::put('/identity', 'identity')->name('identity');
+                    Route::post('/resubmit', 'resubmit')->middleware('idempotent')->name('resubmit');
+                    Route::post('/leave', 'leave')->name('leave');
+                });
+
+                Route::controller(OrganizationDocumentController::class)->prefix('documents')->name('documents.')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/', 'store')->name('store');
+                    Route::prefix('{document}')->whereUuid('document')->middleware('can:view,document')->group(function () {
+                        Route::post('/', 'replace')->name('replace');
+                        Route::get('/download', 'download')->middleware('signed')->name('download');
+                        Route::delete('/', 'destroy')->name('destroy');
+                    });
+                });
+
+                Route::controller(OrganizationMemberController::class)->prefix('members')->name('members.')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::patch('/{member}', 'update')->whereUuid('member')->name('update');
+                    Route::delete('/{member}', 'destroy')->whereUuid('member')->name('destroy');
+                });
+
+                Route::controller(OrganizationInvitationController::class)->prefix('invitations')->name('invitations.')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/', 'store')->name('store');
+                    Route::post('/{invitation}/resend', 'resend')->whereUuid('invitation')->name('resend');
+                    Route::delete('/{invitation}', 'destroy')->whereUuid('invitation')->name('destroy');
+                });
+            });
 
             Route::controller(BscController::class)->prefix('bsc')->name('bsc.')->group(function () {
                 Route::get('/', 'index')->name('index');
