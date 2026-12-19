@@ -31,7 +31,7 @@ function homeCards(TestResponse $response): array
 test('les 12 services viennent de la base, dans l’ordre', function () {
     Service::where('slug', 'bsc')->update(['title_fr' => 'Titre modifié en base', 'position' => 99]);
 
-    $response = $this->get('/')->assertOk()->assertDontSee('Écran provisoire');
+    $response = $this->get('http://localhost/')->assertOk()->assertDontSee('Écran provisoire');
 
     expect(homeCards($response))->toHaveCount(12)
         ->toBe(Service::published()->pluck('title_fr')->all())
@@ -39,28 +39,28 @@ test('les 12 services viennent de la base, dans l’ordre', function () {
 });
 
 test('les compteurs des filtres sont exacts', function () {
-    $this->get('/')->assertSeeInOrder(['Tous · 12', 'En ligne · 5', 'Terrain · 4', 'Accompagnement · 3']);
+    $this->get('http://localhost/')->assertSeeInOrder(['Tous · 12', 'En ligne · 5', 'Terrain · 4', 'Accompagnement · 3']);
 
     Service::where('slug', 'bsc')->update(['is_published' => false]);
     Service::factory()->create(['category' => ServiceCategory::Field, 'position' => 13]);
 
-    $this->get('/')->assertSeeInOrder(['Tous · 12', 'En ligne · 4', 'Terrain · 5', 'Accompagnement · 3']);
+    $this->get('http://localhost/')->assertSeeInOrder(['Tous · 12', 'En ligne · 4', 'Terrain · 5', 'Accompagnement · 3']);
 });
 
 test('un service non publié est absent de la grille, du bandeau et des raccourcis', function () {
     Service::where('slug', 'geolocalisation')->update(['is_published' => false]);
 
-    $response = $this->get('/')->assertSee('Obtenir un BSC')->assertDontSee('Suivre un convoi');
+    $response = $this->get('http://localhost/')->assertSee('Obtenir un BSC')->assertDontSee('Suivre un convoi');
 
     expect(homeCards($response))->toHaveCount(11)->not->toContain('Géolocalisation des convois')
         ->and($response->getContent())->not->toMatch('/class="tk-item">Géolocalisation</');
 });
 
 test('le bandeau défilant lit chaque service une seule fois', function () {
-    $html = $this->get('/')->getContent();
+    $html = $this->get('http://localhost/')->getContent();
 
     expect(substr_count($html, 'class="tk-item"'))->toBe(24)
-        ->and(substr_count($html, 'class="tk-set" aria-hidden="true"'))->toBe(1)
+        ->and(preg_match_all('/class="tk-set"\s+aria-hidden="true"/', $html))->toBe(1)
         ->and($html)->toContain('role="group" aria-label="Services du portail" tabindex="0"');
 });
 
@@ -72,7 +72,7 @@ test('seuls les avis publiés et en cours sont affichés, le plus récent d’ab
     Notice::factory()->create(['title_fr' => 'Avis futur', 'starts_at' => '2026-12-25 08:00:00']);
     Notice::factory()->create(['title_fr' => 'Avis non publié', 'is_published' => false]);
 
-    $this->get('/')
+    $this->get('http://localhost/')
         ->assertSeeInOrder(['st--wait', 'Maintenance', 'Avis récent', '16 déc. 2026', 'Texte détaillé', 'Avis ancien', '1 déc. 2026'])
         ->assertDontSee('Avis périmé')->assertDontSee('Avis futur')->assertDontSee('Avis non publié');
 });
@@ -84,37 +84,37 @@ test('en anglais, les contenus non traduits restent en français avec lang="fr"'
     $this->get('http://localhost/en')->assertOk()
         ->assertSee('in a single portal.')->assertSee('As a guest, you can')->assertSee('All · 12')
         ->assertSeeInOrder(['lang="fr"', 'Bourse de Fret électronique'], false)
-        ->assertSee('<span class="ep-h4" style="font-size: 20px; line-height: 26px">DUT online — translated</span>', false)
-        ->assertSee('<span class="ep-sm" style="color: #1F2A37" lang="fr">Avis sans traduction</span>', false)
+        ->assertSee('<span class="ep-h4" style="font-size: 20px; line-height: 26px;">DUT online — translated</span>', false)
+        ->assertSee('<span lang="fr" class="ep-sm" style="color: #1F2A37;">Avis sans traduction</span>', false)
         ->assertSee('href="http://localhost/en/services/dut"', false);
 
-    expect($this->get('/')->getContent())->not->toContain('lang="fr">Avis');
+    expect($this->get('http://localhost/')->getContent())->not->toContain('lang="fr">Avis');
 });
 
 test('un catalogue vide affiche un message, sans filtre ni bandeau', function () {
     Service::query()->update(['is_published' => false]);
 
-    $this->get('/')->assertOk()->assertSee('Aucun service publié pour le moment')->assertSee('Aucun avis en cours.')
+    $this->get('http://localhost/')->assertOk()->assertSee('Aucun service publié pour le moment')->assertSee('Aucun avis en cours.')
         ->assertDontSee('role="tablist"', false)->assertDontSee('class="tk"', false)->assertDontSee('class="hq"', false);
 });
 
 test('la recherche filtre les services sans tenir compte des accents', function () {
-    $cards = fn (string $query) => homeCards($this->get('/?q='.urlencode($query))->assertOk());
+    $cards = fn (string $query) => homeCards($this->get('http://localhost/?q='.urlencode($query))->assertOk());
 
     expect($cards('GEOLOCALISATION convois'))->toBe(['Géolocalisation des convois'])
         ->and($cards('entrepôt'))->toContain('Entrepôt réel sous douane')
         ->and($cards('guide de l\'utilisateur'))->toBe(['BSC en ligne — Bordereau de Suivi de Cargaison'])
         ->and($cards('   '))->toHaveCount(12);
 
-    $this->get('/?q=escorte')->assertSee('1 service correspond à « escorte »')->assertSee('Tous · 1')->assertSee('value="escorte"', false);
-    $this->get('/?q='.urlencode('<script>x'))->assertSee('Aucun service ne correspond')->assertDontSee('<script>x', false);
-    $this->get('/?q[]=bsc')->assertOk()->assertSee('Tous · 12');
+    $this->get('http://localhost/?q=escorte')->assertSee('1 service correspond à « escorte »')->assertSee('Tous · 1')->assertSee('value="escorte"', false);
+    $this->get('http://localhost/?q='.urlencode('<script>x'))->assertSee('Aucun service ne correspond')->assertDontSee('<script>x', false);
+    $this->get('http://localhost/?q[]=bsc')->assertOk()->assertSee('Tous · 12');
 });
 
 test('la recherche ignore les documents non publiés', function () {
     Document::factory()->for(Service::firstWhere('slug', 'transit'))->create(['title_fr' => 'Zzyx interne', 'is_published' => false]);
 
-    expect(homeCards($this->get('/?q=zzyx')))->toBe([]);
+    expect(homeCards($this->get('http://localhost/?q=zzyx')))->toBe([]);
 });
 
 test('tous les liens internes et les ancres répondent', function (string $home) {
@@ -134,20 +134,20 @@ test('tous les liens internes et les ancres répondent', function (string $home)
 
     $links->reject(fn (string $href) => str_starts_with($href, 'http://localhost') || $href === '#contenu')
         ->each(fn (string $href) => expect($href)->toBeIn(['https://oic.ci', 'tel:+2252721259933', 'mailto:info@oic.ci']));
-})->with(['/', 'http://localhost/en']);
+})->with(['http://localhost/', 'http://localhost/en']);
 
 test('l’aide montre les coordonnées des paramètres et aucun formulaire de ticket', function () {
     Setting::put('contact', ['phone' => '+225 01 02 03', 'email' => null]);
 
-    $response = $this->get('/')->assertSee('href="tel:+225010203"', false)->assertSee('[à fournir]')->assertDontSee('info@oic.ci');
+    $response = $this->get('http://localhost/')->assertSee('href="tel:+225010203"', false)->assertSee('[à fournir]')->assertDontSee('info@oic.ci');
 
     expect(substr_count($response->getContent(), '<form'))->toBe(2); // recherche et langue
 });
 
 test('un utilisateur connecté voit « Mon espace »', function () {
-    $this->get('/')->assertSee('Mode invité')->assertSee('Se connecter')->assertDontSee('Mon espace');
+    $this->get('http://localhost/')->assertSee('Mode invité')->assertSee('Se connecter')->assertDontSee('Mon espace');
 
-    $this->actingAs(User::factory()->inOrganization()->create(['name' => 'Aminata Koné']))->get('/')
+    $this->actingAs(User::factory()->inOrganization()->create(['name' => 'Aminata Koné']))->get('http://localhost/')
         ->assertSee('Mon espace')->assertSee('Bonjour, Aminata Koné')->assertSee('href="http://localhost/espace"', false)
         ->assertDontSee('Se connecter')->assertDontSee('Créer mon compte');
 
@@ -165,10 +165,10 @@ test('la page demande peu de requêtes SQL, quel que soit le nombre de services'
     DB::enableQueryLog();
     Notice::factory()->count(3)->create();
 
-    $first = $count('/'); // services, avis, paramètres
+    $first = $count('http://localhost/'); // services, avis, paramètres
     Service::factory()->count(10)->create();
 
     expect($first)->toBeLessThanOrEqual(3)
-        ->and($count('/'))->toBeLessThanOrEqual($first)
-        ->and($count('/?q=bsc'))->toBeLessThanOrEqual($first + 1);
+        ->and($count('http://localhost/'))->toBeLessThanOrEqual($first)
+        ->and($count('http://localhost/?q=bsc'))->toBeLessThanOrEqual($first + 1);
 });

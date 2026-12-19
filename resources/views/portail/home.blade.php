@@ -55,7 +55,9 @@
 
     {{-- Bandeau défilant : en pause au survol et au focus. Seule la première copie de la liste est lue. --}}
     @if ($catalog->isNotEmpty())
-        @php($copies = 2 * (int) ceil(12 / $catalog->count()))
+        @php
+            $copies = 2 * (int) ceil(12 / $catalog->count()); // assez de noms pour remplir l'écran, puis la boucle
+        @endphp
         <div class="tk-wrap" role="group" aria-label="{{ __('portail.home.ticker') }}" tabindex="0">
             <div class="tk">
                 @for ($copy = 0; $copy < $copies; $copy++)
