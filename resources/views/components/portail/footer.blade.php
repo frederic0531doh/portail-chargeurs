@@ -13,15 +13,15 @@
             <p style="margin: 0; font-family: Jost, sans-serif; font-weight: 700; font-size: 38px; line-height: 44px; letter-spacing: -0.02em; max-width: 640px">{{ __('portail.footer.question') }} <span style="color: #F27E2F">{{ __('portail.footer.answer') }}</span></p>
             <div style="display: flex; flex-wrap: wrap; gap: 12px">
                 <x-portail.pill :href="route('home').'/#aide'" icon="arrow">{{ __('portail.actions.ticket') }}</x-portail.pill>
-                {{-- TODO portail-api : lien externe à lire dans settings --}}
-                <x-portail.pill href="https://oic.ci" variant="ghost">{{ __('portail.footer.site') }}</x-portail.pill>
+                @if (filled($links['website'] ?? null))
+                    <x-portail.pill :href="$links['website']" variant="ghost">{{ __('portail.footer.site') }}</x-portail.pill>
+                @endif
             </div>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 40px; padding-top: 44px">
             <div style="flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; gap: 18px">
                 <img src="{{ asset('images/portail/logo-oic-blanc.png') }}" alt="{{ __('portail.oic') }}" style="height: 54px; width: auto; align-self: flex-start">
-                {{-- TODO portail-api : coordonnées à lire dans settings --}}
-                <p style="margin: 0; font-size: 14px; line-height: 23px; color: #BDC8DC">Treichville, rue Le Havre, Zone portuaire<br>01 BP 3709 Abidjan 01<br>+225 27 21 25 99 33 · info@oic.ci</p>
+                <p style="margin: 0; font-size: 14px; line-height: 23px; color: #BDC8DC">{{ $contact['address'] ?? '[à fournir]' }}<br>{{ $contact['postal_box'] ?? '[à fournir]' }}<br>{{ $contact['phone'] ?? '[à fournir]' }} · {{ $contact['email'] ?? '[à fournir]' }}</p>
                 <div style="display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12)">
                     <img src="{{ asset('images/portail/afaq-iso-9001.png') }}" alt="AFAQ ISO 9001" style="height: 46px; width: auto; border-radius: 6px">
                     <img src="{{ asset('images/portail/afaq-iso-27001.jpg') }}" alt="AFAQ ISO 27001" style="height: 46px; width: auto; border-radius: 6px">
@@ -29,10 +29,10 @@
                 </div>
             </div>
             <div style="flex: 2 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px">
-                @foreach ($groups as $group => $links)
+                @foreach ($groups as $group => $items)
                     <nav aria-label="{{ __('portail.footer.'.$group) }}" style="display: flex; flex-direction: column">
                         <span class="mx-eyebrow" style="color: #F27E2F; margin-bottom: 8px">{{ __('portail.footer.'.$group) }}</span>
-                        @foreach ($links as $slug => $label)
+                        @foreach ($items as $slug => $label)
                             <a href="{{ route('services.show', $slug) }}" class="fl">{{ __('portail.services.'.$label) }}</a>
                         @endforeach
                     </nav>

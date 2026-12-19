@@ -22,12 +22,12 @@
         </nav>
         <div class="pt-actions">
             <x-portail.lang-switch />
-            @auth
-                <x-portail.pill :href="route('app.dashboard')" icon="login">{{ __('portail.actions.my_space') }}</x-portail.pill>
+            @if ($spaceUrl)
+                <x-portail.pill :href="$spaceUrl" icon="login">{{ __('portail.actions.my_space') }}</x-portail.pill>
             @else
                 <x-portail.pill :href="route('register')" variant="ghost">{{ __('portail.actions.register') }}</x-portail.pill>
                 <x-portail.pill :href="route('login')" icon="login">{{ __('portail.actions.login') }}</x-portail.pill>
-            @endauth
+            @endif
         </div>
     </div>
 </header>

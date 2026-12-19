@@ -13,7 +13,7 @@ final class DemoData
     /** @return list<array<string, mixed>> */
     public static function services(): array
     {
-        // TODO portail-api : Service::query()->where('is_published', true)->orderBy('position')
+        // Encore utilisé par la fiche service et la page de démonstration ; l'accueil lit Service::published().
         $rows = [
             ['bsc', 'BSC', 'online', 'bsc', 'BSC en ligne — Bordereau de Suivi de Cargaison', 'Traçabilité des marchandises à l’import et à l’export, obtenue en ligne 24 h/24, arrimée au GUCE.', 'Demande : compte requis', true],
             ['dut', 'DUT', 'online', 'dut', 'DUT en ligne — Document Unique des Transports', 'Remplace la lettre de voiture et la feuille de route : édition et suivi du transport routier de marchandises.', 'Édition : compte requis', true],
@@ -38,17 +38,6 @@ final class DemoData
     public static function service(string $slug): ?array
     {
         return collect(self::services())->firstWhere('slug', $slug);
-    }
-
-    /** @return list<array<string, mixed>> */
-    public static function notices(): array
-    {
-        // TODO portail-api : Notice publiées et en cours de validité
-        return [
-            ['label' => 'Information', 'color' => 'info', 'text' => '[Annonce à publier par l’OIC — ex. nouvelle fonctionnalité du portail]', 'date' => '[Date]'],
-            ['label' => 'Maintenance', 'color' => 'wait', 'text' => '[Avis de maintenance d’une plateforme, à renseigner]', 'date' => '[Date]'],
-            ['label' => 'Formation', 'color' => 'ok', 'text' => '[Prochaine session de séminaire, à renseigner]', 'date' => '[Date]'],
-        ];
     }
 
     /**

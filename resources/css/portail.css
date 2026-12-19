@@ -2,4 +2,5 @@
 @import "./portail/tokens.css";
 @import "./portail/portail.css";
 @import "./portail/pages/commun.css";
-/* @import "./portail/pages/accueil.css"; … une feuille par écran pour les styles propres à la page */
+@import "./portail/pages/accueil.css";
+/* … une feuille par écran pour les styles propres à la page */

@@ -1,0 +1,81 @@
+/* Accueil (Main.dc.html) : styles en ligne de la maquette regroupés en classes. */
+
+/* Bandeau */
+.hm-hero{position:relative;overflow:hidden;isolation:isolate;background:#061A33;color:#FFFFFF}
+.hm-hero-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.hm-hero-veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(6,26,51,.96) 0%,rgba(6,26,51,.82) 45%,rgba(6,26,51,.35) 100%),linear-gradient(to top,rgba(6,26,51,.9),rgba(6,26,51,0) 40%)}
+.hm-routes{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.55}
+.hm-hero-in{padding-top:72px;padding-bottom:88px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-end;justify-content:space-between}
+.hm-intro{flex:1 1 560px;min-width:0;max-width:720px;display:flex;flex-direction:column;gap:22px}
+.hm-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.hm-badge .mx-eyebrow{color:#FFFFFF;font-size:14px}
+.hm-h1{margin:0;font-family:Jost,sans-serif;font-weight:700;font-size:62px;line-height:66px;letter-spacing:-0.02em;color:#FFFFFF}
+.hm-h1 span{color:#F27E2F}
+.hm-lead{margin:0;font-size:19px;line-height:30px;color:#D5DEEA;max-width:58ch}
+.hm-search{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-radius:20px;max-width:660px}
+.hm-search-in{position:relative;flex:1 1 260px;display:flex}
+.hm-search-in svg{position:absolute;left:16px;top:15px;color:#BDC8DC}
+.hm-search-in input{width:100%;min-height:50px;padding:0 16px 0 46px;border:1px solid rgba(255,255,255,.2);border-radius:14px;font:500 15px Montserrat,sans-serif;color:#FFFFFF;background:rgba(6,26,51,.45)}
+.ep a.hq{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:500;transition:background .25s,color .25s}
+.ep a.hq:hover{background:#FFFFFF;color:#061A33}
+.hm-aside{flex:0 1 380px;min-width:300px;display:flex;flex-direction:column;gap:16px;padding:28px;border-radius:26px;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.hm-aside-top{display:flex;justify-content:space-between;align-items:center}
+.hm-aside-top .mx-eyebrow{color:#BDC8DC}
+.hm-live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#D5DEEA}
+.hm-aside-title{margin:0;font-family:Jost,sans-serif;font-weight:600;font-size:24px;line-height:30px;color:#FFFFFF;overflow-wrap:anywhere}
+.hm-aside-text{margin:0;font-size:14.5px;line-height:23px;color:#D5DEEA}
+
+/* Bandeau défilant */
+.tk-wrap{overflow:hidden;background:#065495;color:#FFFFFF}
+.tk-wrap:focus-visible{outline:3px solid #F27E2F;outline-offset:-3px}
+.tk{display:flex;width:max-content;animation:tk 40s linear infinite}
+.tk-wrap:hover .tk,.tk-wrap:focus .tk{animation-play-state:paused}
+.tk-set{display:flex;flex:none}
+.tk-item{display:inline-flex;align-items:center;gap:18px;padding:18px 26px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:20px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.tk-item i{width:8px;height:8px;border-radius:2px;background:#F27E2F;transform:rotate(45deg)}
+@keyframes tk{to{transform:translateX(-50%)}}
+
+/* Services : après une recherche, les cartes gardent leur largeur */
+.hm-results{margin:0 0 24px}
+.hm-found{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+
+/* Invité ou inscrit */
+.hm-ways{position:relative;overflow:hidden;isolation:isolate;padding:96px 0;background:#061A33;color:#FFFFFF}
+.hm-way{border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.hm-way .ep-h3{font-size:28px;line-height:34px}
+.hm-way.mx-glass .ep-h3{color:#FFFFFF}
+.hm-way.mx-glass .mx-eyebrow{color:#BDC8DC}
+.hm-way.mx-glass .ep-list li{color:#D5DEEA}
+.hm-way--light{background:#FFFFFF;color:#1F2A37}
+.hm-way-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+
+/* Étapes, avis et assistance */
+.hm-num{color:#F27E2F}
+.hm-news{padding-bottom:96px}
+.hm-notices{display:flex;flex-direction:column;gap:10px}
+.hm-h2{font-size:38px;line-height:44px;margin-bottom:12px}
+.hm-notice .ep-row{justify-content:space-between}
+.hm-notice .ep-xs{white-space:nowrap}
+.hm-notice-text{display:flex;gap:14px;align-items:center}
+.hm-notice summary{cursor:pointer;list-style:none}
+.hm-notice summary::-webkit-details-marker{display:none}
+.hm-notice summary::after{content:"+";flex:none;font:600 20px/20px Montserrat,sans-serif;color:#065495}
+.hm-notice[open] summary::after{content:"−"}
+.hm-notice summary .ep-xs{margin-left:auto}
+.hm-notice summary:hover{box-shadow:0 18px 40px rgba(6,84,149,.1)}
+.hm-notice summary:focus-visible{outline:3px solid #F27E2F;outline-offset:3px}
+.hm-notice-body{padding:14px 18px 8px;white-space:pre-line}
+.ep-dark .hm-contact{color:#FFFFFF}
+.hm-contact a{text-decoration:none}
+.hm-contact a:hover{text-decoration:underline}
+
+@media (max-width:900px){
+  .hm-aside{display:none}
+  .hm-h1{font-size:42px;line-height:46px}
+}
+/* Mouvement réduit : plus de défilement automatique, la liste se parcourt à la main. */
+@media (prefers-reduced-motion:reduce){
+  .tk-wrap{overflow-x:auto}
+  .tk{animation:none}
+  .tk-set[aria-hidden]{display:none}
+}
