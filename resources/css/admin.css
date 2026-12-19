@@ -99,3 +99,6 @@
   .admin-eyebrow { @apply font-condensed text-sm font-semibold uppercase tracking-[0.16em] text-accent; }
   .btn-accent { @apply font-semibold; } /* texte blanc sur orange : toujours en gras */
 }
+
+/* Hors couche, pour passer après DaisyUI : --radius-selector rendrait la case ronde, comme un bouton radio. */
+.checkbox { border-radius: 0.375rem; }

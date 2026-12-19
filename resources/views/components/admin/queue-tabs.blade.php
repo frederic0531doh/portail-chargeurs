@@ -1,0 +1,22 @@
+{{--
+    Onglets de statut d'une file. `statuses` : cas de l'enum, dans l'ordre voulu ; `counts` : valeur => nombre ;
+    `current` : valeur active, ou null pour « Tous ». Paramètre d'URL : ?statut=.
+--}}
+@props(['statuses', 'counts' => [], 'current' => null, 'param' => 'statut', 'all' => true])
+@php
+    $tabs = $all ? [['value' => null, 'label' => 'Tous', 'count' => array_sum($counts)]] : [];
+    foreach ($statuses as $status) {
+        $tabs[] = ['value' => $status->value, 'label' => $status->label(), 'count' => $counts[$status->value] ?? 0];
+    }
+@endphp
+<nav aria-label="Filtrer par statut" {{ $attributes->class(['overflow-x-auto']) }}>
+    <div class="tabs tabs-border min-w-max">
+        @foreach ($tabs as $tab)
+            <a href="{{ request()->fullUrlWithQuery([$param => $tab['value'], 'page' => null]) }}"
+               @class(['tab gap-2', 'tab-active font-semibold' => $tab['value'] === $current, 'text-base-content/80' => $tab['value'] !== $current])
+               @if ($tab['value'] === $current) aria-current="page" @endif>
+                {{ $tab['label'] }} <span class="badge badge-sm tabular-nums">{{ $tab['count'] }}</span>
+            </a>
+        @endforeach
+    </div>
+</nav>

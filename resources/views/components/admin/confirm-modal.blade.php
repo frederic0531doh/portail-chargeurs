@@ -1,0 +1,39 @@
+{{--
+    Modale de confirmation, avec motif facultatif (champ `reason`). Ouverture : data-dialog-open="<id>".
+    Elle se rouvre seule, avec son message, quand le motif envoyé est refusé.
+--}}
+@props(['id', 'title', 'action', 'submit' => 'Confirmer', 'style' => 'primary', 'reason' => false, 'keyName' => null, 'method' => 'post'])
+@php
+    $keyName ??= $id;
+    $failed = old('_action') === $keyName && $errors->any();
+    $styles = ['primary' => 'btn-primary', 'success' => 'btn-success', 'warning' => 'btn-warning', 'error' => 'btn-error', 'neutral' => 'btn-neutral'];
+@endphp
+<dialog id="{{ $id }}" class="modal" aria-labelledby="{{ $id }}-title" @if ($failed) data-dialog-auto @endif>
+    <div class="modal-box text-left">
+        <h3 id="{{ $id }}-title" class="text-xl font-semibold">{{ $title }}</h3>
+        <form method="post" action="{{ $action }}" class="mt-4 flex flex-col gap-4" data-once>
+            @csrf
+            @if (strtolower($method) !== 'post') @method($method) @endif
+            <input type="hidden" name="_action" value="{{ $keyName }}">
+            @if (trim($slot) !== '')
+                <div>{{ $slot }}</div>
+            @endif
+            @if ($reason)
+                <div class="flex flex-col gap-1">
+                    <label for="{{ $id }}-reason" class="font-medium">Motif <span class="text-sm font-normal">(obligatoire, communiqué au chargeur)</span></label>
+                    <textarea id="{{ $id }}-reason" name="reason" rows="4" maxlength="2000" required
+                        @class(['textarea w-full', 'textarea-error' => $failed && $errors->has('reason')])
+                        @if ($failed && $errors->has('reason')) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif>{{ $failed ? old('reason') : '' }}</textarea>
+                    @if ($failed && $errors->has('reason'))
+                        <p id="{{ $id }}-error" class="text-error">{{ $errors->first('reason') }}</p>
+                    @endif
+                </div>
+            @endif
+            <div class="modal-action">
+                <button type="button" class="btn btn-ghost" data-dialog-close>Annuler</button>
+                <button class="btn {{ $styles[$style] ?? 'btn-primary' }}">{{ $submit }}</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button tabindex="-1">Fermer</button></form>
+</dialog>

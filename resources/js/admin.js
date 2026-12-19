@@ -1,13 +1,84 @@
-// Espace d'administration du portail — entrée Vite séparée (Tailwind + DaisyUI via admin.css)
-import '../css/admin.css';
+// Espace d'administration du portail. Les styles ont leur propre entrée Vite : resources/css/admin.css.
 import Alpine from 'alpinejs';
 
-const saved = (() => { try { return localStorage.getItem('portail-admin-theme'); } catch { return null; } })();
-if (saved) document.documentElement.dataset.theme = saved;
-window.adminSetTheme = (name) => {
-  document.documentElement.dataset.theme = name;
-  try { localStorage.setItem('portail-admin-theme', name); } catch {}
+// Thème clair ou sombre. Le choix enregistré est appliqué dans resources/views/admin/partials/head.blade.php.
+const toggleTheme = () => {
+  const theme = document.documentElement.dataset.theme === 'oic-dark' ? 'oic' : 'oic-dark';
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('portail-admin-theme', theme); } catch {}
 };
+
+// Menu latéral sur tablette et téléphone : boutons utilisables au clavier, focus rendu à la fermeture.
+const setDrawer = (open) => {
+  const toggle = document.getElementById('admin-drawer');
+  if (!toggle || toggle.checked === open) return;
+  toggle.checked = open;
+  // Le panneau devient visible après sa transition : le focus attend ce moment.
+  setTimeout(() => document.querySelector(`[data-drawer="${open ? 'close' : 'open'}"]`)?.focus(), open ? 350 : 0);
+};
+
+document.addEventListener('click', (event) => {
+  document.querySelectorAll('details[data-dropdown][open]').forEach((menu) => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+
+  const target = event.target.closest('[data-dialog-open], [data-dialog-close], [data-drawer], [data-theme-toggle]');
+  if (!target) return;
+  if (target.dataset.dialogOpen) document.getElementById(target.dataset.dialogOpen)?.showModal();
+  else if ('dialogClose' in target.dataset) target.closest('dialog')?.close();
+  else if (target.dataset.drawer) setDrawer(target.dataset.drawer === 'open');
+  else toggleTheme();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  const menu = document.querySelector('details[data-dropdown][open]');
+  if (menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  } else {
+    setDrawer(false);
+  }
+});
+
+// Un formulaire marqué data-once ne part qu'une fois, même après un double clic.
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('form[data-once]');
+  if (!form) return;
+  if (form.dataset.sent) {
+    event.preventDefault();
+    return;
+  }
+  form.dataset.sent = '1';
+  form.querySelector('button:not([type="button"])')?.setAttribute('aria-busy', 'true');
+});
+
+// Retour arrière du navigateur : la page gardée en mémoire redevient utilisable.
+window.addEventListener('pageshow', () => document.querySelectorAll('form[data-sent]').forEach((form) => {
+  delete form.dataset.sent;
+  form.querySelector('[aria-busy]')?.removeAttribute('aria-busy');
+}));
+
+// Modale dont le motif a été refusé par le serveur : elle se rouvre avec son message.
+document.querySelector('dialog[data-dialog-auto]')?.showModal();
+
+// Sélection multiple de <x-admin.data-table>.
+Alpine.data('adminTable', () => ({
+  selected: 0,
+  rows() { return [...this.$root.querySelectorAll('[data-select-row]')]; },
+  toggleAll(checked) {
+    this.rows().forEach((box) => { box.checked = checked; });
+    this.refresh();
+  },
+  refresh() {
+    const rows = this.rows();
+    this.selected = rows.filter((box) => box.checked).length;
+    const all = this.$root.querySelector('[data-select-all]');
+    if (!all) return;
+    all.checked = rows.length > 0 && this.selected === rows.length;
+    all.indeterminate = this.selected > 0 && this.selected < rows.length;
+  },
+}));
 
 window.Alpine = Alpine;
 Alpine.start();
