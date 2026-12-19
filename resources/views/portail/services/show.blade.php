@@ -157,7 +157,7 @@
                         <h2 class="ep-label">{{ __('portail.service.question') }}</h2>
                         <p class="ep-sm"><x-portail.contact-link type="phone" :value="$contact['phone'] ?? null" /> · <x-portail.contact-link type="email" :value="$contact['email'] ?? null" /></p>
                         {{-- TODO portail-api : « Créer un ticket » dans la maquette, à remettre avec l'action de ticket invité. --}}
-                        <a href="{{ route('home') }}/#aide" class="ep-go">{{ __('portail.actions.contact') }} <x-portail.icon name="arrow" size="16" stroke="2" /></a>
+                        <a href="{{ route('help') }}" class="ep-go">{{ __('portail.actions.contact') }} <x-portail.icon name="arrow" size="16" stroke="2" /></a>
                     </div>
                 </div>
             </aside>

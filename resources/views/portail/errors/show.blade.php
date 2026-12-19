@@ -53,7 +53,7 @@
                 <ul class="er-links">
                     @unless ($noSpace)<li><a href="{{ route('login') }}">{{ __($signedIn ? 'portail.errors.space' : 'portail.actions.login') }}</a></li>@endunless
                     <li><a href="{{ route('home') }}/#services">{{ __('portail.errors.services') }}</a></li>
-                    <li><a href="{{ route('home') }}/#aide">{{ __('portail.actions.contact') }}</a></li>
+                    <li><a href="{{ route('help') }}">{{ __('portail.actions.contact') }}</a></li>
                 </ul>
             </main>
         </div>

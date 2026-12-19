@@ -11,7 +11,7 @@ Source : `docs/portail/maquette/*.dc.html` (canevas « Maquette Portail des Char
 | Liste des services | (section `#services` de l'accueil) | `/services` | `services.index` | redirection vers `home#services` ou page dédiée | `Service` |
 | Connexion / création de compte | `Invite-Connexion.dc.html` | `/connexion`, `/inscription` | `login`, `register` | `portail/auth/login.blade.php`, `register.blade.php` (onglets) | — |
 | Mot de passe oublié, nouveau mot de passe (chargeurs et agents), vérification e-mail | (même habillage que la connexion) | `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe/{token}`, `/verification-email` | `password.request`, `password.reset`, `verification.notice` | `portail/auth/*` | — |
-| Aide / ticket invité | ancre `#aide` de l'accueil | `/aide` | `help` | `portail/help.blade.php` | `Ticket` |
+| Aide / ticket invité | sans maquette (l'ancre `#aide` de l'accueil y renvoie) | `/aide` | `help` | `portail/help.blade.php` | `Setting` (`contact`), `Faq`, `Service` ; `Ticket` à venir |
 | Vérification DUT / carte (QR) | — | `/verifier/dut/{token}`, `/verifier/carte/{token}` | `verify.dut`, `verify.card` | `portail/verify.blade.php` | `DutDocument`, `ShipperCard` |
 
 ## Espace chargeur (connecté, middleware `auth`, `verified`, `shipper`)

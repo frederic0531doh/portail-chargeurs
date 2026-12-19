@@ -60,7 +60,7 @@ test('403 : aucun détail technique, mais le motif métier est donné', function
 
 test('403 : un compte sans structure n’est pas renvoyé en boucle vers son espace', function () {
     $this->actingAs(User::factory()->create())->get('http://localhost/espace')->assertForbidden()
-        ->assertSee('Contactez l’OIC.')->assertSee('href="http://localhost/#aide"', false)->assertDontSee('/connexion"', false);
+        ->assertSee('Contactez l’OIC.')->assertSee('href="http://localhost/aide"', false)->assertDontSee('/connexion"', false);
 });
 
 test('un visiteur connecté retrouve son espace', function () {

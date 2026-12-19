@@ -1,0 +1,32 @@
+/* Page Aide. Aucune maquette : bandeau et encadré de la fiche service (service.css), lignes et accordéon de portail.css. */
+
+/* Coordonnées */
+.hp-contact{flex:0 1 440px;min-width:min(100%,280px);display:flex;flex-direction:column;gap:20px;padding:32px;border-radius:24px}
+.hp-contact .ep-h3{color:#FFFFFF}
+.hp-contact dl{margin:0;display:flex;flex-direction:column;gap:14px}
+.hp-contact dl > div{display:flex;flex-direction:column;gap:2px}
+.hp-contact dl > div + div{padding-top:14px;border-top:1px solid rgba(255,255,255,.16)}
+.hp-contact dt{font-size:13px;line-height:18px;font-weight:600;color:#BDC8DC}
+.hp-contact dd{margin:0;font-size:15px;line-height:24px;color:#FFFFFF;overflow-wrap:anywhere}
+.hp-contact .hp-strong{font-size:18px;line-height:28px;font-weight:600}
+.ep .hp-contact a{color:#FFFFFF;text-underline-offset:4px}
+.ep .hp-contact a:hover{color:#FFA765}
+
+/* Questions fréquentes et compte */
+.hp-faqs{display:flex;flex-direction:column;gap:40px}
+.hp-group-head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.hp-group-head .ep-go{margin-top:0}
+.hp-faqs .ep-acc-body{white-space:pre-line;overflow-wrap:break-word}
+.hp-forgot{align-self:center;padding:8px;font-size:14.5px;font-weight:600}
+
+/* Fiches, une colonne par catégorie */
+.hp-services{padding-bottom:96px}
+.hp-services .ep-g3{align-items:start;gap:32px 20px}
+.hp-category h3{margin:0 0 14px}
+.hp-category ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.hp-category .ep-row{min-height:86px}
+.hp-category .ep-label{min-width:0;line-height:20px}
+@media (max-width:720px){
+  .hp-contact{flex:1 1 100%;padding:24px}
+  .hp-services{padding-bottom:56px}
+}

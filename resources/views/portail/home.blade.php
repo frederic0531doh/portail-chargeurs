@@ -111,6 +111,7 @@
                         @foreach (__('portail.home.without_account_items') as $item)
                             <li>{{ $item }}</li>
                         @endforeach
+                        <li><a href="{{ route('help') }}">{{ __('portail.actions.contact') }}</a></li>
                     </ul>
                 </div>
                 <div class="hm-way hm-way--light rv">
@@ -176,6 +177,7 @@
                 <p class="ep-sm hm-contact"><x-portail.contact-link type="phone" :value="$contact['phone'] ?? null" /><br><x-portail.contact-link type="email" :value="$contact['email'] ?? null" /></p>
                 {{-- TODO portail-api : bouton « Créer un ticket » de la maquette, à remettre avec l'action de ticket invité. --}}
                 <p class="ep-sm">{{ __('portail.help.form_soon') }}</p>
+                <x-portail.pill :href="route('help')" icon="arrow" class="hm-help">{{ __('portail.help.open') }}</x-portail.pill>
             </div>
         </div>
     </section>

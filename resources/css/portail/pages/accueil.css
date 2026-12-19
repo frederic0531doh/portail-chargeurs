@@ -46,6 +46,8 @@
 .hm-way.mx-glass .ep-h3{color:#FFFFFF}
 .hm-way.mx-glass .mx-eyebrow{color:#BDC8DC}
 .hm-way.mx-glass .ep-list li{color:#D5DEEA}
+.ep .hm-way.mx-glass .ep-list a{color:inherit;text-underline-offset:3px}
+.ep .hm-way.mx-glass .ep-list a:hover{color:#FFFFFF}
 .hm-way--light{background:#FFFFFF;color:#1F2A37}
 .hm-way-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 
@@ -68,6 +70,7 @@
 .ep-dark .hm-contact{color:#FFFFFF}
 .hm-contact a{text-decoration:none}
 .hm-contact a:hover{text-decoration:underline}
+.ep-pill.hm-help{align-self:flex-start}
 
 @media (max-width:900px){
   .hm-aside{display:none}

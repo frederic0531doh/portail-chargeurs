@@ -396,6 +396,6 @@ test('l’espace signale une structure en attente, et seulement dans ce cas', fu
 });
 
 test('le pied de page et l’accueil invitent à contacter l’OIC, sans annoncer de ticket', function () {
-    $this->get(SITE.'/')->assertSee('Nous contacter')->assertSee('href="'.SITE.'/#aide"', false)->assertDontSee('Créer un ticket');
-    $this->get(SITE.'/en')->assertSee('Contact us')->assertSee('href="'.SITE.'/en/#aide"', false)->assertDontSee('Create a ticket')->assertDontSee('support ticket');
+    $this->get(SITE.'/')->assertSee('Nous contacter')->assertSee('href="'.SITE.'/aide"', false)->assertDontSee('Créer un ticket');
+    $this->get(SITE.'/en')->assertSee('Contact us')->assertSee('href="'.SITE.'/en/aide"', false)->assertDontSee('Create a ticket')->assertDontSee('support ticket');
 });
