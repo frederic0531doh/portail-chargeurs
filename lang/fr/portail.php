@@ -142,8 +142,8 @@ return [
         'steps_accent' => 'en trois étapes.',
         'steps' => [
             ['title' => 'Renseignez votre structure', 'text' => 'Raison sociale, profil (importateur, exportateur, transitaire, transporteur…) et coordonnées.'],
-            ['title' => 'Justifiez votre identité', 'text' => 'Numéro de compte contribuable (NCC), registre du commerce (RCCM) et pièce du représentant. [Liste à confirmer par l’OIC]'],
-            ['title' => 'Accédez à vos services', 'text' => 'Votre espace s’ouvre dès que votre e-mail est vérifié. L’OIC vérifie ensuite votre structure.'],
+            ['title' => 'Justifiez votre identité', 'text' => 'Numéro de compte contribuable (NCC), numéro de registre du commerce (RCCM) et nom du représentant.'],
+            ['title' => 'Accédez à vos services', 'text' => 'Votre espace s’ouvre dès que votre e-mail est vérifié. L’OIC vérifie ensuite votre structure, avant l’envoi de votre première demande.'],
         ],
         'services_eyebrow' => '01 — Les 12 services de l’OIC',
         'services_title' => 'Toute votre chaîne logistique,',
@@ -157,7 +157,7 @@ return [
     'help' => [
         'eyebrow' => 'Assistance',
         'title' => 'Besoin d’aide sur le portail ?',
-        'text' => 'Notre centre de services vous répond et suit votre demande jusqu’à sa résolution.',
+        'text' => 'Pour toute question sur le portail ou sur une démarche, contactez l’OIC.',
         'form_soon' => 'Le formulaire de ticket n’est pas encore ouvert. Contactez le centre de services par téléphone ou par e-mail.',
         'open' => 'Ouvrir la page Aide',
         // Page Aide
@@ -288,7 +288,7 @@ return [
             ],
         ],
         'register_title' => 'Créer un compte chargeur',
-        'register_text' => 'Votre espace s’ouvre dès que votre e-mail est vérifié. L’OIC vérifie ensuite votre structure.',
+        'register_text' => 'Votre espace s’ouvre dès que votre e-mail est vérifié. L’OIC vérifie ensuite votre structure, avant l’envoi de votre première demande.',
         'legal_name' => 'Raison sociale',
         'ncc' => 'Numéro de compte contribuable (NCC)',
         'rccm' => 'RCCM',

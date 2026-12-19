@@ -22,14 +22,14 @@ class HelpController extends Controller
     }
 
     /**
-     * Questions publiées : les générales d'abord, puis celles de chaque fiche publiée, dans l'ordre du catalogue.
+     * Questions publiées et complètes : les générales d'abord, puis celles de chaque fiche publiée, dans l'ordre du catalogue.
      *
      * @return Collection<int, array{service: ?Service, faqs: Collection<int, Faq>}>
      */
     private function groups(Catalog $catalog): Collection
     {
         $faqs = Faq::query()->where('is_published', true)->orderBy('position')->orderBy('id')->get()
-            ->filter(fn (Faq $faq) => Catalog::isProvided($faq->question_fr))
+            ->filter(Catalog::isAnswered(...))
             ->groupBy(fn (Faq $faq) => $faq->service_id ?? 0);
 
         // Une question d'un service dépublié ou supprimé ne correspond à aucune fiche du catalogue : elle est écartée.

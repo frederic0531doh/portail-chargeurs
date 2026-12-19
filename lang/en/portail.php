@@ -141,8 +141,8 @@ return [
         'steps_accent' => 'in three steps.',
         'steps' => [
             ['title' => 'Enter your organisation', 'text' => 'Company name, profile (importer, exporter, freight forwarder, carrier…) and contact details.'],
-            ['title' => 'Prove your identity', 'text' => 'Taxpayer account number (NCC), trade register (RCCM) and the representative’s identity document. [List to be confirmed by the OIC]'],
-            ['title' => 'Access your services', 'text' => 'Your space opens as soon as your e-mail is verified. The OIC then verifies your organisation.'],
+            ['title' => 'Prove your identity', 'text' => 'Taxpayer account number (NCC), trade register number (RCCM) and the representative’s name.'],
+            ['title' => 'Access your services', 'text' => 'Your space opens as soon as your e-mail is verified. The OIC then verifies your organisation, before you submit your first request.'],
         ],
         'services_eyebrow' => '01 — The 12 OIC services',
         'services_title' => 'Your whole logistics chain,',
@@ -156,7 +156,7 @@ return [
     'help' => [
         'eyebrow' => 'Support',
         'title' => 'Need help with the portal?',
-        'text' => 'Our service centre answers you and follows your request until it is resolved.',
+        'text' => 'For any question about the portal or a procedure, please contact the OIC.',
         'form_soon' => 'The ticket form is not open yet. Please contact the service centre by phone or e-mail.',
         'open' => 'Open the Help page',
         // Help page
@@ -287,7 +287,7 @@ return [
             ],
         ],
         'register_title' => 'Create a shipper account',
-        'register_text' => 'Your space opens as soon as your e-mail is verified. The OIC then verifies your organisation.',
+        'register_text' => 'Your space opens as soon as your e-mail is verified. The OIC then verifies your organisation, before you submit your first request.',
         'legal_name' => 'Company name',
         'ncc' => 'Taxpayer account number (NCC)',
         'rccm' => 'RCCM',

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Portail;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portail\Support\Catalog;
 use App\Models\Document;
-use App\Models\Faq;
 use App\Models\Service;
 use App\Models\ServiceRequirement;
 use App\Models\ServiceStep;
@@ -53,7 +52,7 @@ class ServiceController extends Controller
             'provided' => $provided,
             'missing' => array_keys($provided, false, true),
             'audience' => $this->audience((string) $service->t('audience')),
-            'faqs' => $service->faqs->filter(fn (Faq $faq) => Catalog::isProvided($faq->question_fr))->values(),
+            'faqs' => $service->faqs->filter(Catalog::isAnswered(...))->values(),
             'documents' => $service->documents->filter($this->isAvailable(...)),
             'others' => $catalog->all()->where('category', $service->category)->whereNotIn('id', [$service->id]),
             'cover' => $this->cover($service),

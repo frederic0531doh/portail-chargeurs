@@ -28,7 +28,7 @@ test('la page présente les coordonnées, les questions, le compte et les fiches
             'Questions fréquentes', 'BSC en ligne — Bordereau de Suivi de Cargaison', 'href="http://localhost/services/bsc"', 'Puis-je faire ma demande sans compte ?',
             'Votre compte', 'href="http://localhost/connexion"', 'href="http://localhost/inscription"', 'href="http://localhost/mot-de-passe-oublie"',
             'id="fiches"', 'Plateformes en ligne', 'Services de terrain', 'Accompagnement',
-        ], false)->assertDontSee('ticket')->assertDontSee('jusqu’à sa résolution')->assertDontSee('provisoire')->assertDontSee('portail.help')->getContent();
+        ], false)->assertDontSee('Quel est le coût du BSC ?')->assertDontSee('préciser par l’OIC')->assertDontSee('ticket')->assertDontSee('jusqu’à sa résolution')->assertDontSee('provisoire')->assertDontSee('portail.help')->getContent();
 
     expect(substr_count($html, '<h1'))->toBe(1)->and(substr_count($html, '<form'))->toBe(1); // langue
     $sheets = substr($html, strpos($html, 'id="fiches"'), strpos($html, '<footer') - strpos($html, 'id="fiches"'));
@@ -126,11 +126,17 @@ test('tous les accès à l’aide mènent à la page', function (string $prefix,
     $this->get('http://localhost'.$prefix.'/')->assertSee('id="aide"', false)->assertSee($label)->assertDontSee('/#aide"', false);
 })->with([['', 'Ouvrir la page Aide'], ['/en', 'Open the Help page']]);
 
-test('l’accueil annonce la même règle d’ouverture que l’inscription', function (string $locale) {
-    $this->get('http://localhost'.($locale === 'en' ? '/en' : '/'))->assertSee(__('portail.auth.register_text', locale: $locale))
-        ->assertDontSee('Après validation par l’OIC')->assertDontSee('Once approved by the OIC');
+test('l’accueil, l’inscription et l’aide annoncent la même règle d’ouverture', function (string $locale, string $rule) {
+    $prefix = 'http://localhost'.($locale === 'en' ? '/en' : '');
+    foreach (['/inscription', '/aide', '/'] as $page) {
+        $response = $this->get($prefix.$page)->assertOk()->assertSee($rule);
+    }
+    $response->assertDontSee('Après validation par l’OIC')->assertDontSee('Once approved by the OIC');
     expect(__('portail.home.steps', locale: $locale)[2]['text'])->toBe(__('portail.auth.register_text', locale: $locale));
-})->with(['fr', 'en']);
+})->with([
+    ['fr', 'Votre espace s’ouvre dès que votre e-mail est vérifié. L’OIC vérifie ensuite votre structure, avant l’envoi de votre première demande.'],
+    ['en', 'Your space opens as soon as your e-mail is verified. The OIC then verifies your organisation, before you submit your first request.'],
+]);
 
 test('la page fait peu de requêtes SQL, quel que soit le contenu', function () {
     $count = function () {

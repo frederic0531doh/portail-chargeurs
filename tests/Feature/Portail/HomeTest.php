@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Account\RegisterShipper;
 use App\Enums\NoticeKind;
 use App\Enums\ServiceCategory;
 use App\Enums\StaffRole;
@@ -142,6 +143,19 @@ test('l’aide montre les coordonnées des paramètres et aucun formulaire de ti
     $response = $this->get('http://localhost/')->assertSee('href="tel:+225010203"', false)->assertSee('[à fournir]')->assertDontSee('info@oic.ci');
 
     expect(substr_count($response->getContent(), '<form'))->toBe(2); // recherche et langue
+});
+
+test('l’accueil n’annonce que ce que l’inscription demande, et aucun suivi promis', function () {
+    $this->get('http://localhost/')
+        ->assertSee('Numéro de compte contribuable (NCC), numéro de registre du commerce (RCCM) et nom du représentant.')
+        ->assertSee('Pour toute question sur le portail ou sur une démarche, contactez l’OIC.')
+        ->assertDontSee('pièce du représentant')->assertDontSee('Liste à confirmer')->assertDontSee('jusqu’à sa résolution');
+    $this->get('http://localhost/en')
+        ->assertSee('Taxpayer account number (NCC), trade register number (RCCM) and the representative’s name.')
+        ->assertSee('For any question about the portal or a procedure, please contact the OIC.')
+        ->assertDontSee('identity document')->assertDontSee('List to be confirmed')->assertDontSee('until it is resolved');
+
+    expect(RegisterShipper::rules())->toHaveKeys(['legal_name', 'profile', 'ncc', 'rccm', 'name', 'phone', 'email']);
 });
 
 test('un utilisateur connecté voit « Mon espace »', function () {

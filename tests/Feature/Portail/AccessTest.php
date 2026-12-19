@@ -121,7 +121,7 @@ test('un message flash est affiché sur la page de connexion', function (string 
 test('la page d’inscription présente les profils, la règle du mot de passe et aucun lien mort', function () {
     $html = $this->get(SITE.'/inscription')->assertOk()
         ->assertSeeInOrder(['Votre profil', 'Importateur', 'Exportateur', 'Transitaire / commissionnaire', 'Transporteur routier', 'Consignataire', 'Autre', 'Raison sociale', 'RCCM', 'Créer mon compte'])
-        ->assertSee('Votre espace s’ouvre dès que votre e-mail est vérifié. L’OIC vérifie ensuite votre structure.')
+        ->assertSee('Votre espace s’ouvre dès que votre e-mail est vérifié. L’OIC vérifie ensuite votre structure, avant l’envoi de votre première demande.')
         ->assertSee('10 caractères au moins, avec des lettres et des chiffres.')->assertSee('[à fournir]')
         ->assertDontSee('password_confirmation')->getContent();
 

@@ -63,11 +63,11 @@ test('la fiche BSC reprend les rubriques de la maquette, dans l’ordre', functi
         'Qui est concerné', '>Importateurs<', '>Exportateurs<', '>Transitaires et commissionnaires en douane<', '>[Autres profils à confirmer]<',
         'Comment l’obtenir', '01', 'Créer votre compte chargeur', 'st--info', 'Sans compte', '05', 'Recevoir votre BSC', 'st--draft', 'Compte requis',
         'Pièces à fournir', 'Connaissement (Bill of Lading)', '[Autres pièces à confirmer par l’OIC]',
-        'Questions fréquentes', 'aria-expanded="true"', 'Puis-je faire ma demande sans compte ?', 'aria-expanded="false"', 'Quel est le coût du BSC ?',
+        'Questions fréquentes', 'aria-expanded="true"', 'Puis-je faire ma demande sans compte ?', 'aria-expanded="false"', 'Comment suivre l’état de ma demande ?',
         'Compte chargeur requis', 'Faire une demande de BSC', 'Se connecter et demander', 'Créer un compte chargeur',
         'Documents à télécharger', 'Aucun document disponible', 'Une question ?', '+225 27 21 25 99 33', 'Nous contacter',
         'Autres plateformes en ligne', 'DUT en ligne', 'Bourse de Fret électronique', 'Géolocalisation des convois', 'SYSANEV',
-    ], false)->assertDontSee('Informations à venir');
+    ], false)->assertDontSee('Informations à venir')->assertDontSee('Quel est le coût du BSC ?')->assertDontSee('Que faire en cas d’erreur sur un BSC validé ?');
 });
 
 test('une rubrique attendue de l’OIC est citée une seule fois, sans titre vide', function () {
@@ -87,6 +87,39 @@ test('une rubrique attendue de l’OIC est citée une seule fois, sans titre vid
         ->assertSeeInOrder(['Informations à venir', 'Pièces à fournir', '[à fournir]'])->assertDontSee('public concerné');
 });
 
+test('une question sans réponse complète est masquée, et reparaît quand la réponse est saisie', function (?string $question, ?string $answer) {
+    $service = Service::firstWhere('slug', 'transit');
+    $faq = Faq::factory()->for($service)->create(['question_fr' => $question, 'answer_fr' => $answer]);
+    $pages = ['/services/transit', '/en/services/transit', '/aide', '/en/aide'];
+
+    foreach ($pages as $page) {
+        $this->get('http://localhost'.$page)->assertOk()->assertDontSee('Combien coûte')->assertDontSee('Le tarif est')->assertDontSee('id="faq-transit-0"', false);
+    }
+    $this->get(FICHES.'transit')->assertDontSee('id="questions"', false)->assertDontSee('Questions fréquentes')->assertDontSee('ep-acc-btn', false);
+
+    $faq->update(['question_fr' => 'Combien coûte un transit ?', 'answer_fr' => 'Le tarif est affiché au guichet.']);
+    foreach ($pages as $page) {
+        $this->get('http://localhost'.$page)->assertOk()->assertSee('Combien coûte un transit ?')->assertSee('Le tarif est affiché au guichet.');
+    }
+})->with([
+    'réponse vide' => ['Combien coûte un transit ?', ''],
+    'réponse blanche' => ['Combien coûte un transit ?', "  \n "],
+    'réponse à fournir' => ['Combien coûte un transit ?', '[à fournir]'],
+    'passage entre crochets' => ['Combien coûte un transit ?', 'Le tarif est de [montant à préciser par l’OIC] par camion.'],
+    'question incomplète' => ['Combien coûte [service à préciser] ?', 'Le tarif est affiché au guichet.'],
+]);
+
+test('en anglais, une traduction incomplète masque la question sans toucher à la version française', function () {
+    Faq::factory()->for(Service::firstWhere('slug', 'transit'))->create([
+        'question_fr' => 'Question complète ?', 'answer_fr' => 'Réponse complète.', 'question_en' => 'Complete question?', 'answer_en' => '[to be provided]',
+    ]);
+
+    foreach (['/services/transit', '/aide'] as $page) {
+        $this->get('http://localhost'.$page)->assertSee('Question complète ?');
+        $this->get('http://localhost/en'.$page)->assertDontSee('Complete question?')->assertDontSee('to be provided');
+    }
+});
+
 test('un service sans aucun contenu ne provoque pas d’erreur', function () {
     Service::factory()->create(['slug' => 'nouveau', 'title_fr' => 'Nouveau service', 'summary_fr' => null, 'icon' => 'inconnue']);
 
@@ -101,7 +134,7 @@ test('en anglais, un contenu traduit est affiché et le reste garde lang="fr"', 
 
     $html = $this->get('http://localhost/en/services/bsc')->assertSee('<h1 class="sv-h1">BSC online — Cargo Tracking Note</h1>', false)
         ->assertSee('>Exporters<', false)->assertSee('<p lang="fr" class="sv-lead">', false)
-        ->assertSee('<span lang="fr">Quel est le coût du BSC ?</span>', false)
+        ->assertSee('<span lang="fr">Comment suivre l’état de ma demande ?</span>', false)
         ->assertSee('What the BSC is for')->assertSee('Other online platforms')->getContent();
 
     expect($html)->toMatch('/<span aria-current="page"\s*>BSC online<\/span>/')->toMatch('/<span\s*>Can I apply without an account\?<\/span>/');
