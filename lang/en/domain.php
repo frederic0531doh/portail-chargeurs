@@ -19,4 +19,8 @@ return [
     'password_reset_sent' => 'If an account matches this address, a code has just been sent by e-mail.',
     'password_reset_done' => 'Your password has been reset. Please sign in.',
     'verification_sent' => 'A new verification code has just been sent.',
+    'email_already_verified' => 'Your e-mail address is already verified and can no longer be corrected here.',
+    'email_unchanged' => 'This is already your account’s address. Request a new message instead.',
+    'too_many_email_changes' => 'Too many address corrections. Please try again later.',
+    'email_corrected' => 'Your e-mail address has been corrected. A new verification message has just been sent to it.',
 ];

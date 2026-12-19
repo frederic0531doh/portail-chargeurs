@@ -1,13 +1,15 @@
 {{--
     Champ de formulaire : libellé, champ, aide, erreur reliée par aria-describedby, valeur old() conservée.
     Après un envoi refusé, le premier champ en erreur reçoit le focus. `mark` : faux pour ne pas afficher l'astérisque.
+    `bag` : sac d'erreurs, quand la page a plusieurs formulaires.
     type : text, email, tel, date, number, password, file, select (avec `options` [valeur => libellé]) ou textarea.
 --}}
-@props(['name', 'label', 'type' => 'text', 'id' => null, 'value' => null, 'options' => [], 'help' => null, 'required' => false, 'full' => false, 'mark' => true])
+@props(['name', 'label', 'type' => 'text', 'id' => null, 'value' => null, 'options' => [], 'help' => null, 'required' => false, 'full' => false, 'mark' => true, 'bag' => 'default'])
 @php
     $id ??= 'f-'.\Illuminate\Support\Str::slug($name);
     $key = trim(str_replace(['[', ']'], ['.', ''], $name), '.');
-    $error = isset($errors) ? $errors->first($key) : null;
+    $messages = isset($errors) ? $errors->getBag($bag) : null;
+    $error = $messages?->first($key);
     // Un mot de passe ou un fichier n'est jamais réaffiché.
     $current = in_array($type, ['password', 'file'], true) ? null : old($key, $value);
     $control = $attributes->merge([
@@ -15,7 +17,7 @@
         'name' => $name,
         'class' => 'ep-in',
         'required' => $required,
-        'autofocus' => $error && $errors->keys()[0] === $key,
+        'autofocus' => $error && $messages->keys()[0] === $key,
         'aria-invalid' => $error ? 'true' : null,
         'aria-describedby' => trim(($help ? "$id-aide " : '').($error ? "$id-erreur" : '')) ?: null,
     ]);

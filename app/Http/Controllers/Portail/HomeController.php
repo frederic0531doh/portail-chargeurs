@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portail;
 
 use App\Enums\ServiceCategory;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Portail\Support\Catalog;
 use App\Models\Notice;
 use App\Models\Service;
 use Illuminate\Contracts\View\View;
@@ -25,12 +26,12 @@ class HomeController extends Controller
 
     private const MAX_NOTICES = 6;
 
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, Catalog $published): View
     {
         $search = $request->query('q');
         $search = is_string($search) ? Str::limit(trim($search), 100, '') : '';
 
-        $catalog = Service::published()->get();
+        $catalog = $published->all();
         $services = $search === '' ? $catalog : $this->search($catalog, $search);
 
         return view('portail.home', [

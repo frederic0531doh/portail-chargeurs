@@ -4,7 +4,7 @@
     $items = [
         'Accueil' => [__('portail.nav.home'), route('home')],
         'Services' => [__('portail.nav.services'), route('home').'/#services'],
-        'Procédures' => [__('portail.nav.procedures'), route('services.show', 'bsc')],
+        'Procédures' => [__('portail.nav.procedures'), $published->contains('slug', 'bsc') ? route('services.show', 'bsc') : route('home').'/#services'],
         'Aide' => [__('portail.nav.help'), route('home').'/#aide'],
     ];
 @endphp

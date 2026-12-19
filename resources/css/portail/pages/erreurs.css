@@ -1,0 +1,9 @@
+/* Pages d'erreur du portail (403, 404, 419). Aucune maquette : fond et carte des pages d'accès (acces.css). */
+.er{min-height:100vh;display:flex;flex-direction:column}
+.er .pt-bar{width:100%}
+.er-main{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding-top:24px;padding-bottom:64px}
+.er-card{flex:0 1 680px;gap:20px}
+.er-card .ep-big{color:#F27E2F}
+.er-actions{display:flex;flex-wrap:wrap;gap:10px}
+.er-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;padding:20px 0 0;border-top:1px solid #DCE5EF;list-style:none}
+.er-links a{display:inline-block;padding:8px 0;font-size:14.5px;font-weight:600}

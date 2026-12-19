@@ -4,4 +4,6 @@
 @import "./portail/pages/commun.css";
 @import "./portail/pages/accueil.css";
 @import "./portail/pages/acces.css";
+@import "./portail/pages/erreurs.css";
+@import "./portail/pages/service.css";
 /* … une feuille par écran pour les styles propres à la page */

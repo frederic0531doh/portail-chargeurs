@@ -19,4 +19,8 @@ return [
     'password_reset_sent' => 'Si un compte correspond à cette adresse, un code vient d’être envoyé par e-mail.',
     'password_reset_done' => 'Votre mot de passe a été réinitialisé. Connectez-vous.',
     'verification_sent' => 'Un nouveau code de vérification vient d’être envoyé.',
+    'email_already_verified' => 'Votre adresse e-mail est déjà vérifiée : elle ne peut plus être corrigée ici.',
+    'email_unchanged' => 'C’est déjà l’adresse de votre compte. Demandez plutôt un nouveau message.',
+    'too_many_email_changes' => 'Trop de corrections d’adresse. Réessayez plus tard.',
+    'email_corrected' => 'Votre adresse e-mail est corrigée. Un nouveau message de vérification vient d’y être envoyé.',
 ];

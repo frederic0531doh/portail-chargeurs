@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Account\CorrectUnverifiedEmail;
 use App\Enums\StaffRole;
 use App\Enums\VerificationStatus;
 use App\Models\Organization;
@@ -120,11 +121,12 @@ test('un message flash est affiché sur la page de connexion', function (string 
 test('la page d’inscription présente les profils, la règle du mot de passe et aucun lien mort', function () {
     $html = $this->get(SITE.'/inscription')->assertOk()
         ->assertSeeInOrder(['Votre profil', 'Importateur', 'Exportateur', 'Transitaire / commissionnaire', 'Transporteur routier', 'Consignataire', 'Autre', 'Raison sociale', 'RCCM', 'Créer mon compte'])
+        ->assertSee('Votre espace s’ouvre dès que votre e-mail est vérifié. L’OIC vérifie ensuite votre structure.')
         ->assertSee('10 caractères au moins, avec des lettres et des chiffres.')->assertSee('[à fournir]')
         ->assertDontSee('password_confirmation')->getContent();
 
     expect(substr_count($html, 'type="radio"'))->toBe(6)
-        ->and($html)->toMatch('/value="importer"\s+checked/')->not->toContain('href="#"')->not->toContain('href=""');
+        ->and($html)->not->toContain(' checked')->not->toContain('href="#"')->not->toContain('href=""');
 });
 
 test('les conditions d’utilisation sont liées dès que l’adresse est fournie', function () {
@@ -148,9 +150,9 @@ test('chaque erreur d’inscription est affichée sous son champ et la saisie es
     if ($field !== 'legal_name') {
         expect($html)->toContain('value="Structure Test"');
     }
-    if ($field !== 'profile') {
-        expect($html)->toMatch('/value="carrier"\s+checked/');
-    }
+    // Le profil choisi est conservé ; sans choix valable, aucun n'est coché.
+    preg_match_all('/type="radio"[^>]*value="(\w+)"[^>]* checked/', $html, $checked);
+    expect($checked[1])->toBe($field === 'profile' ? [] : ['carrier']);
     expect($html)->not->toContain('motdepasse2026');
     $this->assertGuest();
 })->with([
@@ -239,6 +241,62 @@ test('un lien de vérification expiré explique comment en obtenir un autre', fu
 test('la page de vérification n’est plus affichée une fois l’e-mail vérifié', function () {
     $this->actingAs(User::factory()->inOrganization()->create())->get(SITE.'/en/verification-email')->assertRedirect(SITE.'/en/espace');
     $this->actingAs(confirmedAgent(StaffRole::Support))->get(SITE.'/en/verification-email')->assertRedirect(SITE.'/admin');
+});
+
+// Correction de l'adresse, avant sa vérification
+
+test('le formulaire de correction est replié et remplace le renvoi vers l’OIC', function (string $prefix, string $locale) {
+    $user = User::factory()->unverified()->inOrganization()->create(['email' => 'faute@example.com']);
+
+    $html = $this->actingAs($user)->get(SITE.$prefix.'/verification-email')->assertOk()
+        ->assertSee(__('portail.auth.verify_wrong', locale: $locale))
+        ->assertSee('action="'.SITE.$prefix.'/verification-email/adresse"', false)->assertSee('name="_method" value="PUT"', false)
+        ->assertSee('value="faute@example.com"', false)->getContent();
+
+    expect($html)->toMatch('/<details class="ep-panel ac-panel ac-fix"\s*>/')
+        ->and(__('portail.auth.verify_wrong', locale: $locale))->not->toContain('OIC');
+})->with('langues');
+
+test('une correction refusée rouvre le formulaire, garde l’adresse et jamais le mot de passe', function (array $data, string $field, string $prefix, string $locale) {
+    $this->actingAs(User::factory()->unverified()->inOrganization()->create(['email' => 'faute@example.com']));
+
+    $html = $this->followingRedirects()->from(SITE.$prefix.'/verification-email')->put(SITE.$prefix.'/verification-email/adresse', $data)
+        ->assertOk()->assertSee('<html lang="'.$locale.'">', false)->getContent();
+
+    expect($html)->toMatch('/<details class="ep-panel ac-panel ac-fix"\s+open/')
+        ->toContain('id="f-'.str_replace('_', '-', $field).'-erreur"')->toContain('value="'.$data['email'].'"')
+        ->not->toContain('secret-faux')
+        ->and(preg_match_all('/<[^>]* autofocus/', $html))->toBe(1);
+})->with([
+    'mot de passe faux' => [['email' => 'juste@example.com', 'current_password' => 'secret-faux'], 'current_password'],
+    'adresse invalide' => [['email' => 'juste', 'current_password' => 'password'], 'email'],
+])->with('langues');
+
+test('une correction acceptée est confirmée et affiche la nouvelle adresse', function (string $prefix, string $locale) {
+    $user = User::factory()->unverified()->inOrganization()->create(['email' => 'faute@example.com']);
+
+    $this->actingAs($user)->put(SITE.$prefix.'/verification-email/adresse', ['email' => 'juste@example.com', 'current_password' => 'password'])
+        ->assertRedirect(SITE.$prefix.'/verification-email');
+    $html = $this->actingAs($user->fresh())->get(SITE.$prefix.'/verification-email')->assertOk()
+        ->assertSee('role="status">'.e(__('domain.email_corrected', locale: $locale)), false)->assertSee('juste@example.com')->getContent();
+
+    expect($html)->toMatch('/<details class="ep-panel ac-panel ac-fix"\s*>/')->not->toContain('faute@example.com');
+})->with('langues');
+
+test('trop de corrections : le motif est affiché et le formulaire reste ouvert', function () {
+    $user = User::factory()->unverified()->inOrganization()->create();
+    foreach (range(1, 5) as $i) {
+        app(CorrectUnverifiedEmail::class)->handle($user, "essai{$i}@example.com");
+    }
+
+    $html = $this->actingAs($user->fresh())->followingRedirects()->put(SITE.'/verification-email/adresse', ['email' => 'juste@example.com', 'current_password' => 'password'])
+        ->assertSee('role="alert">'.__('domain.too_many_email_changes'), false)->assertSee('value="juste@example.com"', false)->getContent();
+    expect($html)->toMatch('/<details class="ep-panel ac-panel ac-fix"\s+open/');
+});
+
+test('un agent ne voit pas le formulaire de correction', function () {
+    $this->actingAs(User::factory()->unverified()->staff(StaffRole::Support)->create())->get(SITE.'/verification-email')
+        ->assertOk()->assertDontSee('verification-email/adresse');
 });
 
 // Mot de passe oublié

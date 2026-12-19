@@ -49,6 +49,12 @@ final class OneTimeCodes
             && $query()->where('code_hash', $hash)->delete() === 1;
     }
 
+    /** Annule tous les codes en cours d'un compte, quel que soit leur usage. */
+    public function revoke(User $user): void
+    {
+        OneTimeCode::query()->where('user_id', $user->getKey())->delete();
+    }
+
     private function hash(User $user, CodePurpose $purpose, string $code): string
     {
         // L'adresse fait partie de l'empreinte : un code ne vaut que pour l'e-mail qui l'a reçu.

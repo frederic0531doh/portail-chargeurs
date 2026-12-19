@@ -4,8 +4,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- Une page d'erreur peut s'afficher avant l'ouverture de la session. --}}
+    @if (request()->hasSession())<meta name="csrf-token" content="{{ csrf_token() }}">@endif
+
     <title>{{ isset($title) ? $title.' — '.__('portail.name') : __('portail.name').' — '.__('portail.oic') }}</title>
+    @if (filled($description ?? null))<meta name="description" content="{{ $description }}">@endif
+
     <link rel="icon" type="image/png" href="{{ asset('images/portail/favicon-oic.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

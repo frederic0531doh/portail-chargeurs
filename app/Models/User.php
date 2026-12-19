@@ -113,6 +113,23 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->locale;
     }
 
+    /**
+     * Sans effet si l'adresse a été corrigée entre-temps (CorrectUnverifiedEmail) : une vérification en cours pour
+     * l'ancienne adresse ne valide jamais la nouvelle.
+     */
+    public function markEmailAsVerified(): bool
+    {
+        $verifiedAt = $this->freshTimestamp();
+        $marked = static::query()->whereKey($this->getKey())->where('email', $this->email)
+            ->update(['email_verified_at' => $verifiedAt]) === 1;
+
+        if ($marked) {
+            $this->forceFill(['email_verified_at' => $verifiedAt])->syncOriginalAttribute('email_verified_at');
+        }
+
+        return $marked;
+    }
+
     public function sendEmailVerificationNotification(): void
     {
         app(SendEmailVerification::class)->handle($this);

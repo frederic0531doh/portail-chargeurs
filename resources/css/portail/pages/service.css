@@ -1,0 +1,71 @@
+/* Fiche service (Invite-Service.dc.html) : styles en ligne de la maquette regroupés en classes. */
+
+/* Bandeau */
+.sv-routes{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.45}
+.sv-head{padding-top:48px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:space-between}
+.sv-intro{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.sv-intro .mx-eyebrow{color:#FFA765}
+.sv-crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.ep .sv-crumbs a,.sv-crumbs span{padding:6px 14px;border-radius:999px;color:#FFFFFF}
+.ep .sv-crumbs a{text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.ep .sv-crumbs a:hover{background:rgba(255,255,255,.2)}
+.sv-crumbs span{background:#F27E2F;font-weight:600}
+.sv-h1{margin:0;font-family:Jost,sans-serif;font-weight:700;font-size:54px;line-height:58px;letter-spacing:-0.02em;color:#FFFFFF;overflow-wrap:break-word}
+.sv-rule{display:block;width:120px;height:4px;border-radius:4px;background:linear-gradient(90deg,#FFFFFF,#F27E2F)}
+.sv-lead{margin:0;max-width:62ch;font-size:18px;line-height:29px;color:#D5DEEA}
+.sv-fact{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.sv-cover{flex:0 1 440px;min-width:280px;position:relative}
+.sv-cover img{display:block;width:100%;height:320px;object-fit:cover;border-radius:28px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.sv-live{position:absolute;left:-16px;bottom:24px;display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px);font-size:13px;font-weight:600;color:#FFFFFF}
+
+/* Rubriques */
+.sv-split{gap:32px}
+.sv-main{display:flex;flex-direction:column;gap:48px}
+.sv-block{display:flex;flex-direction:column;gap:16px}
+.sv-main .ep-h2,.sv-others .ep-h2{font-size:38px;line-height:44px}
+.sv-text,.sv-main .ep-acc-body{white-space:pre-line}
+.sv-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px}
+.sv-steps .ep-row{align-items:flex-start;padding:20px 22px}
+.sv-steps .ep-ico{width:48px;height:48px;font-size:20px;color:#B4500E;background:#FFF1E7}
+.sv-steps .st{margin-left:auto}
+.sv-step{min-width:0;display:flex;flex-direction:column;gap:4px}
+.ep-panel.sv-panel{padding:26px 28px}
+
+/* Colonne latérale : la colonne entière est collante, pour que l'encadré ne recouvre pas les cartes suivantes. */
+.sv-side{align-self:stretch}
+.sv-stick{position:sticky;top:20px;display:flex;flex-direction:column;gap:16px}
+.sv-lock{display:inline-flex;align-items:center;gap:8px;color:#FFA765;font-size:13px;font-weight:600}
+.sv-side .ep-dark .ep-h3{font-weight:300;font-size:28px;line-height:34px}
+.ep-pill.sv-action{justify-content:center}
+.sv-action .ep-dot svg{width:15px;height:15px}
+.ep-card.sv-card,.ep-panel.sv-card{padding:24px;gap:10px}
+.sv-card h2{margin:0}
+.sv-card .ep-sm a{color:inherit;text-decoration:none}
+.sv-card .ep-sm a:hover{text-decoration:underline}
+.sv-card .ep-go{margin-top:0}
+.ep-row.sv-doc{padding:12px 0;border:0;border-radius:0;background:transparent;justify-content:space-between}
+.sv-doc + .sv-doc{border-top:1px solid #E6EEF5}
+.sv-doc .ep-sm{min-width:0;color:#0D1B2E;overflow-wrap:anywhere}
+
+/* Autres services de la même catégorie */
+.sv-others{padding-bottom:72px}
+.sv-others .ep-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.sv-others .ep-card{padding:22px;gap:12px}
+.sv-other-top{display:flex;justify-content:space-between;align-items:center}
+
+/* Fenêtre basse : la colonne collante défile sur elle-même, rien n'est hors d'atteinte. */
+@media (min-width:901px) and (max-height:760px){
+  .sv-stick{top:14px;max-height:calc(100vh - 40px);margin:-6px;padding:6px;overflow-y:auto}
+  .sv-stick > *{flex:none}
+}
+@media (max-width:900px){
+  .sv-h1{font-size:38px;line-height:44px}
+  .sv-stick{position:static}
+}
+/* Sur mobile, la pastille passe sous le texte de l'étape : à droite, elle le réduirait à quelques lettres par ligne. */
+@media (max-width:720px){
+  .sv-live{left:12px}
+  .sv-steps .ep-row{flex-wrap:wrap}
+  .sv-step{flex:1 1 calc(100% - 66px)}
+  .sv-steps .st{margin-left:66px}
+}

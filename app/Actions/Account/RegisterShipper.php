@@ -47,7 +47,7 @@ class RegisterShipper
             ...self::organizationRules(),
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', ...self::phoneRules()],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)],
+            'email' => self::emailRules(),
             'password' => ['required', 'string', 'max:255', Password::default()],
             'terms_accepted' => ['required', 'accepted'],
         ];
@@ -72,6 +72,12 @@ class RegisterShipper
             }],
             'rccm' => ['required', 'string', 'max:100'],
         ];
+    }
+
+    /** @return array<int, mixed> */
+    public static function emailRules(): array
+    {
+        return ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)];
     }
 
     /** @return array<int, string> */

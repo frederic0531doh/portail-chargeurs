@@ -10,36 +10,6 @@ namespace App\Http\Controllers\Portail\Support;
  */
 final class DemoData
 {
-    /** @return list<array<string, mixed>> */
-    public static function services(): array
-    {
-        // Encore utilisé par la fiche service et la page de démonstration ; l'accueil lit Service::published().
-        $rows = [
-            ['bsc', 'BSC', 'online', 'bsc', 'BSC en ligne — Bordereau de Suivi de Cargaison', 'Traçabilité des marchandises à l’import et à l’export, obtenue en ligne 24 h/24, arrimée au GUCE.', 'Demande : compte requis', true],
-            ['dut', 'DUT', 'online', 'dut', 'DUT en ligne — Document Unique des Transports', 'Remplace la lettre de voiture et la feuille de route : édition et suivi du transport routier de marchandises.', 'Édition : compte requis', true],
-            ['fret', 'FRET', 'online', 'fret', 'Bourse de Fret électronique', 'Mise en relation des chargeurs et des transporteurs routiers : offres de fret et capacités disponibles.', 'Publication : compte requis', true],
-            ['geolocalisation', 'GEO', 'online', 'geo', 'Géolocalisation des convois', 'Suivi en temps réel des camions de transport de marchandises sur le territoire ivoirien.', 'Suivi : compte requis', true],
-            ['parcs', 'PARC', 'field', 'parc', 'Parcs de stationnement des camions', 'Zones portuaires d’Abidjan et de San Pedro : formalités avant le départ, repos des équipages, gardiennage.', 'Réservation : compte requis', true],
-            ['entrepot-sous-douane', 'ERD', 'field', 'erd', 'Entrepôt réel sous douane', 'Dédouanement fractionné, stockage de longue durée et tarifs préférentiels pour les importateurs.', 'Réservation : compte requis', true],
-            ['transit', 'TRANSIT', 'field', 'transit', 'Transit', 'Transfert et mise en entrepôt sécurisés des marchandises à l’import, sous le régime IM 7 (ex D11).', 'Demande : compte requis', true],
-            ['escorte', 'ESC', 'field', 'esc', 'Escorte', 'Suivi physique des véhicules, du départ à l’arrivée, avec les forces de défense et de sécurité.', 'Demande : compte requis', true],
-            ['sysanev', 'SYSANEV', 'online', 'sysanev', 'SYSANEV', 'Prévoir, évaluer et simuler le coût total de vos opérations d’importation.', 'Simulation : compte requis', true],
-            ['carte-chargeur', 'CARTE', 'support', 'carte', 'Carte du chargeur', 'Identifie le chargeur auprès de l’OIC et facilite l’accès à l’ensemble de ses services.', 'Adhésion : compte requis', true],
-            ['seminaires', 'FORM', 'support', 'form', 'Séminaires de formation', 'Sessions de renforcement des capacités des chargeurs et des acteurs de la chaîne logistique.', 'Calendrier en libre accès', false],
-            ['observatoire', 'OTL', 'support', 'otl', 'Observatoire des Transports et de la Logistique', 'Indicateurs, études et bulletins sur les coûts et les délais du transport.', 'Publications en libre accès', false],
-        ];
-
-        $keys = ['slug', 'code', 'category', 'icon', 'title_fr', 'summary_fr', 'access_note_fr', 'requires_account'];
-
-        return array_map(fn (array $row) => array_combine($keys, $row), $rows);
-    }
-
-    /** @return array<string, mixed>|null */
-    public static function service(string $slug): ?array
-    {
-        return collect(self::services())->firstWhere('slug', $slug);
-    }
-
     /**
      * Compteurs du menu latéral et de la barre supérieure.
      *

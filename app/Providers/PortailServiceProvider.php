@@ -18,6 +18,6 @@ class PortailServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(['components.portail.sidebar', 'components.portail.topbar'], ShipperComposer::class);
-        View::composer(['components.portail.header', 'components.portail.footer', 'portail.home', 'portail.help'], SiteComposer::class);
+        View::composer(['components.portail.header', 'components.portail.footer', 'portail.home', 'portail.help', 'portail.services.show'], SiteComposer::class);
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ApiErrorRenderer;
+use App\Exceptions\EmailCorrectionRefused;
 use App\Exceptions\InvalidTransition;
 use App\Exceptions\PortailException;
 use App\Exceptions\RegistrationClosed;
@@ -58,6 +59,12 @@ return Application::configure(basePath: dirname(__DIR__))
             // Portail et administration : retour à la page précédente avec un message.
             if ($e instanceof InvalidTransition && ! $request->expectsJson()) {
                 return back()->with('error', $e->getMessage());
+            }
+
+            // Vers l'espace si l'e-mail est déjà vérifié : la page de vérification y renverrait en perdant le message.
+            if ($e instanceof EmailCorrectionRefused && ! $request->expectsJson()) {
+                return to_route($request->user()?->hasVerifiedEmail() ? 'app.dashboard' : 'verification.notice')
+                    ->with('error', $e->getMessage())->withInput($request->only('email'));
             }
 
             if ($e instanceof RegistrationClosed && ! $request->expectsJson()) {

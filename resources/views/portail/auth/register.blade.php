@@ -5,17 +5,17 @@
 @section('form')
     @if ($open)
         @php
-            $selected = is_string(old('profile')) && isset($profiles[old('profile')]) ? old('profile') : array_key_first($profiles);
+            $selected = is_string(old('profile')) && isset($profiles[old('profile')]) ? old('profile') : null;
             $firstError = $errors->keys()[0] ?? null;
             [$beforeTerms, $afterTerms] = explode(':terms', __('portail.auth.terms'), 2);
         @endphp
         <form method="post" action="{{ route('register.store') }}" class="ac-form ac-form--register">
             @csrf
             <fieldset class="ac-profiles" @error('profile') aria-describedby="f-profile-erreur" @enderror>
-                <legend class="ep-label">{{ __('portail.auth.profile') }}</legend>
+                <legend class="ep-label">{{ __('portail.auth.profile') }} <span class="req" aria-hidden="true">*</span><span class="sr-only"> ({{ __('portail.required') }})</span></legend>
                 <div class="ep-chips">
                     @foreach ($profiles as $value => $label)
-                        <span class="pf-opt"><input type="radio" class="sr-only" id="f-profile-{{ $value }}" name="profile" value="{{ $value }}" @checked($value === $selected) @if ($firstError === 'profile' && $value === $selected) autofocus @endif><label class="pf" for="f-profile-{{ $value }}">{{ $label }}</label></span>
+                        <span class="pf-opt"><input type="radio" class="sr-only" id="f-profile-{{ $value }}" name="profile" value="{{ $value }}" required @checked($value === $selected) @if ($firstError === 'profile' && $loop->first) autofocus @endif><label class="pf" for="f-profile-{{ $value }}">{{ $label }}</label></span>
                     @endforeach
                 </div>
                 @error('profile')<p class="ep-err" id="f-profile-erreur">{{ $message }}</p>@enderror

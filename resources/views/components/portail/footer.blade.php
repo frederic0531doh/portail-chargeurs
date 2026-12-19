@@ -1,10 +1,12 @@
 {{-- PortalFooter.dc.html --}}
 @php
-    $groups = [
-        'online' => ['bsc' => 'bsc', 'dut' => 'dut', 'fret' => 'fret', 'geolocalisation' => 'geo_long', 'sysanev' => 'sysanev'],
-        'field' => ['parcs' => 'parc', 'entrepot-sous-douane' => 'erd_long', 'transit' => 'transit', 'escorte' => 'esc'],
-        'support' => ['carte-chargeur' => 'carte', 'seminaires' => 'form_long', 'observatoire' => 'otl_long'],
+    // Noms courts des menus (lang/*/portail.php, `services`). À défaut, le titre de la fiche.
+    $names = [
+        'bsc' => 'bsc', 'dut' => 'dut', 'fret' => 'fret', 'geolocalisation' => 'geo_long', 'sysanev' => 'sysanev',
+        'parcs' => 'parc', 'entrepot-sous-douane' => 'erd_long', 'transit' => 'transit', 'escorte' => 'esc',
+        'carte-chargeur' => 'carte', 'seminaires' => 'form_long', 'observatoire' => 'otl_long',
     ];
+    $groups = $published->groupBy(fn ($service) => $service->category->value);
 @endphp
 <footer class="ft">
     <div aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; background: radial-gradient(700px 300px at 90% 0%, rgba(6,84,149,.5), transparent 70%)"></div>
@@ -29,11 +31,11 @@
                 </div>
             </div>
             <div style="flex: 2 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px">
-                @foreach ($groups as $group => $items)
+                @foreach (array_filter(['online', 'field', 'support'], $groups->has(...)) as $group)
                     <nav aria-label="{{ __('portail.footer.'.$group) }}" style="display: flex; flex-direction: column">
                         <span class="mx-eyebrow" style="color: #F27E2F; margin-bottom: 8px">{{ __('portail.footer.'.$group) }}</span>
-                        @foreach ($items as $slug => $label)
-                            <a href="{{ route('services.show', $slug) }}" class="fl">{{ __('portail.services.'.$label) }}</a>
+                        @foreach ($groups[$group] as $service)
+                            <a href="{{ route('services.show', $service) }}" class="fl">@isset($names[$service->slug]){{ __('portail.services.'.$names[$service->slug]) }}@else<x-portail.translated :model="$service" field="title" />@endisset</a>
                         @endforeach
                     </nav>
                 @endforeach

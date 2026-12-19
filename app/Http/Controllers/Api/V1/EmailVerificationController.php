@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Account\CorrectUnverifiedEmail;
 use App\Actions\Account\SendEmailVerification;
 use App\Actions\Account\VerifyEmailWithCode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\VerifyEmailCodeRequest;
+use App\Http\Requests\Shared\CorrectEmailRequest;
 use App\Http\Resources\V1\MeResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +20,12 @@ class EmailVerificationController extends Controller
         $verify->handle($request->user(), $request->validated('code'));
 
         return new MeResource($request->user());
+    }
+
+    /** Corrige l'adresse tant qu'elle n'est pas vérifiée, et envoie un code à la nouvelle. */
+    public function update(CorrectEmailRequest $request, CorrectUnverifiedEmail $correct): MeResource
+    {
+        return new MeResource($correct->handle($request->user(), $request->validated('email'), codeRequired: true));
     }
 
     /** Envoie un nouveau code. */

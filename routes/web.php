@@ -9,6 +9,7 @@ use App\Http\Controllers\Portail\App\DutController;
 use App\Http\Controllers\Portail\App\FieldController;
 use App\Http\Controllers\Portail\App\FreightController;
 use App\Http\Controllers\Portail\ComponentDemoController;
+use App\Http\Controllers\Portail\CorrectEmailController;
 use App\Http\Controllers\Portail\HomeController;
 use App\Http\Controllers\Portail\LocaleController;
 use App\Http\Controllers\Portail\ServiceController;
@@ -23,7 +24,8 @@ use Illuminate\Support\Facades\Route;
 // Espace invité
 Route::get('/', HomeController::class)->name('home');
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
-Route::get('/services/{service}', [ServiceController::class, 'show'])->name('services.show'); // TODO portail-api : {service:slug}
+Route::get('/services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
+Route::get('/services/{service:slug}/documents/{document:uuid}', [ServiceController::class, 'document'])->whereUuid('document')->name('services.document');
 Route::view('/aide', 'portail.help')->name('help');
 Route::get('/verifier/dut/{token}', [VerificationController::class, 'dut'])->name('verify.dut');
 Route::get('/verifier/carte/{token}', [VerificationController::class, 'card'])->name('verify.card');
@@ -37,6 +39,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/reinitialiser-mot-de-passe/{token}', [AccessController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.reset');
 });
 Route::get('/verification-email', [AccessController::class, 'verificationNotice'])->middleware('auth')->name('verification.notice');
+Route::put('/verification-email/adresse', CorrectEmailController::class)->middleware(['auth', 'shipper', 'throttle:auth'])->name('verification.email.update');
 
 // Espace chargeur : type « shipper » et structure rattachée
 Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.')->group(function () {

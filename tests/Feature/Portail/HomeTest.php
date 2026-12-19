@@ -53,7 +53,7 @@ test('un service non publié est absent de la grille, du bandeau et des raccourc
     $response = $this->get('http://localhost/')->assertSee('Obtenir un BSC')->assertDontSee('Suivre un convoi');
 
     expect(homeCards($response))->toHaveCount(11)->not->toContain('Géolocalisation des convois')
-        ->and($response->getContent())->not->toMatch('/class="tk-item">Géolocalisation</');
+        ->and($response->getContent())->not->toMatch('/class="tk-item">Géolocalisation</')->not->toContain('/services/geolocalisation');
 });
 
 test('le bandeau défilant lit chaque service une seule fois', function () {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\MessageBag;
@@ -14,6 +15,7 @@ const CONVOY = '00000000-0000-4000-8000-000000000412';
 
 beforeEach(function () {
     $this->withoutVite();
+    $this->seed(CatalogSeeder::class);
     $this->shipper = User::factory()->inOrganization()->create(['name' => 'Aminata Koné']);
 });
 
@@ -120,7 +122,7 @@ test('la démonstration des composants n’existe qu’en local', function () {
     $this->get('/_portail/composants')->assertNotFound();
 
     $this->app->detectEnvironment(fn () => 'local');
-    $this->get('/_portail/composants')->assertOk()->assertSee('Composants du portail');
+    $this->get('/_portail/composants')->assertOk()->assertSee('Composants du portail')->assertSee('Bourse de Fret électronique');
 });
 
 enum PortailBadgeStatus: string

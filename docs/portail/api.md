@@ -34,6 +34,7 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 | POST | `/auth/logout` | Révoque le jeton courant |
 | POST | `/auth/forgot-password` · `/auth/reset-password` | Réinitialisation par code envoyé par e-mail (ou SMS, à confirmer) |
 | POST | `/auth/email/verify` · `/auth/email/resend` | Vérification de l'e-mail par code à 6 chiffres |
+| PUT | `/auth/email` | Corriger son adresse e-mail tant qu'elle n'est pas vérifiée (`email`, `current_password`) |
 | GET | `/me` | Utilisateur, structure active, rôle dans la structure, droits (`can.submit_bsc`…) |
 | PATCH | `/me` | Nom, téléphone, langue |
 | PUT | `/me/password` | Changement de mot de passe |
@@ -135,6 +136,7 @@ Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config
 - **Codes à 6 chiffres** : valables 15 minutes, 5 essais, 5 envois par heure. `/auth/reset-password` attend `email`, `code`, `password`, `password_confirmation`. `/auth/email/verify` attend `code`.
 - **`GET /me`** : `organization`, `role` et `can` (`create_drafts`, `submit_bsc`, `issue_dut`, `publish_freight`, `submit_field_request`, `pay`, `view_freight_contacts`, `manage_members`).
 - **E-mail non vérifié** : `/me` et `/auth/*` restent accessibles ; tout le reste de l'espace chargeur répond `403` `auth.unverified`.
+- **`PUT /auth/email`** : corps `{ email, current_password }`, réponse `200` identique à `GET /me`. Un nouveau code part vers la nouvelle adresse ; les codes, liens et réinitialisations de mot de passe de l'ancienne ne fonctionnent plus. Le jeton de l'appareil reste valable. Refus : `409` `auth.email_already_verified`, `422` `validation.failed` (adresse invalide, déjà prise ou inchangée, mot de passe faux), `429` `auth.too_many_email_changes` (5 corrections par heure et par compte, avec `retry_after`) ou `auth.too_many_codes` (l'adresse n'est alors pas modifiée). Ajout compatible (2026-12-19).
 - **`DELETE /devices`** : corps `{ push_token }`. La déconnexion retire aussi l'appareil.
 - **Idempotence** : seules les réponses réussies sont conservées ; après une erreur, la même clé peut resservir. Une réponse rejouée porte l'en-tête `Idempotency-Replayed: true`.
 - **Limite `auth`** : 5 requêtes par minute, par adresse IP et par point d'accès ; à la connexion, 10 par minute et par compte.
@@ -147,9 +149,9 @@ Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config
 | `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required`, `auth.registration_closed` | 403 |
 | `not_found` | 404 |
 | `method_not_allowed` | 405 |
-| `{module}.invalid_transition`, `idempotency.in_progress` | 409 |
+| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified` | 409 |
 | `validation.failed` (avec `errors`), `idempotency.key_reused` | 422 |
 | `app.update_required` (avec `min_version`, `update_url`) | 426 |
-| `rate_limited`, `auth.too_many_codes` | 429 |
+| `rate_limited`, `auth.too_many_codes`, `auth.too_many_email_changes` | 429 |
 | `server_error` | 500 |
 | `maintenance` (avec `retry_after`) | 503 |

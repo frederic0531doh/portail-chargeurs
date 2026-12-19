@@ -53,3 +53,12 @@ input:focus-visible + .pf{outline:3px solid #F27E2F;outline-offset:3px}
   .ac-card{padding:28px 22px}
   .ac-head .ep-h2{font-size:34px;line-height:40px}
 }
+
+/* Correction de l'adresse e-mail : formulaire replié, sans JavaScript */
+.ac-fix summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px;cursor:pointer;list-style:none}
+.ac-fix summary::-webkit-details-marker{display:none}
+.ac-fix summary::after{content:"+";flex:none;font:600 20px/20px Montserrat,sans-serif;color:#065495}
+.ac-fix[open] summary::after{content:"−"}
+.ac-fix summary:focus-visible{outline:3px solid #F27E2F;outline-offset:3px}
+.ac-fix .ac-form{padding-top:14px}
+.ac-profiles .req{color:#B4500E}

@@ -18,11 +18,10 @@ class VerifyEmailWithCode
             return;
         }
 
-        if (! $this->codes->consume($user, CodePurpose::EmailVerification, $code)) {
+        if (! $this->codes->consume($user, CodePurpose::EmailVerification, $code) || ! $user->markEmailAsVerified()) {
             throw ValidationException::withMessages(['code' => __('domain.invalid_code')]);
         }
 
-        $user->markEmailAsVerified();
         $user->logActivity('auth.email_verified', by: $user);
         event(new Verified($user));
     }

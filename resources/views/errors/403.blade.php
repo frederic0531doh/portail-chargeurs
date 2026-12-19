@@ -1,5 +1,9 @@
-{{-- Seul le lien de vérification de l'e-mail a sa page ; ailleurs, page d'origine de Laravel, inchangée. --}}
-@extends(request()->routeIs('verification.verify') ? 'portail.auth.verify-expired' : 'errors::minimal')
+{{-- Administration : page d'origine de Laravel, inchangée. Le lien de vérification de l'e-mail garde sa propre page. --}}
+@extends(match (true) {
+    request()->routeIs('verification.verify') => 'portail.auth.verify-expired',
+    request()->is('admin', 'admin/*') => 'errors::minimal',
+    default => 'portail.errors.show',
+})
 
 @section('title', __('Forbidden'))
 @section('code', '403')

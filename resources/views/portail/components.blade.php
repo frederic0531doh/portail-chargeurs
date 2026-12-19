@@ -29,7 +29,7 @@
 
     <section class="ep-grid">
         <h2 class="ep-h3">service-card</h2>
-        <div class="ep-grid ep-g4">@foreach (array_slice($services, 0, 4) as $service)<x-portail.service-card :service="$service" />@endforeach</div>
+        <div class="ep-grid ep-g4">@foreach ($services as $service)<x-portail.service-card :service="$service" />@endforeach</div>
     </section>
 
     <section class="ep-grid">
