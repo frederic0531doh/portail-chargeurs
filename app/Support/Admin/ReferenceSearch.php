@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Support\Admin;
+
+use App\Models\BscRequest;
+use App\Models\Convoy;
+use App\Models\DutDocument;
+use App\Models\FieldRequest;
+use App\Models\FreightOffer;
+use App\Models\Ticket;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+
+/** Recherche globale par référence (BSC-…, DUT-…, CV-…), limitée aux dossiers que l'agent peut consulter. */
+class ReferenceSearch
+{
+    public const MIN_LENGTH = 3;
+
+    public const LIMIT = 20;
+
+    private const MODELS = [
+        [AdminModule::Bsc, BscRequest::class],
+        [AdminModule::Dut, DutDocument::class],
+        [AdminModule::Freight, FreightOffer::class],
+        [AdminModule::Convoys, Convoy::class],
+        [AdminModule::Parking, FieldRequest::class], // même rôle pour les quatre services de terrain
+        [AdminModule::Tickets, Ticket::class],
+    ];
+
+    /** @return Collection<int, Model> */
+    public function find(User $user, string $term): Collection
+    {
+        $term = str_replace(['\\', '%', '_'], '', trim($term));
+
+        if (mb_strlen($term) < self::MIN_LENGTH) {
+            return collect();
+        }
+
+        return collect(self::MODELS)
+            ->filter(fn (array $entry) => $entry[0]->allows($user))
+            ->flatMap(fn (array $entry) => $entry[1]::query()
+                ->with('organization')
+                ->where('reference', 'like', "%{$term}%")
+                ->latest('id')->limit(self::LIMIT)->get())
+            ->filter(fn (Model $record) => $user->can('view', $record))
+            ->take(self::LIMIT)
+            ->values();
+    }
+}

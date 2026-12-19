@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\Admin\ProtectStaffTwoFactor;
 use Laravel\Fortify\Features;
 
 /*
@@ -17,7 +18,7 @@ return [
     'home' => '/espace',
     'prefix' => '',
     'domain' => null,
-    'middleware' => ['web', 'throttle:fortify'],
+    'middleware' => ['web', 'throttle:fortify', ProtectStaffTwoFactor::class],
 
     'limiters' => [
         'login' => 'login',

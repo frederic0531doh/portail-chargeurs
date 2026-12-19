@@ -1,0 +1,144 @@
+<?php
+
+namespace App\Support\Admin;
+
+use App\Enums\BscStatus;
+use App\Enums\ConvoyEventType;
+use App\Enums\DutStatus;
+use App\Enums\FieldRequestStatus;
+use App\Enums\FieldRequestType;
+use App\Enums\FreightOfferStatus;
+use App\Enums\TicketStatus;
+use App\Models\BscRequest;
+use App\Models\ConvoyEvent;
+use App\Models\DutDocument;
+use App\Models\FieldRequest;
+use App\Models\FreightOffer;
+use App\Models\Ticket;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+
+/** Chiffres réels du tableau de bord, limités aux modules permis à l'agent. */
+class DashboardData
+{
+    public function __construct(private QueueCounts $queues) {}
+
+    /** @return list<array{label: string, value: int, hint: string, icon: string, url: ?string}> */
+    public function stats(User $user): array
+    {
+        $stats = [];
+
+        foreach ([
+            [AdminModule::Organizations, 'Comptes à vérifier', 'structures en attente de vérification'],
+            [AdminModule::Cards, 'Cartes à émettre', 'cartes du chargeur en attente'],
+            [AdminModule::Bsc, 'BSC à instruire', 'soumis ou en traitement'],
+            [AdminModule::Seminars, 'Inscriptions à confirmer', 'séminaires de formation'],
+            [AdminModule::Tickets, 'Tickets ouverts', 'reçus ou en cours'],
+        ] as [$module, $label, $hint]) {
+            if ($module->allows($user)) {
+                $stats[] = ['label' => $label, 'value' => (int) $this->queues->for($module), 'hint' => $hint, 'icon' => $module->icon(), 'url' => $module->url()];
+            }
+        }
+
+        if (AdminModule::Parking->allows($user)) {
+            $stats[] = ['label' => 'Terrain du jour', 'value' => $this->fieldRequestsToday(), 'hint' => 'demandes prévues aujourd’hui', 'icon' => 'truck', 'url' => null];
+        }
+
+        if (AdminModule::Convoys->allows($user)) {
+            $stats[] = ['label' => 'Alertes convois', 'value' => $this->alerts()->where('occurred_at', '>=', now()->subDay())->count(), 'hint' => 'signalées depuis 24 heures', 'icon' => 'alert', 'url' => null];
+        }
+
+        return $stats;
+    }
+
+    /**
+     * Dossiers en cours assignés à l'agent, les plus anciens d'abord.
+     *
+     * @return Collection<int, Model>
+     */
+    public function assigned(User $user, int $limit = 10): Collection
+    {
+        $records = collect();
+
+        if (AdminModule::Parking->allows($user)) {
+            $records = $records->concat(FieldRequest::query()->with('organization')->where('assigned_to', $user->getKey())
+                ->whereIn('status', [FieldRequestStatus::Submitted, FieldRequestStatus::InReview, FieldRequestStatus::Confirmed])
+                ->oldest()->limit($limit)->get());
+        }
+
+        if (AdminModule::Tickets->allows($user)) {
+            $records = $records->concat(Ticket::query()->with('organization')->where('assigned_to', $user->getKey())
+                ->whereIn('status', [TicketStatus::Received, TicketStatus::InProgress])
+                ->oldest()->limit($limit)->get());
+        }
+
+        return $records->sortBy('created_at')->take($limit)->values();
+    }
+
+    /**
+     * Demandes créées depuis 30 jours, hors brouillons.
+     *
+     * @return list<array{label: string, value: int}>
+     */
+    public function requestsByService(User $user): array
+    {
+        $since = now()->subDays(30);
+        $rows = [];
+
+        foreach ([
+            [AdminModule::Bsc, BscRequest::class, BscStatus::Draft],
+            [AdminModule::Dut, DutDocument::class, DutStatus::Draft],
+            [AdminModule::Freight, FreightOffer::class, FreightOfferStatus::Draft],
+        ] as [$module, $model, $draft]) {
+            if ($module->allows($user)) {
+                $rows[] = ['label' => $module->label(), 'value' => $model::query()->where('created_at', '>=', $since)->where('status', '!=', $draft)->count()];
+            }
+        }
+
+        if (AdminModule::Parking->allows($user)) {
+            $totals = FieldRequest::query()->where('created_at', '>=', $since)->where('status', '!=', FieldRequestStatus::Draft)
+                ->toBase()->groupBy('type')->selectRaw('type, count(*) as total')->pluck('total', 'type');
+
+            foreach (FieldRequestType::cases() as $type) {
+                $rows[] = ['label' => $type->label(), 'value' => (int) ($totals[$type->value] ?? 0)];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Alertes les plus récentes, ou null si l'agent ne suit pas les convois.
+     *
+     * @return EloquentCollection<int, ConvoyEvent>|null
+     */
+    public function recentAlerts(User $user): ?EloquentCollection
+    {
+        return AdminModule::Convoys->allows($user)
+            ? $this->alerts()->with('convoy')->latest('occurred_at')->limit(5)->get()
+            : null;
+    }
+
+    /**
+     * Arrêts prolongés et sorties de corridor. L'acquittement n'existe pas encore dans le domaine.
+     *
+     * @return Builder<ConvoyEvent>
+     */
+    private function alerts(): Builder
+    {
+        return ConvoyEvent::query()->whereHas('convoy')->whereIn('type', [ConvoyEventType::LongStop, ConvoyEventType::GeofenceExit]);
+    }
+
+    private function fieldRequestsToday(): int
+    {
+        $today = now(config('portail.timezone'));
+
+        return FieldRequest::query()
+            ->whereIn('status', [FieldRequestStatus::Submitted, FieldRequestStatus::InReview, FieldRequestStatus::Confirmed])
+            ->whereBetween('requested_for', [$today->copy()->startOfDay()->utc(), $today->copy()->endOfDay()->utc()])
+            ->count();
+    }
+}

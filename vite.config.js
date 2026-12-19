@@ -9,6 +9,7 @@ export default defineConfig({
             input: [
                 'resources/css/app.css', 'resources/js/app.js',
                 'resources/css/portail.css', 'resources/js/portail.js', // portail web, sans Tailwind
+                'resources/css/admin.css', 'resources/js/admin.js', // administration : Tailwind et DaisyUI
             ],
             refresh: true,
             fonts: [
