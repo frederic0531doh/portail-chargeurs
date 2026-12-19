@@ -31,19 +31,15 @@ final class DemoData
     }
 
     /**
-     * BSC et DUT. Les UUID sont factices : l'URL n'expose jamais l'identifiant interne.
+     * DUT. Les UUID sont factices : l'URL n'expose jamais l'identifiant interne.
      *
      * @return list<array<string, string>>
      */
     public static function documents(): array
     {
-        // TODO portail-api : BscRequest et DutDocument de la structure (policy view)
+        // TODO portail-api : DutDocument de la structure (policy view)
         return [
-            ['uuid' => '00000000-0000-4000-8000-000000004821', 'reference' => 'BSC-2026-04821', 'code' => 'BSC', 'route' => 'Anvers → Abidjan', 'date' => '18 déc. 2026', 'label' => 'Brouillon', 'color' => 'draft'],
-            ['uuid' => '00000000-0000-4000-8000-000000004812', 'reference' => 'BSC-2026-04812', 'code' => 'BSC', 'route' => 'Anvers → Abidjan', 'date' => '16 déc. 2026', 'label' => 'Pièce manquante', 'color' => 'wait'],
-            ['uuid' => '00000000-0000-4000-8000-000000004790', 'reference' => 'BSC-2026-04790', 'code' => 'BSC', 'route' => 'Bangkok → San Pedro', 'date' => '14 déc. 2026', 'label' => 'En traitement', 'color' => 'info'],
             ['uuid' => '00000000-0000-4000-8000-000000011873', 'reference' => 'DUT-2026-11873', 'code' => 'DUT', 'route' => 'Abidjan → Ouagadougou', 'date' => '13 déc. 2026', 'label' => 'Émis', 'color' => 'ok'],
-            ['uuid' => '00000000-0000-4000-8000-000000004655', 'reference' => 'BSC-2026-04655', 'code' => 'BSC', 'route' => 'Shanghai → Abidjan', 'date' => '2 déc. 2026', 'label' => 'Validé', 'color' => 'ok'],
         ];
     }
 

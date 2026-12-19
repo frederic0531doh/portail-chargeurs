@@ -28,5 +28,25 @@ Alpine.data('portailTabs', (initial) => ({
   },
 }));
 
+// Pièce jointe : un fichier trop lourd est refusé avant l'envoi. `max` en octets.
+Alpine.data('portailFile', (max) => ({
+  tooLarge: false,
+  check(event) {
+    this.tooLarge = (event.target.files[0]?.size ?? 0) > max;
+    if (this.tooLarge) event.target.value = '';
+  },
+}));
+
+// Formulaire [data-once] : un double clic n'envoie qu'une fois. Réarmé au retour sur la page.
+document.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (event.defaultPrevented || !form.matches('[data-once]')) return;
+  if (form.dataset.sent) event.preventDefault();
+  form.dataset.sent = '1';
+});
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('[data-sent]').forEach((form) => delete form.dataset.sent);
+});
+
 window.Alpine = Alpine;
 Alpine.start();

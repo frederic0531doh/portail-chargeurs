@@ -40,5 +40,6 @@ fieldset.plain{min-width:0;margin:0;padding:0;border:0;display:flex;flex-directi
 .empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 24px;text-align:center}
 .pagetitle{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
 .pagetitle > div:first-child{display:flex;flex-direction:column;gap:8px}
-/* Tableau défilant au clavier */
+/* Tableau défilant au clavier ; les textes .sr-only des cellules restent dans la zone de défilement */
+.ep-scroll{position:relative}
 .ep-scroll:focus-visible{outline:3px solid #F27E2F;outline-offset:3px}

@@ -8,4 +8,5 @@
 @import "./portail/pages/service.css";
 @import "./portail/pages/aide.css";
 @import "./portail/pages/tableau-de-bord.css";
+@import "./portail/pages/documents.css";
 /* … une feuille par écran pour les styles propres à la page */

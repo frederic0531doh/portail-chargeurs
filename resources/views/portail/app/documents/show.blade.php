@@ -1,4 +1,4 @@
-{{-- PROVISOIRE : détail d'un BSC ou d'un DUT, sans source dans la maquette (à décliner dans le même style). --}}
+{{-- PROVISOIRE : détail d'un DUT, sans source dans la maquette (à décliner dans le même style). --}}
 @extends('layouts.portail-app', ['active' => $doc, 'title' => $document['reference']])
 
 @section('content')

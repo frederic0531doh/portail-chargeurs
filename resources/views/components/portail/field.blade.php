@@ -9,15 +9,18 @@
     $id ??= 'f-'.\Illuminate\Support\Str::slug($name);
     $key = trim(str_replace(['[', ']'], ['.', ''], $name), '.');
     $messages = isset($errors) ? $errors->getBag($bag) : null;
-    $error = $messages?->first($key);
+    // Une liste (un élément par ligne) a ses erreurs sous « champ.0 », « champ.1 »…
+    $error = $messages?->first($key) ?: implode(' ', array_unique(\Illuminate\Support\Arr::flatten($messages?->get($key.'.*') ?? [])));
+    $firstKey = $messages?->keys()[0] ?? '';
     // Un mot de passe ou un fichier n'est jamais réaffiché.
     $current = in_array($type, ['password', 'file'], true) ? null : old($key, $value);
+    $current = is_array($current) ? null : $current;
     $control = $attributes->merge([
         'id' => $id,
         'name' => $name,
         'class' => 'ep-in',
         'required' => $required,
-        'autofocus' => $error && $messages->keys()[0] === $key,
+        'autofocus' => $error && ($firstKey === $key || str_starts_with($firstKey, $key.'.')),
         'aria-invalid' => $error ? 'true' : null,
         'aria-describedby' => trim(($help ? "$id-aide " : '').($error ? "$id-erreur" : '')) ?: null,
     ]);

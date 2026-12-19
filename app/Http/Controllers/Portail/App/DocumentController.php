@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portail\Support\DemoData;
 use Illuminate\Contracts\View\View;
 
-/** Base commune aux BSC et aux DUT (onglets d'un même écran de la maquette). */
+/** Écrans provisoires du DUT. Le BSC a les siens : BscController. */
 abstract class DocumentController extends Controller
 {
     abstract protected function code(): string;
@@ -35,7 +35,7 @@ abstract class DocumentController extends Controller
     /** @return array<string, string> */
     protected function findOrFail(string $uuid): array
     {
-        // TODO portail-api : liaison {bsc:uuid} / {dut:uuid} et $this->authorize('view', …)
+        // TODO portail-api : liaison {dut:uuid} et $this->authorize('view', …)
         return DemoData::document($this->code(), $uuid) ?? abort(404);
     }
 

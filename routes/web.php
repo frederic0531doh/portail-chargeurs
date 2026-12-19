@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Portail\AccessController;
 use App\Http\Controllers\Portail\App\BscController;
+use App\Http\Controllers\Portail\App\BscFileController;
 use App\Http\Controllers\Portail\App\CardController;
 use App\Http\Controllers\Portail\App\ConvoyController;
 use App\Http\Controllers\Portail\App\DashboardController;
@@ -49,8 +50,26 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
     Route::controller(BscController::class)->prefix('bsc')->name('bsc.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/nouveau', 'create')->name('create');
-        Route::get('/{bsc}', 'show')->whereUuid('bsc')->name('show'); // TODO portail-api : {bsc:uuid}
-        Route::get('/{bsc}/etape/{step}', 'step')->whereUuid('bsc')->where('step', '[1-5]')->name('step');
+        Route::post('/nouveau', 'store')->name('store');
+
+        // Un dossier : 404 hors de la structure (BscRequestPolicy::view) ; pièces et paiements cherchés dans ce dossier
+        Route::prefix('{bsc}')->whereUuid('bsc')->middleware('can:view,bsc')->scopeBindings()->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::get('/etape/{step}', 'step')->where('step', '[1-5]')->name('step');
+            Route::put('/etape/{step}', 'update')->where('step', '[12]')->name('update');
+            Route::post('/envoi', 'submit')->name('submit');
+            Route::post('/annulation', 'cancel')->name('cancel');
+            Route::post('/paiement', 'pay')->name('pay');
+
+            Route::controller(BscFileController::class)->group(function () {
+                Route::post('/pieces', 'store')->name('documents.store');
+                Route::delete('/pieces/{document}', 'destroy')->whereUuid('document')->name('documents.destroy');
+                // Adresses signées, créées par BscScreen::fileUrl()
+                Route::get('/pieces/{document}', 'document')->whereUuid('document')->name('documents.show');
+                Route::get('/pdf', 'pdf')->name('pdf');
+                Route::get('/paiements/{payment}/recu', 'receipt')->whereUuid('payment')->name('receipt');
+            });
+        });
     });
 
     Route::controller(DutController::class)->prefix('dut')->name('dut.')->group(function () {

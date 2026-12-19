@@ -1,4 +1,4 @@
-{{-- PROVISOIRE : écran à intégrer d'après App-Documents.dc.html (/portail-page BSC). --}}
+{{-- PROVISOIRE : écran à intégrer d'après App-Documents.dc.html (/portail-page DUT). Liste des BSC : bsc-index. --}}
 @extends('layouts.portail-app', ['active' => $doc, 'title' => __('portail.services.'.$doc)])
 
 @section('content')

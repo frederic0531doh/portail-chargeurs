@@ -1,0 +1,84 @@
+/* BSC et DUT (App-Documents.dc.html) : styles que la maquette gardait en ligne, et fiche d'un dossier. */
+.ep .step a{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.ep .step a:hover{text-decoration:underline}
+
+.dc-columns{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.dc-main{flex:999 1 520px;min-width:0;gap:22px}
+.dc-stack{display:flex;flex-direction:column;gap:20px}
+.dc-aside{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.dc-aside .ep-panel,.dc-aside .ep-card{padding:24px;gap:12px}
+.dc-aside .ep-dark{padding:24px;gap:10px}
+.dc-aside .ep-label,.dc-aside .ep-num-label{margin:0}
+.dc-aside .ep-go{margin-top:4px}
+.dc-aside .ep-dark .ep-go{margin-top:0}
+.dc-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.dc-head .ep-h3{min-width:0;overflow-wrap:anywhere}
+.dc-head .ep-go{margin-top:0}
+.dc-form{display:flex;flex-direction:column;gap:22px;margin:0}
+.dc-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.dc-nav > span{display:flex;flex-wrap:wrap;gap:10px}
+.dc-nav form{margin:0}
+.dc-form textarea.ep-in{min-height:96px}
+
+.dc-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;line-height:21px}
+.dc-aside .dc-dl{grid-template-columns:fit-content(48%) 1fr}
+.dc-dl dt{color:#4A4C4E}
+.dc-dl dd{margin:0;min-width:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
+.dc-dl .dc-todo{color:#B4500E;font-weight:600}
+.dc-dl .dc-none{color:#4A4C4E;font-weight:400}
+.dc-block{display:flex;flex-direction:column;gap:12px}
+.dc-block h3,.dc-block p{margin:0}
+.dc-list{margin:0;padding-left:20px;font-size:14.5px;line-height:25px;color:#4A4C4E}
+.dc-errors,.db-notice ul{margin:0;padding-left:18px}
+
+/* Pièces */
+.dc-checks,.dc-files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.dc-checks li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:#F5F8FC;font-size:14.5px}
+.dc-files li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;border:1px solid #DCE5EF}
+.dc-files li > div{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dc-file{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px;color:#061A33}
+.dc-name{overflow-wrap:anywhere}
+.dc-file-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dc-file-actions form{margin:0}
+.dc-remove{min-height:40px;padding:0 12px;border:0;background:transparent;font:600 14px Montserrat,sans-serif;color:#B42318;text-decoration:underline;cursor:pointer}
+.dc-refusal{margin:0;font-size:14px;line-height:21px;font-weight:600;color:#B42318;overflow-wrap:anywhere;white-space:pre-line}
+.ep fieldset.dc-upload{gap:14px;padding:18px;border-radius:18px;background:#F5F8FC}
+.dc-upload legend{float:left;width:100%}
+.dc-upload .ep-pill{align-self:flex-start}
+.dc-upload .ep-err{margin-top:8px}
+input[type="file"].ep-in{padding:8px 10px}
+.ep-in::file-selector-button{min-height:32px;margin-right:12px;padding:0 14px;border:0;border-radius:999px;background:#E6EEF5;color:#065495;font:600 13px Montserrat,sans-serif;cursor:pointer}
+
+/* Fiche d'un dossier */
+.dc-next{padding:24px 28px;flex-direction:row;flex-wrap:wrap;gap:18px 24px;align-items:center;justify-content:space-between;scroll-margin-top:20px}
+.dc-next-text{flex:999 1 380px;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.dc-next p{margin:0}
+.dc-next .st--draft{background:#FFFFFF}
+.dc-reason{font-size:15px;line-height:23px;font-weight:600;color:#1F2A37;overflow-wrap:anywhere;white-space:pre-line}
+.dc-blocked{padding:12px 16px;border-radius:14px;background:#FDE7D7;font-size:14.5px;line-height:22px;color:#1F2A37}
+.dc-actions{display:flex;flex-wrap:wrap;gap:10px}
+.dc-actions:empty{display:none}
+.dc-actions form{margin:0}
+.dc-simulated{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:14px;background:#FFFFFF;border:1px dashed #8095BD}
+.dc-simulated code{display:block;overflow-x:auto;padding:12px 14px;border-radius:10px;background:#061A33;color:#FFFFFF;font-size:13.5px;white-space:nowrap}
+.dc-history{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.dc-history li{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 16px 22px;font-size:14.5px}
+.dc-history li::before{content:"";position:absolute;left:0;top:6px;width:10px;height:10px;border-radius:50%;background:#065495}
+.dc-history li:not(:last-child)::after{content:"";position:absolute;left:4px;top:20px;bottom:-2px;width:2px;background:#DCE5EF}
+.dc-history li:last-child{padding-bottom:0}
+.dc-history p{overflow-wrap:anywhere;white-space:pre-line}
+.dc-cancel{padding:16px 24px;border-radius:22px;border:1px solid #DCE5EF;background:#FFFFFF}
+.dc-cancel summary{min-height:24px;font-size:14.5px;font-weight:600;color:#B42318;cursor:pointer}
+.dc-cancel form{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin:12px 0 0}
+
+/* Liste */
+.dc-list-card{padding:24px}
+.ep .dc-list-card .ref a{color:#061A33;text-decoration:none}
+.ep .dc-list-card .ref a:hover{color:#065495;text-decoration:underline}
+.ep a.ep-chip{min-height:36px;color:#061A33;text-decoration:none}
+.ep a.ep-chip--tint{color:#065495}
+.ep a.ep-chip--dark{color:#FFFFFF}
+.ep a.ep-chip:hover{border-color:#065495}
+.dc-search{flex:1 1 320px;max-width:460px;display:flex;gap:8px;margin:0}
+.dc-search .ep-in{flex:1;min-width:0}
+.pages{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}

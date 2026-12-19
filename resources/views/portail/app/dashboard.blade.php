@@ -6,9 +6,6 @@
     use App\Support\DisplayDate;
 
     $status = $organization->verification_status;
-    // Refus et suspension ont leur message ; toute autre structure non vérifiée attend l'OIC.
-    $decision = __('portail.dashboard.notices')[$status->value] ?? null;
-    $notice = $organization->isVerified() ? null : ($decision ?? __('portail.auth.organization_pending'));
     $missing = '[à fournir]';
 @endphp
 
@@ -36,22 +33,7 @@
         <p class="flash flash--ok" role="status">{{ __('portail.auth.verified') }}</p>
     @endif
 
-    {{-- Ce que la structure peut faire et ce qui l'attend : les droits viennent d'OrganizationPolicy. --}}
-    @if ($notice)
-        <div class="db-notice" role="status">
-            <p class="ep-h4">{{ $notice }}</p>
-            @if (filled($organization->rejection_reason))
-                @can('view', $organization)<p class="db-reason">{{ __('portail.dashboard.reason', ['reason' => $organization->rejection_reason]) }}</p>@endcan
-            @endif
-            <p>{{ auth()->user()->can('draft', $organization) ? __('portail.dashboard.can_draft') : __('portail.dashboard.cannot_draft') }}</p>
-            @if ($decision)
-                <p><a href="{{ route('help') }}">{{ __('portail.help.contact') }}</a></p>
-            @endif
-        </div>
-    @endif
-    @if (auth()->user()->can('draft', $organization) && auth()->user()->cannot('resubmit', $organization))
-        <p class="flash">{{ __('portail.dashboard.member_only') }}</p>
-    @endif
+    <x-portail.organization-notice :organization="$organization" />
 
     <div class="ep-grid ep-g4">
         @foreach ($kpis as $kpi)
@@ -73,7 +55,7 @@
                 <x-portail.data-table :caption="__('portail.app.recent')" :columns="[__('portail.table.reference') => '20%', __('portail.table.service') => '14%', __('portail.table.subject') => '30%', __('portail.table.date') => '14%', __('portail.table.status') => '22%']">
                     @foreach ($files as $file)
                         <tr>
-                            <td class="ref"><a href="{{ $file['url'] }}">{{ $file['reference'] }}<span class="sr-only">, {{ __('portail.dashboard.open_list', ['service' => $file['service']]) }}</span></a></td>
+                            <td class="ref"><a href="{{ $file['url'] }}">{{ $file['reference'] }}<span class="sr-only">, {{ $file['hint'] }}</span></a></td>
                             <td><span class="pt-sig">{{ $file['code'] }}</span></td>
                             <td class="db-subject">{{ $file['subject'] }}</td>
                             <td>{{ $file['date'] }}</td>

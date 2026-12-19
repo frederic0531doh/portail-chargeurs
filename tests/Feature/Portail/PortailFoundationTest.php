@@ -19,6 +19,7 @@ beforeEach(function () {
     $this->withoutVite();
     $this->seed(CatalogSeeder::class);
     $this->shipper = User::factory()->inOrganization()->create(['name' => 'Aminata Koné']);
+    BscRequest::factory()->for($this->shipper->currentOrganization())->create(['uuid' => BSC]);
 });
 
 dataset('pages publiques', [

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portail\Support;
 
 use App\Enums\FieldRequestType;
 use App\Http\Controllers\Portail\App\FieldController;
+use App\Models\BscRequest;
 use App\Models\Convoy;
 use App\Models\FieldRequest;
 use App\Models\FreightOffer;
@@ -16,7 +17,7 @@ use Illuminate\Support\Collection;
 /**
  * Dossiers du domaine (App\Support\Shipper\Files), présentés dans le tableau de bord web.
  *
- * @phpstan-type Row array{reference: string, code: string, subject: string, date: ?string, status: object, url: string, service: string}
+ * @phpstan-type Row array{reference: string, code: string, subject: string, date: ?string, status: object, url: string, hint: string}
  */
 class ShipperFiles
 {
@@ -42,17 +43,19 @@ class ShipperFiles
     }
 
     /**
-     * Les écrans de détail ne lisent pas encore les vrais dossiers : le lien mène à la liste du service.
+     * Un BSC s'ouvre sur son dossier. Les autres écrans de détail ne lisent pas encore les vrais dossiers : le lien
+     * mène à la liste du service.
      *
      * @return Row
      */
     private function row(Model $file): array
     {
         [$code, $service, $url] = match (true) {
+            $file instanceof BscRequest => ['BSC', 'bsc', route('app.bsc.show', $file)],
             $file instanceof FieldRequest => $this->field($file->type),
             $file instanceof FreightOffer => ['FRET', 'fret', route('app.freight.index', ['onglet' => 'publications'])],
             $file instanceof Convoy => ['GEO', 'geo', route('app.convoys.index')],
-            default => [strtoupper($type = Files::type($file)), $type, route("app.{$type}.index")], // BSC et DUT
+            default => [strtoupper($type = Files::type($file)), $type, route("app.{$type}.index")], // DUT
         };
 
         return [
@@ -62,7 +65,9 @@ class ShipperFiles
             'date' => DisplayDate::format($file->created_at),
             'status' => $file->currentStatus(),
             'url' => $url,
-            'service' => __('portail.services.'.$service),
+            'hint' => $file instanceof BscRequest
+                ? __('portail.dashboard.open_file')
+                : __('portail.dashboard.open_list', ['service' => __('portail.services.'.$service)]),
         ];
     }
 
