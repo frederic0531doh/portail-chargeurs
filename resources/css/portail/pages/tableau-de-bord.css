@@ -1,0 +1,32 @@
+/* Tableau de bord (App-TableauDeBord.dc.html) : styles que la maquette gardait en ligne. */
+.db-head{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.db-head > div:first-child{min-width:0;display:flex;flex-direction:column;gap:10px}
+.db-head .ep-h2{overflow-wrap:anywhere}
+.db-badges,.db-actions{display:flex;flex-wrap:wrap;gap:8px}
+.db-notice{display:flex;flex-direction:column;gap:8px;padding:18px 22px;border-radius:18px;background:#FDE7D7;color:#1F2A37;font-size:14.5px;line-height:23px}
+.db-notice p{margin:0;overflow-wrap:anywhere}
+.db-notice .db-reason{font-weight:600;white-space:pre-line}
+.db-notice a{font-weight:600}
+
+.db-columns{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+.db-section-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.db-section-head .ep-h3{min-width:0;overflow-wrap:anywhere}
+.db-section-head .ep-go{margin-top:0}
+.db-files{flex:999 1 560px;min-width:0;padding:24px}
+.ep .db-files .ref a{color:#061A33;text-decoration:none}
+.ep .db-files .ref a:hover{color:#065495;text-decoration:underline}
+.db-subject{overflow-wrap:anywhere}
+
+.db-convoys{flex:1 1 300px;min-width:0;padding:24px}
+.db-live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#D5DEEA}
+.db-convoy{display:flex;flex-direction:column;gap:8px}
+.db-convoy > span:first-child{display:flex;gap:12px;justify-content:space-between;font-size:14px;color:#BDC8DC}
+.db-convoy b{font-weight:600;color:#FFFFFF}
+.db-map{margin-top:auto;justify-content:space-between}
+
+.db-services{display:flex;flex-direction:column;gap:14px}
+.db-services .ep-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.db-card{padding:24px;gap:12px}
+.db-card .ep-h4{overflow-wrap:anywhere}
+.db-files .empty p{max-width:100%;overflow-wrap:anywhere}
+.db-convoys .db-section-head{flex-wrap:nowrap}

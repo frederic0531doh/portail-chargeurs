@@ -7,4 +7,5 @@
 @import "./portail/pages/erreurs.css";
 @import "./portail/pages/service.css";
 @import "./portail/pages/aide.css";
+@import "./portail/pages/tableau-de-bord.css";
 /* … une feuille par écran pour les styles propres à la page */

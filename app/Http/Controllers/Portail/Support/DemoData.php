@@ -10,17 +10,6 @@ namespace App\Http\Controllers\Portail\Support;
  */
 final class DemoData
 {
-    /**
-     * Compteurs du menu latéral et de la barre supérieure.
-     *
-     * @return array<string, int>
-     */
-    public static function counters(): array
-    {
-        // TODO portail-api : dossiers en cours de la structure de l'utilisateur
-        return ['bsc' => 3, 'geo' => 2, 'esc' => 1, 'notifications' => 4];
-    }
-
     /** @return array{legal_name: string, profile: string} */
     public static function organization(): array
     {
@@ -29,21 +18,9 @@ final class DemoData
     }
 
     /** @return list<array<string, string>> */
-    public static function kpis(): array
-    {
-        // TODO portail-api : compteurs du tableau de bord
-        return [
-            ['label' => 'BSC en traitement', 'value' => '3', 'note' => 'Dont 1 en attente de pièce', 'route' => 'app.bsc.index'],
-            ['label' => 'DUT émis ce mois-ci', 'value' => '12', 'note' => '4 voyages en cours', 'route' => 'app.dut.index'],
-            ['label' => 'Convois en route', 'value' => '2', 'note' => '9 camions suivis', 'route' => 'app.convoys.index'],
-            ['label' => 'Demandes de terrain', 'value' => '1', 'note' => 'Escorte à confirmer', 'route' => 'app.field.index'],
-        ];
-    }
-
-    /** @return list<array<string, string>> */
     public static function recentFiles(): array
     {
-        // TODO portail-api : derniers dossiers de la structure, tous services confondus
+        // Démonstration des composants seulement : le tableau de bord lit les vrais dossiers (ShipperFiles)
         return [
             ['reference' => 'BSC-2026-04812', 'code' => 'BSC', 'subject' => 'Conteneurs 2 × 40’ · Anvers → Abidjan', 'date' => '16 déc. 2026', 'label' => 'Pièce manquante', 'color' => 'wait'],
             ['reference' => 'BSC-2026-04790', 'code' => 'BSC', 'subject' => 'Vrac riz · Bangkok → San Pedro', 'date' => '14 déc. 2026', 'label' => 'En traitement', 'color' => 'info'],

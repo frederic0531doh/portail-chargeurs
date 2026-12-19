@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\BscRequest;
+use App\Models\DutDocument;
 use App\Models\User;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -110,7 +112,11 @@ test('l’API et l’administration n’ont pas de version anglaise', function (
 
 test('la recherche globale filtre les dossiers et échappe la saisie', function () {
     $this->actingAs($this->shipper);
+    $organization = $this->shipper->currentOrganization();
+    DutDocument::factory()->for($organization)->create()->forceFill(['reference' => 'DUT-2026-11873'])->save();
+    BscRequest::factory()->for($organization)->create()->forceFill(['reference' => 'BSC-2026-04790'])->save();
 
+    $this->get('/espace')->assertSee('DUT-2026-11873')->assertSee('BSC-2026-04790');
     $this->get('/espace?q=dut-2026')->assertSee('DUT-2026-11873')->assertDontSee('BSC-2026-04790');
     $this->get('/espace?q='.urlencode('<script>x'))->assertSee('Aucun dossier ne correspond')->assertDontSee('<script>x', false);
 });

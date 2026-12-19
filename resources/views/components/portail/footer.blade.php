@@ -1,11 +1,6 @@
 {{-- PortalFooter.dc.html --}}
 @php
-    // Noms courts des menus (lang/*/portail.php, `services`). À défaut, le titre de la fiche.
-    $names = [
-        'bsc' => 'bsc', 'dut' => 'dut', 'fret' => 'fret', 'geolocalisation' => 'geo_long', 'sysanev' => 'sysanev',
-        'parcs' => 'parc', 'entrepot-sous-douane' => 'erd_long', 'transit' => 'transit', 'escorte' => 'esc',
-        'carte-chargeur' => 'carte', 'seminaires' => 'form_long', 'observatoire' => 'otl_long',
-    ];
+    $names = \App\Http\Controllers\Portail\Support\Catalog::NAMES;
     $groups = $published->groupBy(fn ($service) => $service->category->value);
 @endphp
 <footer class="ft">

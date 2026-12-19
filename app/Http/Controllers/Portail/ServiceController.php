@@ -19,22 +19,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ServiceController extends Controller
 {
-    /** Écran de l'espace chargeur pour chaque service ; à défaut, le tableau de bord. */
-    private const SPACES = [
-        'bsc' => ['app.bsc.index'],
-        'dut' => ['app.dut.index'],
-        'fret' => ['app.freight.index'],
-        'geolocalisation' => ['app.convoys.index'],
-        'parcs' => ['app.field.index', 'parcs'],
-        'entrepot-sous-douane' => ['app.field.index', 'entrepot'],
-        'transit' => ['app.field.index', 'transit'],
-        'escorte' => ['app.field.index', 'escorte'],
-        'sysanev' => ['app.card', '#sysanev'],
-        'carte-chargeur' => ['app.card'],
-        'seminaires' => ['app.seminars.index'],
-        'observatoire' => ['app.card', '#observatoire'],
-    ];
-
     /** Images de la maquette, tant que la fiche n'a pas la sienne (`cover_path`). */
     private const COVERS = [
         'bsc' => 'cranes', 'dut' => 'truck', 'fret' => 'truck', 'geolocalisation' => 'truck', 'parcs' => 'truck', 'escorte' => 'truck',
@@ -107,9 +91,7 @@ class ServiceController extends Controller
             return PortailUrl::admin($request);
         }
 
-        [$route, $parameter] = [...(self::SPACES[$service->slug] ?? ['app.dashboard']), null];
-
-        return str_starts_with((string) $parameter, '#') ? route($route).$parameter : route($route, array_filter([$parameter]));
+        return Catalog::spaceUrl($service) ?? route('app.dashboard');
     }
 
     /**

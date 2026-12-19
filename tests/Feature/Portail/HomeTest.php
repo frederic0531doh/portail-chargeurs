@@ -106,7 +106,7 @@ test('la recherche filtre les services sans tenir compte des accents', function 
         ->and($cards('guide de l\'utilisateur'))->toBe(['BSC en ligne — Bordereau de Suivi de Cargaison'])
         ->and($cards('   '))->toHaveCount(12);
 
-    $this->get('http://localhost/?q=escorte')->assertSee('1 service correspond à « escorte »')->assertSee('Tous · 1')->assertSee('value="escorte"', false);
+    $this->get('http://localhost/?q=escorte')->assertSee('1 service correspond à « escorte »')->assertSee('Tous · 1')->assertSee('value="escorte"', false);
     $this->get('http://localhost/?q='.urlencode('<script>x'))->assertSee('Aucun service ne correspond')->assertDontSee('<script>x', false);
     $this->get('http://localhost/?q[]=bsc')->assertOk()->assertSee('Tous · 12');
 });

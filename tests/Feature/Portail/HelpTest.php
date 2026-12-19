@@ -23,7 +23,7 @@ test('la page présente les coordonnées, les questions, le compte et les fiches
     $html = $this->get(AIDE)->assertOk()->assertSee('<title>Aide — Portail des Chargeurs</title>', false)
         ->assertSee('<meta name="description" content="Aide du Portail des Chargeurs', false)
         ->assertSeeInOrder([
-            'Besoin d’aide sur le portail ?', 'Contacter l’OIC', 'href="tel:+2252721259933"', 'href="mailto:info@oic.ci"',
+            'Besoin d’aide sur le portail ?', 'Contacter l’OIC', 'href="tel:+2252721259933"', 'href="mailto:info@oic.ci"',
             'Treichville, rue Le Havre, Zone portuaire', '01 BP 3709 Abidjan 01', 'Horaires d’ouverture', '[à fournir]',
             'Questions fréquentes', 'BSC en ligne — Bordereau de Suivi de Cargaison', 'href="http://localhost/services/bsc"', 'Puis-je faire ma demande sans compte ?',
             'Votre compte', 'href="http://localhost/connexion"', 'href="http://localhost/inscription"', 'href="http://localhost/mot-de-passe-oublie"',

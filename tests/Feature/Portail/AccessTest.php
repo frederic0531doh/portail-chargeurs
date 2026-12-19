@@ -47,7 +47,7 @@ dataset('langues', ['fr' => ['', 'fr'], 'en' => ['/en', 'en']]);
 
 test('la page de connexion reprend la maquette, sans annoncer le numéro de compte', function () {
     $this->get(SITE.'/connexion')->assertOk()
-        ->assertSeeInOrder(['Continuer en tant qu’invité', 'Vos documents, vos convois et vos demandes,', 'au même endroit.', 'Bon retour', 'Rester connecté', 'Mot de passe oublié ?', 'Première visite ?', 'Parcourir en invité'])
+        ->assertSeeInOrder(['Continuer en tant qu’invité', 'Vos documents, vos convois et vos demandes,', 'au même endroit.', 'Bon retour', 'Rester connecté', 'Mot de passe oublié ?', 'Première visite ?', 'Parcourir en invité'])
         ->assertSee('action="'.SITE.'/connexion"', false)->assertSee('href="'.SITE.'/mot-de-passe-oublie"', false)
         ->assertSee('aria-current="page"', false)
         ->assertDontSee('numéro de compte')->assertDontSee('disabled', false);

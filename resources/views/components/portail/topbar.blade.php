@@ -7,7 +7,7 @@
     </form>
     <div class="pt-actions">
         <x-portail.lang-switch light />
-        <a href="{{ route('app.notifications') }}" class="tb-icon" aria-label="{{ trans_choice('portail.topbar.notifications', $counters['notifications']) }}"><x-portail.icon name="bell" size="20" />@if ($counters['notifications'])<i></i>@endif</a>
-        <a href="{{ route('app.profile') }}" class="tb-user"><span class="tb-av" aria-hidden="true">{{ $userInitials }}</span><span style="display: flex; flex-direction: column; line-height: 1.25"><b style="font-size: 14px; font-weight: 600">{{ $userName }}</b><span style="font-size: 12.5px; color: #4A4C4E">{{ $organization['legal_name'] }} · {{ $organization['profile'] }}</span></span></a>
+        <a href="{{ route('app.notifications') }}" class="tb-icon" aria-label="{{ trans_choice('portail.topbar.notifications', $unread) }}"><x-portail.icon name="bell" size="20" />@if ($unread)<i></i>@endif</a>
+        <a href="{{ route('app.profile') }}" class="tb-user"><span class="tb-av" aria-hidden="true">{{ $userInitials }}</span><span style="display: flex; flex-direction: column; line-height: 1.25"><b style="font-size: 14px; font-weight: 600">{{ $userName }}</b><span style="font-size: 12.5px; color: #4A4C4E">@if ($organization){{ $organization->legal_name }} · {{ $organization->profile->label() }}@endif</span></span></a>
     </div>
 </div>

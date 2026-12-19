@@ -58,14 +58,14 @@ test('les titres et les descriptions des fiches sont tous différents', function
 test('la fiche BSC reprend les rubriques de la maquette, dans l’ordre', function () {
     $this->get(FICHES.'bsc')->assertSeeInOrder([
         'Accueil', 'aria-current="page"', 'BSC en ligne', 'Plateforme en ligne · BSC', 'BSC en ligne — Bordereau de Suivi de Cargaison',
-        'Arrimé au GUCE depuis le 18 septembre 2020', 'Disponible 24 h/24, 7 j/7', 'Délai :', '[à fournir]', 'Coût :', '[à fournir]', 'Service en ligne 24 h/24',
+        'Arrimé au GUCE depuis le 18 septembre 2020', 'Disponible 24 h/24, 7 j/7', 'Délai :', '[à fournir]', 'Coût :', '[à fournir]', 'Service en ligne 24 h/24',
         'À quoi sert le BSC', 'Obtention en ligne, sans déplacement',
         'Qui est concerné', '>Importateurs<', '>Exportateurs<', '>Transitaires et commissionnaires en douane<', '>[Autres profils à confirmer]<',
         'Comment l’obtenir', '01', 'Créer votre compte chargeur', 'st--info', 'Sans compte', '05', 'Recevoir votre BSC', 'st--draft', 'Compte requis',
         'Pièces à fournir', 'Connaissement (Bill of Lading)', '[Autres pièces à confirmer par l’OIC]',
         'Questions fréquentes', 'aria-expanded="true"', 'Puis-je faire ma demande sans compte ?', 'aria-expanded="false"', 'Quel est le coût du BSC ?',
         'Compte chargeur requis', 'Faire une demande de BSC', 'Se connecter et demander', 'Créer un compte chargeur',
-        'Documents à télécharger', 'Aucun document disponible', 'Une question ?', '+225 27 21 25 99 33', 'Nous contacter',
+        'Documents à télécharger', 'Aucun document disponible', 'Une question ?', '+225 27 21 25 99 33', 'Nous contacter',
         'Autres plateformes en ligne', 'DUT en ligne', 'Bourse de Fret électronique', 'Géolocalisation des convois', 'SYSANEV',
     ], false)->assertDontSee('Informations à venir');
 });
