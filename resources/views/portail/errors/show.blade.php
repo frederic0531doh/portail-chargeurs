@@ -13,7 +13,6 @@
     $previous = $sameSite && ! (request()->isMethod('GET') && $referer === request()->fullUrl()) ? $referer : null;
     // Identifiant gardé en session, sans charger le compte. /connexion mène ensuite chacun à son espace.
     $signedIn = request()->hasSession() && request()->session()->has(auth()->guard('web')->getName());
-    $noSpace = $business && $exception->errorCode === 'auth.organization_required';
     $retry = $status === 419 && $previous;
 @endphp
 @extends('layouts.portail-base', ['title' => __("portail.errors.{$status}.title")])
@@ -51,7 +50,7 @@
                     @endif
                 </div>
                 <ul class="er-links">
-                    @unless ($noSpace)<li><a href="{{ route('login') }}">{{ __($signedIn ? 'portail.errors.space' : 'portail.actions.login') }}</a></li>@endunless
+                    <li><a href="{{ route('login') }}">{{ __($signedIn ? 'portail.errors.space' : 'portail.actions.login') }}</a></li>
                     <li><a href="{{ route('home') }}/#services">{{ __('portail.errors.services') }}</a></li>
                     <li><a href="{{ route('help') }}">{{ __('portail.actions.contact') }}</a></li>
                 </ul>

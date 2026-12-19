@@ -22,10 +22,7 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\View as ViewFacade;
-use Illuminate\Support\MessageBag;
 use Illuminate\Support\Str;
-use Illuminate\Support\ViewErrorBag;
 
 /** BSC de l'espace chargeur (App-Documents.dc.html). Routes d'un dossier : `can:view,bsc` répond 404 hors de la structure. */
 class BscController extends Controller
@@ -174,11 +171,8 @@ class BscController extends Controller
         $required = app(RequiredDocuments::class);
         $missing = $bsc->exists ? $this->screen->missing($bsc) : [];
 
-        // Envoi trop lourd pour PHP, refusé avant l'ouverture de la session (PortailServiceProvider).
-        if ($step === 3 && $request->query('fichier') === 'trop-lourd' && ! $request->session()->has('errors')) {
-            ViewFacade::share('errors', (new ViewErrorBag)->put('default', new MessageBag([
-                'file' => __('portail.bsc.errors.file_too_large', ['limit' => UploadLimit::label()]),
-            ])));
+        if ($step === 3) {
+            UploadLimit::shareRefusal($request);
         }
 
         return view('portail.app.documents.bsc-step', [

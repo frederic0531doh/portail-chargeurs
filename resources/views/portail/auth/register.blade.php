@@ -7,7 +7,6 @@
         @php
             $selected = is_string(old('profile')) && isset($profiles[old('profile')]) ? old('profile') : null;
             $firstError = $errors->keys()[0] ?? null;
-            [$beforeTerms, $afterTerms] = explode(':terms', __('portail.auth.terms'), 2);
         @endphp
         <form method="post" action="{{ route('register.store') }}" class="ac-form ac-form--register">
             @csrf
@@ -29,14 +28,7 @@
                 <x-portail.field name="email" type="email" :label="__('portail.auth.email')" required maxlength="255" autocomplete="email" />
                 <x-portail.field name="password" type="password" :label="__('portail.auth.password')" :help="__('portail.auth.password_rule', ['min' => config('portail.auth.password_min_length')])" required autocomplete="new-password" />
             </div>
-            <div class="ep-field">
-                {{-- [à fournir] : adresse des conditions d'utilisation (settings.links.terms). --}}
-                <div class="ep-check">
-                    <input id="f-terms" name="terms_accepted" type="checkbox" value="1" required @checked(old('terms_accepted')) @if ($firstError === 'terms_accepted') autofocus @endif @error('terms_accepted') aria-invalid="true" aria-describedby="f-terms-erreur" @enderror>
-                    <label for="f-terms">{{ $beforeTerms }}@if ($termsUrl)<a href="{{ $termsUrl }}" target="_blank" rel="noopener">{{ __('portail.auth.terms_link') }}<span class="sr-only"> ({{ __('portail.new_tab') }})</span></a>@else{{ __('portail.auth.terms_link') }} <span lang="fr">[à fournir]</span>@endif{{ $afterTerms }}</label>
-                </div>
-                @error('terms_accepted')<p class="ep-err" id="f-terms-erreur">{{ $message }}</p>@enderror
-            </div>
+            @include('portail.auth.terms')
             <x-portail.pill type="submit" icon="arrow" class="ac-submit">{{ __('portail.auth.submit_register') }}</x-portail.pill>
         </form>
     @else

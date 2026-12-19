@@ -13,8 +13,10 @@ use App\Http\Middleware\Api\Idempotent;
 use App\Http\Middleware\Api\SetApiLocale;
 use App\Http\Middleware\EnsureShipper;
 use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\KeepAddressPrivate;
 use App\Http\Middleware\LocalizePortail;
 use App\Http\Middleware\RememberUserLocale;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -34,6 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(LocalizePortail::class);
         $middleware->append(SetApiLocale::class);
         $middleware->web(append: [RememberUserLocale::class]);
+        // Avant la session et les limites de débit : ses en-têtes valent aussi pour les réponses 419 et 429.
+        $middleware->prependToPriorityList(before: EncryptCookies::class, prepend: KeepAddressPrivate::class);
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isStaff() ? '/admin' : route('app.dashboard'));
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route($request->is('admin', 'admin/*') ? 'admin.login' : 'login'));
 

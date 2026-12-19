@@ -1,10 +1,10 @@
 {{--
     Champ de formulaire : libellé, champ, aide, erreur reliée par aria-describedby, valeur old() conservée.
     Après un envoi refusé, le premier champ en erreur reçoit le focus. `mark` : faux pour ne pas afficher l'astérisque.
-    `bag` : sac d'erreurs, quand la page a plusieurs formulaires.
+    `bag` : sac d'erreurs, quand la page a plusieurs formulaires. `old` : faux pour ignorer la saisie d'un autre formulaire.
     type : text, email, tel, date, number, password, file, select (avec `options` [valeur => libellé]) ou textarea.
 --}}
-@props(['name', 'label', 'type' => 'text', 'id' => null, 'value' => null, 'options' => [], 'help' => null, 'required' => false, 'full' => false, 'mark' => true, 'bag' => 'default'])
+@props(['name', 'label', 'type' => 'text', 'id' => null, 'value' => null, 'options' => [], 'help' => null, 'required' => false, 'full' => false, 'mark' => true, 'bag' => 'default', 'old' => true])
 @php
     $id ??= 'f-'.\Illuminate\Support\Str::slug($name);
     $key = trim(str_replace(['[', ']'], ['.', ''], $name), '.');
@@ -13,7 +13,7 @@
     $error = $messages?->first($key) ?: implode(' ', array_unique(\Illuminate\Support\Arr::flatten($messages?->get($key.'.*') ?? [])));
     $firstKey = $messages?->keys()[0] ?? '';
     // Un mot de passe ou un fichier n'est jamais réaffiché.
-    $current = in_array($type, ['password', 'file'], true) ? null : old($key, $value);
+    $current = in_array($type, ['password', 'file'], true) ? null : ($old ? old($key, $value) : $value);
     $current = is_array($current) ? null : $current;
     $control = $attributes->merge([
         'id' => $id,

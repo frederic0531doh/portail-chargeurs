@@ -18,10 +18,7 @@ class StoreBscDocumentRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        $tooLarge = __('portail.bsc.errors.file_too_large', ['limit' => UploadLimit::label()]);
-
-        // `uploaded` : fichier refusé par PHP avant d'arriver à l'application.
-        return ['file.required' => __('portail.bsc.errors.file_required'), 'file.max' => $tooLarge, 'file.uploaded' => $tooLarge];
+        return UploadLimit::messages();
     }
 
     /** Vrai aussi pour un fichier refusé par PHP, que hasFile() ignore. */

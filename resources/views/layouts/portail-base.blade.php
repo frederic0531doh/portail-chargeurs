@@ -11,9 +11,12 @@
     @if (filled($description ?? null))<meta name="description" content="{{ $description }}">@endif
 
     <link rel="icon" type="image/png" href="{{ asset('images/portail/favicon-oic.png') }}">
+    {{-- Adresse contenant un jeton : aucune ressource externe (KeepAddressPrivate). --}}
+    @unless (request()->attributes->get(\App\Http\Middleware\KeepAddressPrivate::ATTRIBUTE))
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+    @endunless
     @vite(['resources/css/portail.css', 'resources/js/portail.js'])
     {{-- Sans JavaScript, les panneaux repliés restent lisibles. --}}
     <noscript><style>[x-cloak]{display:block !important}</style></noscript>

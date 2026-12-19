@@ -9,13 +9,18 @@ use App\Http\Controllers\Portail\App\DashboardController;
 use App\Http\Controllers\Portail\App\DutController;
 use App\Http\Controllers\Portail\App\FieldController;
 use App\Http\Controllers\Portail\App\FreightController;
+use App\Http\Controllers\Portail\App\OrganizationController;
+use App\Http\Controllers\Portail\App\OrganizationDocumentController;
+use App\Http\Controllers\Portail\App\OrganizationMemberController;
 use App\Http\Controllers\Portail\ComponentDemoController;
 use App\Http\Controllers\Portail\CorrectEmailController;
 use App\Http\Controllers\Portail\HelpController;
 use App\Http\Controllers\Portail\HomeController;
+use App\Http\Controllers\Portail\InvitationController;
 use App\Http\Controllers\Portail\LocaleController;
 use App\Http\Controllers\Portail\ServiceController;
 use App\Http\Controllers\Portail\VerificationController;
+use App\Http\Middleware\KeepAddressPrivate;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -42,6 +47,14 @@ Route::middleware('guest')->group(function () {
 });
 Route::get('/verification-email', [AccessController::class, 'verificationNotice'])->middleware('auth')->name('verification.notice');
 Route::put('/verification-email/adresse', CorrectEmailController::class)->middleware(['auth', 'shipper', 'throttle:auth'])->name('verification.email.update');
+
+// Invitation d'un membre (MemberInvited::PATH), pour un invité comme pour une personne connectée, même sans structure
+Route::controller(InvitationController::class)->prefix('invitation/{token}')->name('invitation.')->middleware(KeepAddressPrivate::class)->group(function () {
+    Route::get('/', 'show')->middleware('throttle:10,1,invitation')->name('show');
+    Route::post('/', 'accept')->middleware(['auth', 'throttle:auth'])->name('accept');
+    Route::post('/inscription', 'register')->middleware(['guest', 'throttle:auth'])->name('register');
+    Route::post('/autre-compte', 'switchAccount')->middleware('throttle:auth')->name('switch');
+});
 
 // Espace chargeur : type « shipper » et structure rattachée
 Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.')->group(function () {
@@ -88,7 +101,33 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
 
     Route::view('/notifications', 'portail.app.notifications')->name('notifications');
     Route::view('/profil', 'portail.app.profile')->name('profile');
-    Route::view('/structure', 'portail.app.organization')->name('organization');
+
+    Route::get('/structure', [OrganizationController::class, 'show'])->name('organization');
+    // Envois : 404 hors de la structure (OrganizationPolicy) ; pièces, membres et invitations cherchés dans cette structure
+    Route::prefix('structure/{organization}')->whereUuid('organization')->middleware('can:view,organization')->scopeBindings()->name('organization.')->group(function () {
+        Route::controller(OrganizationController::class)->group(function () {
+            Route::put('/coordonnees', 'contact')->middleware('can:updateContact,organization')->name('contact');
+            Route::put('/informations', 'identity')->middleware('can:changeIdentity,organization')->name('identity');
+            Route::post('/renvoi', 'resubmit')->middleware('can:resubmit,organization')->name('resubmit');
+            Route::post('/depart', 'leave')->middleware('can:leave,organization')->name('leave');
+        });
+
+        Route::controller(OrganizationDocumentController::class)->prefix('pieces')->name('documents.')->group(function () {
+            Route::post('/', 'store')->middleware('can:manageDocuments,organization')->name('store');
+            Route::get('/{document}', 'show')->whereUuid('document')->name('show'); // adresse signée
+            Route::post('/{document}/remplacement', 'replace')->whereUuid('document')->middleware('can:manageDocuments,organization')->name('replace');
+            Route::delete('/{document}', 'destroy')->whereUuid('document')->middleware('can:manageDocuments,organization')->name('destroy');
+        });
+
+        Route::controller(OrganizationMemberController::class)->middleware('can:manageMembers,organization')->group(function () {
+            Route::put('/membres/{member}', 'update')->whereUuid('member')->name('members.update');
+            Route::delete('/membres/{member}', 'destroy')->whereUuid('member')->name('members.destroy');
+            Route::post('/invitations', 'invite')->name('invitations.store');
+            Route::post('/invitations/{invitation}/renvoi', 'resend')->whereUuid('invitation')->name('invitations.resend');
+            Route::delete('/invitations/{invitation}', 'cancel')->whereUuid('invitation')->name('invitations.destroy');
+        });
+    });
+
     Route::view('/assistance', 'portail.app.tickets.index')->name('tickets.index');
 });
 

@@ -38,6 +38,7 @@
             @endif
             @if ($status === BscStatus::Validated && ! $pdfReady)<p class="ep-txt">{{ __('portail.bsc.pdf_pending') }}</p>@endif
             @foreach ($blockers as $text)<p class="dc-blocked">{{ $text }}</p>@endforeach
+            @if ($blockers && ! $bsc->organization->isVerified())<p class="ep-sm"><a href="{{ route('app.organization') }}#statut">{{ __('portail.organization.open') }}</a></p>@endif
         </div>
 
         <div class="dc-actions">

@@ -27,7 +27,11 @@ Préfixe `/espace`, layout `layouts/portail-app` (menu latéral `AppSidebar` + b
 | Bourse de Fret | `App-BourseFret.dc.html` | `/espace/fret` (onglets offres / camions / mes publications) | `app.freight.*` | `portail/app/freight/*` | `FreightOffer`, `FreightCapacity`, `FreightProposal` |
 | Services de terrain | `App-ServicesTerrain.dc.html` | `/espace/terrain/{type?}` (`parcs`, `entrepot`, `transit`, `escorte`) | `app.field.*` | `portail/app/field/*` | `FieldRequest`, `Parking` |
 | Carte du chargeur, SYSANEV, séminaires, Observatoire | `App-CarteChargeur.dc.html` | `/espace/carte`, ancres `#sysanev`, `#seminaires`, `#observatoire` | `app.card`, `app.seminars.*` | `portail/app/card.blade.php` | `ShipperCard`, `SeminarSession`, `ObservatoryPublication` |
-| Notifications, profil, membres, assistance | (à décliner dans le même style) | `/espace/notifications`, `/espace/profil`, `/espace/structure`, `/espace/assistance` | `app.notifications`, `app.profile`, `app.organization`, `app.tickets.*` | `portail/app/*` | — |
+| Notifications, assistance | (à décliner dans le même style) | `/espace/notifications`, `/espace/assistance` | `app.notifications`, `app.tickets.*` | `portail/app/*` | — |
+| Mon profil | (sans maquette, même style) | `/espace/profil` | `app.profile` ; envois Fortify | `portail/app/profile.blade.php` | `User` |
+| Ma structure : statut, informations contrôlées, coordonnées, pièces, membres | (sans maquette, même style) | `/espace/structure` ; envois sous `/espace/structure/{organization:uuid}/…` | `app.organization`, `app.organization.*` | `portail/app/organization.blade.php`, `portail/app/organization/*` | `Organization`, `OrganizationDocument`, `OrganizationInvitation` ; droits : `OrganizationAbilities::for()` |
+| Invitation à rejoindre une structure | (sans maquette, style de la connexion) | `/invitation/{token}`, hors `/espace` | `invitation.*` | `portail/auth/invitation.blade.php` | en-têtes privés (`KeepAddressPrivate`), aucune ressource externe |
+| Compte sans structure (403 de l’espace) | (sans maquette, style de la connexion) | toute page `/espace` | — | `portail/auth/no-organization.blade.php`, par `errors/403.blade.php` | — |
 
 ## Composants communs
 

@@ -1,0 +1,26 @@
+/* Mon profil, Ma structure et invitation. Sans maquette : éléments de documents.css et d'acces.css. */
+.og-section{scroll-margin-top:20px}
+.og-break{overflow-wrap:anywhere}
+.ep-pill.og-submit{align-self:flex-start}
+.og-dl .og-role{font-weight:400}
+.og-inline{margin:0}
+.ep-form.og-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dc-files li > .og-actions{flex:1 1 100%;display:flex;flex-flow:row wrap;gap:4px 20px}
+.ac .dc-blocked{margin:0}
+.og-actions > .more[open]{flex:1 1 100%}
+
+/* Formulaire replié */
+.more summary{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:14px;font-weight:600;color:#065495;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"+";flex:none;width:14px;font:600 18px/18px Montserrat,sans-serif}
+.more[open] > summary::before{content:"−"}
+.more summary:focus-visible{outline:3px solid #F27E2F;outline-offset:3px}
+.more--danger summary{color:#B42318}
+.more-body{display:flex;flex-direction:column;gap:14px;margin-top:8px;padding:18px;border-radius:14px;background:#F5F8FC}
+.more-body p,.more-body form{margin:0}
+
+@media (max-width:720px){
+  .ep-form.og-form{grid-template-columns:minmax(0,1fr)}
+  .og-dl{grid-template-columns:1fr;gap:2px}
+  .og-dl dd{margin-bottom:10px}
+}

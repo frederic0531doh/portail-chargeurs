@@ -176,7 +176,7 @@
                     @include('portail.app.documents.bsc-files', ['removable' => false])
                 </div>
                 @if ($blockers)
-                    <div class="db-notice" id="envoi">@foreach ($blockers as $text)<p>{{ $text }}</p>@endforeach</div>
+                    <div class="db-notice" id="envoi">@foreach ($blockers as $text)<p>{{ $text }}</p>@endforeach @unless ($bsc->organization->isVerified())<p><a href="{{ route('app.organization') }}#statut">{{ __('portail.organization.open') }}</a></p>@endunless</div>
                 @endif
                 <div class="dc-nav">
                     <x-portail.pill variant="line" :href="route('app.bsc.step', [$bsc, 4])">{{ __('portail.actions.previous_step') }}</x-portail.pill>
