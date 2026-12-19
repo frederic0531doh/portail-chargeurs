@@ -26,8 +26,9 @@ enum ReviewStatus: string implements Status
     {
         return match ($this) {
             self::Pending => [self::Accepted, self::Rejected],
-            self::Accepted => [],
-            self::Rejected => [],
+            // Correction d'une erreur, avant la décision sur le dossier.
+            self::Accepted => [self::Rejected],
+            self::Rejected => [self::Accepted],
         };
     }
 }

@@ -10,6 +10,7 @@ class InvalidTransition extends PortailException
 {
     private const MODULES = [
         'bsc_request' => 'bsc',
+        'bsc_document' => 'bsc',
         'dut_document' => 'dut',
         'freight_offer' => 'freight',
         'freight_proposal' => 'freight',

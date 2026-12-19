@@ -55,4 +55,14 @@ return [
             'body' => ':name attend la vérification de son compte.',
         ],
     ],
+
+    'bsc' => [
+        'open' => 'Ouvrir le dossier',
+        'amount' => 'Montant à payer : :amount',
+        'to_review' => ['title' => 'BSC à instruire', 'body' => 'Le dossier :reference a été envoyé et attend votre contrôle.'],
+        'incomplete' => ['title' => 'BSC à compléter', 'body' => 'L’OIC demande un complément pour le dossier :reference.'],
+        'awaiting_payment' => ['title' => 'BSC à payer', 'body' => 'Le dossier :reference a été contrôlé. Il sera validé après votre paiement.'],
+        'validated' => ['title' => 'BSC validé', 'body' => 'Le dossier :reference est validé. Le document est disponible dans votre espace dès qu’il est prêt.'],
+        'rejected' => ['title' => 'BSC refusé', 'body' => 'L’OIC a refusé le dossier :reference.'],
+    ],
 ];

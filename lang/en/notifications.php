@@ -55,4 +55,14 @@ return [
             'body' => ':name is waiting for its account to be verified.',
         ],
     ],
+
+    'bsc' => [
+        'open' => 'Open the file',
+        'amount' => 'Amount to pay: :amount',
+        'to_review' => ['title' => 'BSC to process', 'body' => 'File :reference has been submitted and is waiting for your review.'],
+        'incomplete' => ['title' => 'BSC to complete', 'body' => 'The OIC needs more information on file :reference.'],
+        'awaiting_payment' => ['title' => 'BSC to pay', 'body' => 'File :reference has been checked. It will be approved after your payment.'],
+        'validated' => ['title' => 'BSC approved', 'body' => 'File :reference is approved. The document will be available in your space as soon as it is ready.'],
+        'rejected' => ['title' => 'BSC rejected', 'body' => 'The OIC has rejected file :reference.'],
+    ],
 ];

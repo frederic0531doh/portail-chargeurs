@@ -222,4 +222,14 @@ return [
         'telemetry' => 'Télématique GPS',
         'partner' => 'Partenaire',
     ],
+    'bsc_fee_decision' => [
+        'charged' => 'Montant à payer',
+        'waived' => 'Sans frais',
+    ],
+    'guce_status' => [
+        'pending' => 'Transmission en cours',
+        'simulated' => 'Transmission simulée (rien n’a été envoyé)',
+        'sent' => 'Transmis',
+        'failed' => 'Transmission en échec',
+    ],
 ];

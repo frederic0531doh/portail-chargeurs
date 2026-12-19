@@ -17,12 +17,29 @@ Tant que la structure n'est pas `verified`, le chargeur peut consulter et prépa
 ```
 draft ──C soumettre──▶ submitted ──A prendre en charge──▶ in_review
                                          ├──A demander un complément (motif)──▶ incomplete ──C compléter──▶ submitted
-                                         ├──A valider──▶ awaiting_payment ──S paiement confirmé──▶ validated
+                                         ├──A valider avec un montant──▶ awaiting_payment ──S paiement confirmé──▶ validated
+                                         ├──A valider « sans frais »──▶ validated
                                          └──A refuser (motif)──▶ rejected
 draft / incomplete ──C annuler──▶ cancelled
 ```
-- `validated` : PDF du BSC généré, référence GUCE renseignée (connecteur `GuceClient`, à définir avec l'OIC).
-- Si le BSC est gratuit ou payé avant soumission (à confirmer), `awaiting_payment` est sauté.
+- **Valider** demande une décision de frais explicite : un montant en XOF, ou « sans frais ». Sans elle, la validation est refusée. La décision est inscrite au journal avec l'agent.
+- `awaiting_payment` ne mène à `validated` que par un paiement confirmé par le prestataire : aucun agent ne peut le contourner. Un montant saisi ne se corrige pas (aucune transition de retour) : à décider.
+- `validated` : PDF du BSC généré en file, puis transmission au GUCE en file (connecteur `GuceClient`, à définir avec l'OIC). Une panne de l'un ou de l'autre ne défait pas la validation.
+- Pièces : `pending ──A──▶ accepted | rejected` (commentaire), corrigeable (`accepted ⇄ rejected`) tant que le dossier est `in_review`.
+
+| Transition | Action (`App\Actions\Bsc`) | Permission |
+| --- | --- | --- |
+| création, modification | `CreateBscDraft`, `UpdateBscDraft`, `AddBscDocument`, `RemoveBscDocument` | `draft` (structure), `update` |
+| `draft` / `incomplete` → `submitted` | `SubmitBscRequest` | `submit` |
+| `draft` / `incomplete` → `cancelled` | `CancelBscRequest` | `cancel` |
+| `submitted` → `in_review` | `TakeBscRequest` | `take` |
+| (assignation) | `AssignBscRequest` | `assign` |
+| `in_review` → `incomplete` | `RequestBscComplement` | `requestComplement` |
+| `in_review` → `awaiting_payment` ou `validated` | `ValidateBscRequest` | `validate` |
+| `in_review` → `rejected` | `RejectBscRequest` | `reject` |
+| pièce → `accepted` ou `rejected` | `ReviewBscDocument` | `review` (pièce) |
+| `awaiting_payment` → `validated` | `CompleteBscPayment` (système) | paiement confirmé |
+| (relance du PDF ou du GUCE, dossier `validated`) | `RetryBscPdf`, `ResendBscToGuce` | `retryDelivery` |
 - Libellés : brouillon, soumis, en traitement, pièce manquante, en attente de paiement, validé, refusé, annulé.
 
 ## DUT
@@ -71,7 +88,7 @@ Inscription : `pending ──A confirmer──▶ confirmed ──A présence─
 
 ## Paiements
 
-`pending ──webhook prestataire──▶ paid | failed` ; `paid ──A rembourser──▶ refunded`. Le webhook est idempotent (`provider_reference` + `idempotency_key`) ; le reçu PDF est généré à `paid`.
+`pending ──webhook prestataire──▶ paid | failed` ; `paid ──A rembourser──▶ refunded`. Le webhook est signé et idempotent (`provider_reference` + `idempotency_key`) ; le reçu PDF est généré à `paid`. Un dossier n'a jamais deux paiements confirmés (`paid_key`). Un montant différent de celui du dossier est refusé et journalisé. Après un échec, le chargeur peut lancer un nouveau paiement.
 
 ## Tickets
 

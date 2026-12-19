@@ -31,7 +31,7 @@ class ServiceDetailResource extends ServiceResource
                 'label' => $requirement->t('label'),
                 'is_mandatory' => $requirement->is_mandatory,
             ])->all(),
-            'faqs' => $this->faqs->map(fn (Faq $faq) => [
+            'faqs' => $this->faqs->filter(fn (Faq $faq) => $faq->isAnswered())->values()->map(fn (Faq $faq) => [
                 'question' => $faq->t('question'),
                 'answer' => $faq->t('answer'),
             ])->all(),

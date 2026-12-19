@@ -52,14 +52,10 @@ class Catalog
         return filled($text) && ! preg_match('/^\s*\[[^\]]*\]\s*$/u', $text);
     }
 
-    /**
-     * Vrai si la question et la réponse, dans la langue affichée, sont complètes : ni vides, ni porteuses d'un passage
-     * entre crochets encore attendu de l'OIC. Seule règle d'affichage d'une question publiée sur le portail.
-     */
+    /** Règle du domaine, commune à l'API : voir Faq::isAnswered(). */
     public static function isAnswered(Faq $faq): bool
     {
-        return collect([$faq->t('question'), $faq->t('answer')])
-            ->every(fn (?string $text) => filled($text) && ! preg_match('/\[[^\]]*\]/u', $text));
+        return $faq->isAnswered();
     }
 
     /** Écran du service dans l'espace chargeur, ou null s'il n'en a pas. */

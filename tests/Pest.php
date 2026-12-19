@@ -7,6 +7,8 @@ use Laravel\Fortify\Fortify;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
+require_once __DIR__.'/Support/BscHelpers.php';
+
 /*
 |--------------------------------------------------------------------------
 | Test Case

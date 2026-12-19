@@ -50,6 +50,21 @@ return [
         'idempotency_lock_seconds' => 60,
     ],
 
+    'bsc' => [
+        'currencies' => ['EUR', 'USD', 'XOF'], // liste de la maquette, à confirmer par l'OIC
+        'max_documents' => 20, // par dossier
+        'max_document_kb' => 10240,
+    ],
+
+    /*
+    | Connecteurs externes. `fake` simule le service et reste refusé en production ; aucun connecteur réel n'existe
+    | encore : prestataire de paiement et accès au GUCE [à fournir].
+    */
+    'connectors' => [
+        'payment' => env('PORTAIL_PAYMENT_GATEWAY', 'fake'),
+        'guce' => env('PORTAIL_GUCE_CLIENT', 'fake'),
+    ],
+
     // Super administrateur créé par StaffSeeder
     'admin' => [
         'email' => env('PORTAIL_ADMIN_EMAIL'),

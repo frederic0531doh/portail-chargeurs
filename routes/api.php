@@ -1,11 +1,17 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BscController;
+use App\Http\Controllers\Api\V1\BscDocumentController;
 use App\Http\Controllers\Api\V1\ConfigController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EmailVerificationController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PaymentWebhookController;
+use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Middleware\Api\CheckAppVersion;
 use App\Http\Middleware\Api\CheckMaintenance;
@@ -20,6 +26,10 @@ Route::name('api.v1.')->group(function () {
     Route::get('/config', ConfigController::class)->withoutMiddleware([CheckMaintenance::class, CheckAppVersion::class])->name('config');
     Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
     Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
+
+    // Machines : la signature du prestataire tient lieu d'authentification
+    Route::post('/webhooks/payments/{provider}', PaymentWebhookController::class)->whereAlphaNumeric('provider')
+        ->withoutMiddleware([CheckMaintenance::class, CheckAppVersion::class])->name('webhooks.payments');
 
     // Accès au compte
     Route::prefix('auth')->name('auth.')->middleware('throttle:auth')->group(function () {
@@ -43,6 +53,39 @@ Route::name('api.v1.')->group(function () {
         Route::middleware(['api.verified', 'shipper'])->group(function () {
             Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');
             Route::delete('/devices', [DeviceController::class, 'destroy'])->name('devices.destroy');
+
+            Route::get('/dashboard', DashboardController::class)->name('dashboard');
+            Route::get('/search', SearchController::class)->name('search');
+
+            Route::controller(BscController::class)->prefix('bsc')->name('bsc.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+
+                Route::prefix('{bsc}')->whereUuid('bsc')->middleware('can:view,bsc')->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::patch('/', 'update')->name('update');
+                    Route::post('/submit', 'submit')->middleware('idempotent')->name('submit');
+                    Route::post('/cancel', 'cancel')->name('cancel');
+                    Route::get('/history', 'history')->name('history');
+                    Route::get('/pdf', 'pdf')->name('pdf');
+                    Route::get('/pdf/download', 'downloadPdf')->middleware('signed')->name('pdf.download');
+
+                    Route::controller(BscDocumentController::class)->prefix('documents')->name('documents.')->scopeBindings()->group(function () {
+                        Route::post('/', 'store')->name('store');
+                        Route::get('/{document}/download', 'download')->whereUuid('document')->middleware('signed')->name('download');
+                        Route::delete('/{document}', 'destroy')->whereUuid('document')->name('destroy');
+                    });
+                });
+            });
+
+            Route::controller(PaymentController::class)->prefix('payments')->name('payments.')->group(function () {
+                Route::post('/', 'store')->middleware('idempotent')->name('store');
+                Route::prefix('{payment}')->whereUuid('payment')->middleware('can:view,payment')->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::get('/receipt', 'receipt')->name('receipt');
+                    Route::get('/receipt/download', 'downloadReceipt')->middleware('signed')->name('receipt.download');
+                });
+            });
         });
     });
 });

@@ -222,4 +222,14 @@ return [
         'telemetry' => 'GPS telematics',
         'partner' => 'Partner',
     ],
+    'bsc_fee_decision' => [
+        'charged' => 'Amount to pay',
+        'waived' => 'No fee',
+    ],
+    'guce_status' => [
+        'pending' => 'Transmission in progress',
+        'simulated' => 'Simulated transmission (nothing was sent)',
+        'sent' => 'Sent',
+        'failed' => 'Transmission failed',
+    ],
 ];

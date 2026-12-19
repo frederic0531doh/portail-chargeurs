@@ -21,6 +21,16 @@ class Faq extends Model
         ];
     }
 
+    /**
+     * Vrai si la question et la réponse, dans la langue affichée, sont complètes : ni vides, ni porteuses d'un passage
+     * entre crochets encore attendu de l'OIC. Seule règle d'affichage d'une question publiée, sur le web et dans l'API.
+     */
+    public function isAnswered(): bool
+    {
+        return collect([$this->t('question'), $this->t('answer')])
+            ->every(fn (?string $text) => filled($text) && ! preg_match('/\[[^\]]*\]/u', $text));
+    }
+
     /** @return BelongsTo<Service, $this> */
     public function service(): BelongsTo
     {

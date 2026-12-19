@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Pièce à fournir. */
-#[Fillable(['label_fr', 'label_en', 'is_mandatory'])]
+#[Fillable(['label_fr', 'label_en', 'is_mandatory', 'document_kind'])]
 class ServiceRequirement extends Model
 {
     use HasFactory, HasTranslations;

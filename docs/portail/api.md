@@ -61,7 +61,7 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 | Module | Points d'accès |
 | --- | --- |
 | Tableau de bord | `GET /dashboard` → compteurs (BSC en traitement, DUT du mois, convois en route, demandes de terrain), 5 dossiers récents, convois actifs, carte du chargeur |
-| BSC | `GET /bsc` · `POST /bsc` (brouillon) · `GET /bsc/{uuid}` · `PATCH /bsc/{uuid}` (brouillon ou complément) · `POST /bsc/{uuid}/submit` · `POST /bsc/{uuid}/cancel` · `POST /bsc/{uuid}/documents` · `DELETE /bsc/{uuid}/documents/{doc}` · `GET /bsc/{uuid}/history` · `GET /bsc/{uuid}/pdf` |
+| BSC | `GET /bsc` · `POST /bsc` (brouillon) · `GET /bsc/{uuid}` · `PATCH /bsc/{uuid}` (brouillon ou complément) · `POST /bsc/{uuid}/submit` · `POST /bsc/{uuid}/cancel` · `POST /bsc/{uuid}/documents` · `DELETE /bsc/{uuid}/documents/{doc}` · `GET /bsc/{uuid}/history` · `GET /bsc/{uuid}/pdf` (détail : « Précisions du module BSC ») |
 | DUT | `GET /dut` · `POST /dut` · `GET/PATCH /dut/{uuid}` · `POST /dut/{uuid}/issue` · `POST /dut/{uuid}/cancel` · `GET /dut/{uuid}/pdf` |
 | Bourse de Fret | `GET /freight/offers` (place de marché, filtres origine, destination, marchandise, date) · `GET /freight/offers/mine` · `POST /freight/offers` · `GET/PATCH /freight/offers/{uuid}` · `POST /freight/offers/{uuid}/publish` · `POST /freight/offers/{uuid}/cancel` · `GET /freight/offers/{uuid}/proposals` · `POST /freight/offers/{uuid}/proposals` (transporteur) · `POST /freight/proposals/{uuid}/accept` · `POST /freight/proposals/{uuid}/withdraw` · `GET/POST /freight/capacities` |
 | Convois | `GET /convoys` (filtre statut) · `POST /convoys` · `GET /convoys/{uuid}` (véhicules, points de passage, événements) · `GET /convoys/{uuid}/positions?since=` · `POST /convoys/{uuid}/share` (lien de suivi temporaire) · `GET/POST /vehicles` |
@@ -106,7 +106,7 @@ Le bloc `actions` indique à l'application quels boutons afficher : il est calcu
 
 | Événement | Destinataires | Données (`data`) |
 | --- | --- | --- |
-| BSC : complément demandé, validé, refusé | Membres de la structure | `type=bsc`, `uuid` |
+| BSC : complément demandé, paiement attendu, validé, refusé | Membres de la structure | `type=bsc`, `uuid` |
 | DUT émis | Créateur | `type=dut`, `uuid` |
 | Nouvelle proposition / proposition acceptée | Chargeur / transporteur | `type=freight`, `uuid` |
 | Convoi : départ, point de passage, arrêt prolongé, sortie de corridor, arrivée | Structure du convoi | `type=convoy`, `uuid` |
@@ -145,13 +145,33 @@ Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config
 | `code` | Statut |
 | --- | --- |
 | `bad_request`, `idempotency.key_required` | 400 |
-| `auth.unauthenticated` | 401 |
+| `auth.unauthenticated`, `payment.invalid_signature` | 401 |
 | `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required`, `auth.registration_closed` | 403 |
 | `not_found` | 404 |
 | `method_not_allowed` | 405 |
-| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified` | 409 |
-| `validation.failed` (avec `errors`), `idempotency.key_reused` | 422 |
+| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`) | 409 |
+| `validation.failed` (avec `errors`), `idempotency.key_reused`, `payment.amount_mismatch` | 422 |
 | `app.update_required` (avec `min_version`, `update_url`) | 426 |
 | `rate_limited`, `auth.too_many_codes`, `auth.too_many_email_changes` | 429 |
 | `server_error` | 500 |
-| `maintenance` (avec `retry_after`) | 503 |
+| `maintenance` (avec `retry_after`), `payment.unavailable` (aucun prestataire) | 503 |
+
+## Précisions du module BSC (2026-12-19)
+
+Points d'accès ouverts : `/bsc…`, `/payments…`, `/dashboard`, `/search` et `/webhooks/payments/{provider}`. Ajouts compatibles.
+
+- **Saisie** : `POST /bsc` et `PATCH /bsc/{uuid}` reçoivent les noms de colonnes à plat, tous facultatifs (`vessel_name`, `voyage_number`, `bill_of_lading`, `port_of_loading`, `port_of_discharge`, `eta`, `shipper_name`, `consignee_name`, `goods_description`, `hs_code`, `packaging`, `containers_count`, `container_numbers[]`, `gross_weight_kg`, `fob_value`, `currency`). Seuls les champs présents changent ; `null` efface. Un champ rempli doit être au bon format. Tout autre champ (`amount_xof`, `status`…) est ignoré.
+- **Réponse** : blocs `route` et `goods`, `amount_xof` et `fee_decision` (`null` = pas encore décidé, `waived` = sans frais, `charged` = montant à payer), `missing_fields`, `missing_documents`, `documents`, `payment`, `guce`, `complement_reason`, `rejection_reason`, `actions`. La liste ne contient ni `documents`, ni `payment`, ni `missing_fields`.
+- **`actions`** : `can_edit`, `can_submit`, `can_cancel`, `can_pay`, `can_download_pdf`. `can_submit` suit les droits et le statut ; les informations encore absentes sont dans `missing_fields` et `missing_documents`.
+- **Hors connexion** : `client_uuid` (UUID) à la création. Un second envoi avec le même `client_uuid` renvoie le dossier existant (`200` au lieu de `201`), sans le modifier.
+- **Liste** : `filter[status]` (une ou plusieurs valeurs séparées par des virgules), `filter[q]` (référence, connaissement, navire, marchandise), `sort` = `created_at`, `updated_at`, `submitted_at` ou `reference`, avec `-` pour l'ordre décroissant (défaut `-created_at`). Pagination `?page=2`, ou `?page[number]=2&page[size]=50` (100 au plus).
+- **Soumission** : en-tête `Idempotency-Key` obligatoire. Tout est contrôlé : `422` avec `errors` par champ, et `errors.documents` pour les pièces exigées absentes.
+- **Pièces** : `multipart/form-data`, champs `kind` et `file` ; PDF, JPG ou PNG, 10 Mo au plus, 20 pièces au plus par dossier. Le type est lu dans le contenu du fichier. `download_url` : adresse signée, valable 15 minutes, à appeler **avec le jeton** ; la policy est vérifiée de nouveau.
+- **`GET /bsc/{uuid}/pdf`** → `{ data: { download_url, expires_at } }`. `409` `bsc.not_validated` avant la validation, `409` `bsc.pdf_pending` tant que le document se prépare.
+- **`GET /bsc/{uuid}/history`** : `from`, `to`, `to_label`, `comment`, `by` (`oic`, `shipper` ou `system`, jamais le nom d'un agent), `created_at`.
+- **`POST /payments`** : `payable_type` (`bsc`), `payable_uuid`, en-tête `Idempotency-Key`. Réponse `{ payment, checkout_url }` (`201`, ou `200` si un paiement en attente est repris). Le montant vient du dossier ; un montant envoyé est ignoré. `409` `payment.not_due` ou `payment.already_paid`, `503` `payment.unavailable`.
+- **`GET /payments/{uuid}/receipt`** → `{ data: { download_url, expires_at } }`, ou `409` `payment.not_paid` / `payment.receipt_pending`.
+- **Webhook** : signature vérifiée par le connecteur du prestataire ; un envoi rejoué renvoie `200` sans nouvel effet. Accessible pendant la maintenance.
+- **`GET /dashboard`** : `counters` (`bsc_pending`, `dut_issued_this_month`, `dut_in_transit`, `convoys_active`, `field_requests_pending`, `unread_notifications`), `recent_files` (5), `active_convoys` (3), `card`. Mêmes définitions que le tableau de bord web.
+- **`GET /search?q=`** : 100 caractères au plus, 20 résultats au plus ; `meta.truncated` signale qu'il y en a d'autres.
+- **`GET /services/{slug}`** : une question dont le texte ou la réponse est vide ou porte encore un passage entre crochets n'est plus renvoyée.

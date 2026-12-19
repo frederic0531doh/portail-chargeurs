@@ -3,9 +3,15 @@
 namespace App\Providers;
 
 use App\Enums\StaffRole;
+use App\Exceptions\ConnectorUnavailable;
 use App\Models;
+use App\Services\Guce\FakeGuceClient;
+use App\Services\Guce\GuceClient;
+use App\Services\Payment\FakePaymentGateway;
+use App\Services\Payment\PaymentGateway;
 use App\Services\Push\FakePushSender;
 use App\Services\Push\PushSender;
+use App\Support\Bsc\RequiredDocuments;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
@@ -27,6 +33,18 @@ class AppServiceProvider extends ServiceProvider
     {
         // FCM reporté : aucun push réel n'est envoyé.
         $this->app->singleton(PushSender::class, FakePushSender::class);
+
+        // Aucun connecteur réel : le factice refuse la production, et un nom inconnu est traité comme un service absent.
+        $this->app->singleton(PaymentGateway::class, fn () => match (config('portail.connectors.payment')) {
+            FakePaymentGateway::NAME => new FakePaymentGateway,
+            default => throw ConnectorUnavailable::for('payment'),
+        });
+        $this->app->singleton(GuceClient::class, fn () => match (config('portail.connectors.guce')) {
+            'fake' => new FakeGuceClient,
+            default => throw ConnectorUnavailable::for('guce'),
+        });
+
+        $this->app->scoped(RequiredDocuments::class); // lu une fois par requête ou par travail de la file
     }
 
     public function boot(): void

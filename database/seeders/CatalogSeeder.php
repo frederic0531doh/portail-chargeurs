@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\BscDocumentKind;
 use App\Enums\DocumentKind;
 use App\Models\Service;
 use Illuminate\Database\Seeder;
@@ -85,8 +86,12 @@ class CatalogSeeder extends Seeder
             $service->steps()->create(['position' => $i + 1, 'title_fr' => $title, 'text_fr' => $text, 'requires_account' => $account]);
         }
 
-        foreach (['Connaissement (Bill of Lading)', 'Facture commerciale', '[Autres pièces à confirmer par l’OIC]'] as $label) {
-            $service->requirements()->create(['label_fr' => $label]);
+        foreach ([
+            ['Connaissement (Bill of Lading)', BscDocumentKind::BillOfLading],
+            ['Facture commerciale', BscDocumentKind::CommercialInvoice],
+            ['[Autres pièces à confirmer par l’OIC]', null],
+        ] as [$label, $kind]) {
+            $service->requirements()->create(['label_fr' => $label, 'document_kind' => $kind?->value]);
         }
 
         foreach ([

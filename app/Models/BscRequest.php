@@ -2,22 +2,27 @@
 
 namespace App\Models;
 
+use App\Actions\Bsc\CompleteBscPayment;
+use App\Enums\BscFeeDecision;
 use App\Enums\BscStatus;
+use App\Enums\GuceStatus;
 use App\Enums\Packaging;
 use App\Models\Concerns\HasReference;
 use App\Models\Concerns\HasStatus;
 use App\Models\Concerns\HasUuid;
+use App\Models\Contracts\Payable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Bordereau de Suivi de Cargaison. */
 #[Fillable(['client_uuid', 'vessel_name', 'voyage_number', 'bill_of_lading', 'port_of_loading', 'port_of_discharge', 'eta', 'shipper_name', 'consignee_name', 'goods_description', 'hs_code', 'packaging', 'containers_count', 'container_numbers', 'gross_weight_kg', 'fob_value', 'currency'])]
-class BscRequest extends Model
+class BscRequest extends Model implements Payable
 {
     use HasFactory, HasReference, HasStatus, HasUuid, SoftDeletes;
 
@@ -34,6 +39,10 @@ class BscRequest extends Model
             'fob_value' => 'decimal:2',
             'submitted_at' => 'datetime',
             'validated_at' => 'datetime',
+            'fee_decision' => BscFeeDecision::class,
+            'fee_decided_at' => 'datetime',
+            'guce_status' => GuceStatus::class,
+            'guce_sent_at' => 'datetime',
         ];
     }
 
@@ -60,10 +69,22 @@ class BscRequest extends Model
         return $this->belongsTo(User::class, 'validated_by');
     }
 
+    /** Agent instructeur. @return BelongsTo<User, $this> */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    /** Agent qui a fixé les frais. @return BelongsTo<User, $this> */
+    public function feeDecider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'fee_decided_by');
+    }
+
     /** @return HasMany<BscDocument, $this> */
     public function documents(): HasMany
     {
-        return $this->hasMany(BscDocument::class);
+        return $this->hasMany(BscDocument::class)->oldest('id')->chaperone('bscRequest');
     }
 
     /** @return HasMany<DutDocument, $this> */
@@ -76,5 +97,29 @@ class BscRequest extends Model
     public function payments(): MorphMany
     {
         return $this->morphMany(Payment::class, 'payable');
+    }
+
+    /** @return MorphOne<Payment, $this> */
+    public function latestPayment(): MorphOne
+    {
+        return $this->morphOne(Payment::class, 'payable')->latestOfMany();
+    }
+
+    /** Le chargeur peut modifier les informations et les pièces. */
+    public function isEditable(): bool
+    {
+        return in_array($this->status, [BscStatus::Draft, BscStatus::Incomplete], true);
+    }
+
+    public function amountDue(): ?int
+    {
+        return $this->status === BscStatus::AwaitingPayment && $this->fee_decision === BscFeeDecision::Charged
+            ? (int) $this->amount_xof
+            : null;
+    }
+
+    public function paymentConfirmed(Payment $payment): void
+    {
+        app(CompleteBscPayment::class)->handle($this, $payment);
     }
 }

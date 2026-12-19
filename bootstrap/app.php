@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ActionRefused;
 use App\Exceptions\ApiErrorRenderer;
 use App\Exceptions\EmailCorrectionRefused;
 use App\Exceptions\InvalidTransition;
@@ -57,7 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             // Portail et administration : retour à la page précédente avec un message.
-            if ($e instanceof InvalidTransition && ! $request->expectsJson()) {
+            if (($e instanceof InvalidTransition || $e instanceof ActionRefused) && ! $request->expectsJson()) {
                 return back()->with('error', $e->getMessage());
             }
 

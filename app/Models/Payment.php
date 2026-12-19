@@ -21,6 +21,7 @@ class Payment extends Model
     {
         return [
             'status' => PaymentStatus::class,
+            'amount_xof' => 'integer',
             'paid_at' => 'datetime',
         ];
     }
@@ -29,6 +30,12 @@ class Payment extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /** BSC, demande de terrain, carte du chargeur ou inscription à un séminaire. */
