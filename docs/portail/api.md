@@ -106,7 +106,7 @@ Le bloc `actions` indique à l'application quels boutons afficher : il est calcu
 
 | Événement | Destinataires | Données (`data`) |
 | --- | --- | --- |
-| BSC : complément demandé, paiement attendu, validé, refusé | Membres de la structure | `type=bsc`, `uuid` |
+| BSC : complément demandé, paiement attendu, montant corrigé, validé, refusé | Membres de la structure | `type=bsc`, `uuid` |
 | DUT émis | Créateur | `type=dut`, `uuid` |
 | Nouvelle proposition / proposition acceptée | Chargeur / transporteur | `type=freight`, `uuid` |
 | Convoi : départ, point de passage, arrêt prolongé, sortie de corridor, arrivée | Structure du convoi | `type=convoy`, `uuid` |
@@ -149,7 +149,7 @@ Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config
 | `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required`, `auth.registration_closed` | 403 |
 | `not_found` | 404 |
 | `method_not_allowed` | 405 |
-| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`) | 409 |
+| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.amount_changed`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`) | 409 |
 | `validation.failed` (avec `errors`), `idempotency.key_reused`, `payment.amount_mismatch` | 422 |
 | `app.update_required` (avec `min_version`, `update_url`) | 426 |
 | `rate_limited`, `auth.too_many_codes`, `auth.too_many_email_changes` | 429 |
@@ -171,6 +171,7 @@ Points d'accès ouverts : `/bsc…`, `/payments…`, `/dashboard`, `/search` et 
 - **`GET /bsc/{uuid}/history`** : `from`, `to`, `to_label`, `comment`, `by` (`oic`, `shipper` ou `system`, jamais le nom d'un agent), `created_at`.
 - **`POST /payments`** : `payable_type` (`bsc`), `payable_uuid`, en-tête `Idempotency-Key`. Réponse `{ payment, checkout_url }` (`201`, ou `200` si un paiement en attente est repris). Le montant vient du dossier ; un montant envoyé est ignoré. `409` `payment.not_due` ou `payment.already_paid`, `503` `payment.unavailable`.
 - **`GET /payments/{uuid}/receipt`** → `{ data: { download_url, expires_at } }`, ou `409` `payment.not_paid` / `payment.receipt_pending`.
+- **Montant corrigé par l'OIC** : tant qu'un BSC attend son paiement, `amount_xof` peut changer, ou le BSC être validé « sans frais ». Le paiement en attente passe au statut `cancelled` (nouvelle valeur de `payment.status`), son `checkout_url` devient `null`. L'application relit le dossier avant d'ouvrir une page de paiement, puis appelle `POST /payments` avec une **nouvelle** clé : une clé déjà utilisée renvoie l'ancienne réponse, ou `422` `idempotency.key_reused`. `409` `payment.amount_changed` si la correction arrive pendant l'ouverture de la page. Le motif n'est pas renvoyé. Un `payment.status` inconnu se traite comme un paiement clos. Ajout compatible, avant la publication de tout client (2026-12-19).
 - **Webhook** : signature vérifiée par le connecteur du prestataire ; un envoi rejoué renvoie `200` sans nouvel effet. Accessible pendant la maintenance.
 - **`GET /dashboard`** : `counters` (`bsc_pending`, `dut_issued_this_month`, `dut_in_transit`, `convoys_active`, `field_requests_pending`, `unread_notifications`), `recent_files` (5), `active_convoys` (3), `card`. Mêmes définitions que le tableau de bord web.
 - **`GET /search?q=`** : 100 caractères au plus, 20 résultats au plus ; `meta.truncated` signale qu'il y en a d'autres.

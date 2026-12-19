@@ -87,6 +87,7 @@ return [
         'pending' => 'Pending',
         'paid' => 'Paid',
         'failed' => 'Failed',
+        'cancelled' => 'Cancelled',
         'refunded' => 'Refunded',
     ],
     'ticket_status' => [

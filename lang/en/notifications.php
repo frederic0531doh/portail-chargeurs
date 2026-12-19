@@ -62,7 +62,22 @@ return [
         'to_review' => ['title' => 'BSC to process', 'body' => 'File :reference has been submitted and is waiting for your review.'],
         'incomplete' => ['title' => 'BSC to complete', 'body' => 'The OIC needs more information on file :reference.'],
         'awaiting_payment' => ['title' => 'BSC to pay', 'body' => 'File :reference has been checked. It will be approved after your payment.'],
+        'amount_corrected' => [
+            'title' => 'BSC amount corrected',
+            'body' => 'The amount to pay for file :reference has been corrected: :amount.',
+            'old_page' => 'This amount replaces the previous one. If a payment page is already open, close it and resume the payment from the file.',
+        ],
         'validated' => ['title' => 'BSC approved', 'body' => 'File :reference is approved. The document will be available in your space as soon as it is ready.'],
         'rejected' => ['title' => 'BSC rejected', 'body' => 'The OIC has rejected file :reference.'],
+    ],
+
+    'payment' => [
+        'to_regularize' => [
+            'title' => 'Payment to settle',
+            'body' => 'The provider reports :amount received for file :reference, but this payment could not be applied to the file.',
+            'identifier' => 'Payment identifier: :uuid',
+            'next' => 'Check this payment with the provider, then settle it with the shipper.',
+            'open' => 'Open the administration',
+        ],
     ],
 ];

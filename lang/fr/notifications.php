@@ -62,7 +62,22 @@ return [
         'to_review' => ['title' => 'BSC à instruire', 'body' => 'Le dossier :reference a été envoyé et attend votre contrôle.'],
         'incomplete' => ['title' => 'BSC à compléter', 'body' => 'L’OIC demande un complément pour le dossier :reference.'],
         'awaiting_payment' => ['title' => 'BSC à payer', 'body' => 'Le dossier :reference a été contrôlé. Il sera validé après votre paiement.'],
+        'amount_corrected' => [
+            'title' => 'Montant du BSC corrigé',
+            'body' => 'Le montant à payer pour le dossier :reference a été corrigé : :amount.',
+            'old_page' => 'Ce montant remplace le précédent. Si une page de paiement est déjà ouverte, fermez-la et reprenez le paiement depuis le dossier.',
+        ],
         'validated' => ['title' => 'BSC validé', 'body' => 'Le dossier :reference est validé. Le document est disponible dans votre espace dès qu’il est prêt.'],
         'rejected' => ['title' => 'BSC refusé', 'body' => 'L’OIC a refusé le dossier :reference.'],
+    ],
+
+    'payment' => [
+        'to_regularize' => [
+            'title' => 'Paiement à régulariser',
+            'body' => 'Le prestataire annonce :amount reçus pour le dossier :reference, mais ce paiement n’a pas pu être appliqué au dossier.',
+            'identifier' => 'Identifiant du paiement : :uuid',
+            'next' => 'Vérifiez ce paiement auprès du prestataire, puis régularisez-le avec le chargeur.',
+            'open' => 'Ouvrir l’administration',
+        ],
     ],
 ];

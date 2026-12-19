@@ -55,7 +55,7 @@ class ValidateBscRequest
         return DB::transaction(function () use ($bsc, $agent, $decision, $amountXof) {
             $to = $decision === BscFeeDecision::Charged ? BscStatus::AwaitingPayment : BscStatus::Validated;
 
-            // awaiting_payment → validated existe aussi, mais seulement par un paiement confirmé.
+            // awaiting_payment → validated existe aussi, mais par un paiement confirmé ou par CorrectBscFees.
             $this->ensureFrom($this->lock($bsc), $to, BscStatus::InReview);
             $this->ensureDocumentsReviewed($bsc);
 

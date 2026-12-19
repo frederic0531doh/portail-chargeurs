@@ -35,7 +35,8 @@ class BscStatusUpdated extends Notification implements ShouldQueue
 
     public function toMail(User $notifiable): MailMessage
     {
-        $due = $this->status === BscStatus::AwaitingPayment;
+        // Les frais peuvent être supprimés entre la mise en file et l'envoi.
+        $due = $this->status === BscStatus::AwaitingPayment && $this->bsc->amount_xof !== null;
 
         return (new MailMessage)
             ->subject($this->text('title'))

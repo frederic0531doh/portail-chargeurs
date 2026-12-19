@@ -87,6 +87,7 @@ return [
         'pending' => 'En attente',
         'paid' => 'Payé',
         'failed' => 'Échoué',
+        'cancelled' => 'Annulé',
         'refunded' => 'Remboursé',
     ],
     'ticket_status' => [

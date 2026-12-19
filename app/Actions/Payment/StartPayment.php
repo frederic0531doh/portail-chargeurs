@@ -87,6 +87,13 @@ class StartPayment
 
         $created = $payment->wasRecentlyCreated;
         $payment->refresh();
+
+        // Montant corrigé pendant l'ouverture : la page demande l'ancien. Sa référence reste enregistrée, pour
+        // reconnaître un paiement qui arriverait quand même.
+        if ($payment->status === PaymentStatus::Cancelled) {
+            throw ActionRefused::because('payment.amount_changed');
+        }
+
         $payment->wasRecentlyCreated = $created;
 
         return $payment;

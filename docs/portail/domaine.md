@@ -75,9 +75,10 @@ Côté chargeur, les droits dépendent du rôle dans la structure : `owner` (tou
 Règles du BSC :
 
 - **Frais** : à la validation, l'agent saisit un montant en XOF (`charged`) ou choisit « sans frais » (`waived`). Aucun montant n'est calculé ni proposé. `amount_xof` n'a de sens qu'avec `fee_decision = charged`. Le chargeur ne modifie jamais ces colonnes.
+- **Correction des frais** (`CorrectBscFees`) : seulement en `awaiting_payment` et sans paiement confirmé, par `bsc_officer` ou `super_admin`, avec un motif. L'agent saisit un autre montant, ou « sans frais » : le BSC passe alors aussitôt à `validated`. Un montant identique est refusé ; une correction partie d'un montant qui n'est plus l'actuel aussi. Les paiements en attente du dossier passent à `cancelled`. `fee_decided_by` et `fee_decided_at` désignent la dernière décision. Le chargeur est prévenu du nouveau montant ; **le motif ne lui est jamais montré** : il reste dans `activity_logs`.
 - **Pièces exigées** : `service_requirements` de la fiche `bsc`, obligatoires et rattachées à un type de pièce (`document_kind`). Une exigence sans type (« [Autres pièces à confirmer par l'OIC] ») reste `[à fournir]` et n'est pas contrôlée. Lecture : `App\Support\Bsc\RequiredDocuments`.
 - **Champs exigés à la soumission** (repères `*` et récapitulatif de la maquette, à confirmer par l'OIC) : navire, connaissement, ports, arrivée prévue, nature de la marchandise, code SH, conditionnement, poids brut, valeur FOB et devise. Définition unique : `App\Support\Bsc\BscFields`.
-- **Droits** : `bsc_officer` et `super_admin` instruisent ; aucun autre rôle d'agent, `finance` compris, ne voit un BSC (`finance` voit les paiements). Côté chargeur, tout membre prépare et annule un brouillon ; soumettre, annuler un dossier à compléter et payer demandent `manager` ou `owner`, et une structure vérifiée (sauf pour annuler).
+- **Droits** : `bsc_officer` et `super_admin` instruisent, y compris un dossier confié à un collègue ; aucun autre rôle d'agent, `finance` compris, ne voit un BSC (`finance` voit les paiements). Côté chargeur, tout membre prépare et annule un brouillon ; soumettre, annuler un dossier à compléter et payer demandent `manager` ou `owner`, et une structure vérifiée (sauf pour annuler).
 - **Pas de QR code** sur le BSC : ce contrat n'en prévoit que pour le DUT et la carte du chargeur.
 
 ### DUT — Document Unique des Transports
@@ -141,13 +142,19 @@ Une table commune pour les quatre services, avec un détail par type :
 
 | Table | Colonnes |
 | --- | --- |
-| `payments` | `uuid`, `organization_id`, `payable_type`, `payable_id` (BSC, carte, terrain, séminaire), `amount_xof`, `provider` (prestataire à définir), `provider_reference`, `status` (`pending`, `paid`, `failed`, `refunded`), `paid_at`, `receipt_path`, `idempotency_key` unique, `created_by`, `checkout_url` (page du prestataire), `paid_key` unique (renseignée au paiement : un seul paiement confirmé par dossier) |
+| `payments` | `uuid`, `organization_id`, `payable_type`, `payable_id` (BSC, carte, terrain, séminaire), `amount_xof`, `provider` (prestataire à définir), `provider_reference`, `status` (`pending`, `paid`, `failed`, `cancelled`, `refunded`), `paid_at`, `receipt_path`, `idempotency_key` unique, `created_by`, `checkout_url` (page du prestataire), `paid_key` unique (renseignée au paiement : un seul paiement confirmé par dossier) |
 | `tickets` | `uuid`, `reference`, `organization_id` nullable (invité possible), `user_id` nullable, `name`, `email`, `phone`, `service_id` nullable, `subject`, `body`, `status` (`received`, `in_progress`, `resolved`, `closed`), `assigned_to` |
 | `ticket_messages` | `ticket_id`, `user_id` nullable, `body`, `is_internal` |
 | `notifications` (Laravel) | notifications en base (centre de notifications web et mobile) |
 | `status_histories` | voir Conventions §7 |
 | `activity_logs` | `user_id`, `action`, `subject_type`, `subject_id`, `changes` JSON, `ip_hash`, `channel` (`web`, `api`, `admin`), `created_at` |
 | `api_clients` | `name`, `kind` (`mobile_app`, `telemetry`, `partner`), `token_hash`, `abilities` JSON, `is_active` (clients machine : télématique GPS, partenaires) |
+
+Règles des paiements :
+
+- Le montant vient toujours du dossier. À la confirmation, le montant annoncé doit être celui du paiement **et** le montant dû du dossier à cet instant.
+- `cancelled` : paiement annulé par l'OIC parce que le montant dû a changé. Il ne peut plus être confirmé et sa page ne s'ouvre plus. Un échec annoncé ensuite par le prestataire est sans effet.
+- **Argent reçu mais non appliqué** : quand le prestataire annonce un paiement réussi que le portail refuse (paiement annulé ou échoué, dossier déjà payé, montant différent, plus rien à payer), le dossier ne change pas. Le refus est inscrit au journal (`payment.refused`) et les agents `finance` et `super_admin` actifs sont prévenus, pour régularisation. Un même résultat rejoué n'est inscrit et signalé qu'une fois. Le signalement part avec l'inscription au journal, ou pas du tout : après une panne, le rejeu le refait.
 
 ## Données d'exemple
 
@@ -232,3 +239,10 @@ Une table commune pour les quatre services, avec un détail par type :
 | 2026-12-19 | `portail-api` | `activity_logs.action` ajoutées : `bsc_request.created`, `.updated` (noms des champs), `.document_added`, `.document_removed`, `.assigned`, `.fee_decided` (`fee_decision`, `amount_xof`, avec l’agent), `.pdf_generated`, `.pdf_failed`, `.guce_simulated`, `.guce_sent`, `.guce_failed`, `.guce_resent`, `payment.created`, `payment.refused` (`cause`), en plus de `<type>.<statut>` écrit par chaque transition. |
 | 2026-12-19 | `portail-api` | Besoins de `portail-web` traités : compteurs, dossiers récents et recherche dans `App\Support\Shipper` (`Counters`, `Files`, `Overview`), communs au web et à l’API, avec les définitions retenues ; les classes du portail n’ajoutent que les liens et les textes de l’écran. Question complète : `Faq::isAnswered()`, appelée par `Catalog::isAnswered()` et par `GET /services/{slug}`. |
 | 2026-12-19 | `portail-api` | À faire par `portail-admin` (module Fiches services) : garder `service_requirements.document_kind` quand une exigence de la fiche BSC est modifiée, sinon la pièce n’est plus contrôlée à la soumission. |
+| 2026-12-19 | `portail-api` | **Correction des frais avant paiement** — décision de l’utilisateur : action `CorrectBscFees`, permission `correctFees`, règles ci-dessus (BSC et paiements). Aucune colonne ajoutée. `PaymentStatus` reçoit `cancelled` (depuis `pending` seulement), distinct de `failed` pour que le chargeur ne lise pas « échoué » et que `finance` reconnaisse une annulation de l’OIC. Codes `409` propres aux agents : `bsc.fee_not_correctable`, `bsc.fee_outdated`. |
+| 2026-12-19 | `portail-api` | `activity_logs` : `bsc_request.fee_corrected` (`previous_amount_xof`, `fee_decision`, `amount_xof`, `reason`, avec l’agent) ; `payment.cancelled` ; `payment.refused` précise `cause`, `announced`, `amount_xof` (montant annoncé), une seule ligne par résultat. `reason` est un texte libre : l’écran rappelle à l’agent de n’y mettre aucune donnée personnelle. |
+| 2026-12-19 | `portail-api` | Règles BSC confirmées par l’utilisateur : tout agent BSC peut décider d’un dossier confié à un collègue ; validation bloquée tant que les pièces ne sont pas contrôlées ; tout membre prépare, seuls titulaire et gestionnaire envoient et paient ; 20 pièces au plus par dossier. |
+| 2026-12-19 | `portail-web` | Besoin (non codé) — adresse de retour vers le dossier après la page du prestataire de paiement, pour le web et pour l’application mobile. À ajouter à `PaymentGateway::createCheckout()` avec le prestataire choisi. |
+| 2026-12-19 | `portail-web` | Besoin (non codé) — recherche de BSC commune au web (`BscController::search`) et à l’API (`filter[q]`), dans une classe du domaine : les deux ne cherchent pas dans les mêmes champs. |
+| 2026-12-19 | `portail-web` | Besoin (non codé) — rappel : référentiel des ports (UN/LOCODE → nom, français et anglais), nécessaire aussi à la recherche commune ; liste `[à fournir]` par l’OIC. |
+| 2026-12-19 | `portail-api` | À prévoir avec le prestataire de paiement : fermer sa page quand un paiement est annulé, s’il le permet ; confirmer qu’il transmet notre référence (`payments.uuid`) dans ses résultats ; choisir la réponse du webhook à un résultat refusé (aujourd’hui `409` ou `422`, que certains prestataires renvoient en boucle, sans double signalement). |

@@ -18,12 +18,14 @@ Tant que la structure n'est pas `verified`, le chargeur peut consulter et prépa
 draft ──C soumettre──▶ submitted ──A prendre en charge──▶ in_review
                                          ├──A demander un complément (motif)──▶ incomplete ──C compléter──▶ submitted
                                          ├──A valider avec un montant──▶ awaiting_payment ──S paiement confirmé──▶ validated
+                                         │                                     └──A corriger en « sans frais » (motif)──▶ validated
                                          ├──A valider « sans frais »──▶ validated
                                          └──A refuser (motif)──▶ rejected
 draft / incomplete ──C annuler──▶ cancelled
 ```
 - **Valider** demande une décision de frais explicite : un montant en XOF, ou « sans frais ». Sans elle, la validation est refusée. La décision est inscrite au journal avec l'agent.
-- `awaiting_payment` ne mène à `validated` que par un paiement confirmé par le prestataire : aucun agent ne peut le contourner. Un montant saisi ne se corrige pas (aucune transition de retour) : à décider.
+- `awaiting_payment` mène à `validated` par un paiement confirmé par le prestataire, ou par une correction des frais en « sans frais ». Un agent ne peut pas déclarer un dossier payé.
+- **Corriger les frais** : en `awaiting_payment`, sans paiement confirmé, avec un motif (non montré au chargeur). Un nouveau montant ne change pas le statut ; les paiements en attente sont annulés et le chargeur prévenu. Dossier verrouillé d'abord, paiements ensuite, comme pour un paiement : entre une correction et une confirmation simultanées, la première passe et l'autre est refusée.
 - `validated` : PDF du BSC généré en file, puis transmission au GUCE en file (connecteur `GuceClient`, à définir avec l'OIC). Une panne de l'un ou de l'autre ne défait pas la validation.
 - Pièces : `pending ──A──▶ accepted | rejected` (commentaire), corrigeable (`accepted ⇄ rejected`) tant que le dossier est `in_review`.
 
@@ -39,8 +41,18 @@ draft / incomplete ──C annuler──▶ cancelled
 | `in_review` → `rejected` | `RejectBscRequest` | `reject` |
 | pièce → `accepted` ou `rejected` | `ReviewBscDocument` | `review` (pièce) |
 | `awaiting_payment` → `validated` | `CompleteBscPayment` (système) | paiement confirmé |
+| `awaiting_payment` (autre montant), ou → `validated` (« sans frais ») | `CorrectBscFees` | `correctFees` |
 | (relance du PDF ou du GUCE, dossier `validated`) | `RetryBscPdf`, `ResendBscToGuce` | `retryDelivery` |
 - Libellés : brouillon, soumis, en traitement, pièce manquante, en attente de paiement, validé, refusé, annulé.
+
+### Paiement
+
+```
+pending ──S confirmé──▶ paid ──▶ refunded
+   ├──S échoué──▶ failed
+   └──A montant dû corrigé──▶ cancelled
+```
+Un paiement réussi annoncé pour un paiement `failed` ou `cancelled` est refusé et signalé à `finance` et aux super administrateurs (voir `domaine.md`, §6).
 
 ## DUT
 

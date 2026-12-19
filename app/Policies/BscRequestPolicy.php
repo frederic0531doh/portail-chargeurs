@@ -84,6 +84,12 @@ class BscRequestPolicy extends OrganizationOwnedPolicy
         return $this->officer($user);
     }
 
+    /** Corriger les frais d'un dossier qui attend son paiement. */
+    public function correctFees(User $user, BscRequest $bsc): bool
+    {
+        return $this->officer($user);
+    }
+
     public function reject(User $user, BscRequest $bsc): bool
     {
         return $this->officer($user);

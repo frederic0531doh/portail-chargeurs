@@ -10,7 +10,8 @@ trait LogsActivity
 {
     /**
      * Ne jamais passer de donnée personnelle dans `$changes` : noms de champs, statuts et rôles seulement.
-     * Seul texte libre admis : `reason`, motif d'une réinitialisation d'accès (App\Actions\Staff).
+     * Seul texte libre admis : `reason`, motif d'une réinitialisation d'accès (App\Actions\Staff) ou
+     * d'une correction de frais (App\Actions\Bsc\CorrectBscFees).
      *
      * @param  array<string, mixed>  $changes
      */
