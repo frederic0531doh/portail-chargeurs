@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>En-tête du Portail des Chargeurs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#F5F8FC}</style>
+</helmet>
+<header class="ep" style="font-family: Montserrat, sans-serif; color: #FFFFFF; background: #061A33; padding: 20px 24px 12px">
+  <div class="pt-bar mx-glass">
+    <a href="Main.dc.html" class="pt-brand" aria-label="Portail des Chargeurs — accueil">
+      <img src="/_blob/d19891cd5f99ad31319e034a31cf8b42" alt="Office Ivoirien des Chargeurs">
+      <span class="sep" aria-hidden="true"></span>
+      <span class="nm"><b>Portail des Chargeurs</b><span>Services en ligne de l’OIC</span></span>
+    </a>
+    <nav class="pt-nav" aria-label="Navigation du portail">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+        <a href="{{n.href}}" class="{{n.cls}}" aria-current="{{n.current}}">{{n.label}}</a>
+      </sc-for>
+    </nav>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+      <div role="group" aria-label="Langue" style="display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3)">
+        <button type="button" class="lg {{frCls}}" onClick="{{setFr}}" aria-pressed="{{frOn}}" lang="fr">FR</button>
+        <button type="button" class="lg {{enCls}}" onClick="{{setEn}}" aria-pressed="{{enOn}}" lang="en">EN</button>
+      </div>
+      <a href="Invite-Connexion.dc.html" class="ep-pill ep-pill--ghost">Créer un compte</a>
+      <a href="Invite-Connexion.dc.html" class="ep-pill ep-pill--dark">Se connecter<span class="ep-dot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6M14 8l4 4-4 4M18 12H9"></path></svg></span></a>
+    </div>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["Accueil","Services","Procédures","Aide"],"default":"Accueil"},"$preview":{"width":1440,"height":116}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: 'fr' }; }
+  renderVals() {
+    const a = this.props.active ?? 'Accueil';
+    const l = this.state.lang;
+    const items = [
+      { label: 'Accueil', href: 'Main.dc.html' },
+      { label: 'Services', href: 'Main.dc.html#services' },
+      { label: 'Procédures', href: 'Invite-Service.dc.html' },
+      { label: 'Aide', href: 'Main.dc.html#aide' }
+    ];
+    return {
+      nav: items.map((n) => ({ ...n, cls: n.label === a ? 'on' : '', current: n.label === a ? 'page' : 'false' })),
+      frCls: l === 'fr' ? 'on' : '', enCls: l === 'en' ? 'on' : '',
+      frOn: l === 'fr' ? 'true' : 'false', enOn: l === 'en' ? 'true' : 'false',
+      setFr: () => this.setState({ lang: 'fr' }), setEn: () => this.setState({ lang: 'en' })
+    };
+  }
+}
+</script>
+</body>
+</html>

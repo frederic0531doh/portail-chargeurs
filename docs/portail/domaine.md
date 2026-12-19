@@ -1,0 +1,172 @@
+# Contrat de données du Portail des Chargeurs
+
+Ce document est **la référence commune** des trois agents. Toute table, colonne, statut ou rôle ajouté passe d'abord ici (section « Journal des évolutions », en bas).
+
+| Agent | Rôle vis-à-vis des données |
+| --- | --- |
+| `portail-api` | **Propriétaire du domaine** : migrations, modèles, enums, actions métier (`app/Actions`), policies, événements, notifications, seeders, et l'API mobile `/api/v1`. |
+| `portail-web` | Utilise les modèles et **appelle les mêmes actions métier** (pas l'API HTTP) pour l'espace invité et l'espace chargeur en Blade. |
+| `portail-admin` | Utilise les modèles et les actions métier pour l'instruction des demandes et la gestion du portail dans `/admin`. |
+
+Une règle métier (changement de statut, calcul, contrôle) n'existe **qu'à un seul endroit** : une classe d'action dans `app/Actions/<Module>/`. Le web, l'API et l'admin l'appellent ; aucun contrôleur ne modifie un statut lui-même.
+
+## Conventions
+
+1. Tables et colonnes en anglais, `snake_case` ; libellés d'interface en français (et anglais via `lang/`).
+2. Clés primaires `id` (bigint) + colonne `uuid` exposée dans l'API et les URL (jamais l'`id` interne).
+3. Références métier lisibles générées à la création : `BSC-AAAA-NNNNN`, `DUT-AAAA-NNNNN`, `FRET-AAAA-NNNNN`, `CV-NNNN`, `PARC-…`, `ERD-…`, `TRS-…`, `ESC-…`, `TCK-…`. Générateur unique `App\Support\Reference::next('BSC')` (séquence par année, verrou en base).
+4. Montants en **francs CFA entiers** (`amount_xof` bigint) ; devises étrangères en `decimal(15,2)` + `currency` (ISO 4217).
+5. Dates en UTC en base, affichées en `Africa/Abidjan`. Format API ISO 8601.
+6. Statuts = enums PHP adossés à des chaînes (`app/Enums`), avec `label()` traduit et `color()` pour les badges. Les transitions autorisées sont décrites dans `workflows.md` et vérifiées par l'action (exception `InvalidTransition`).
+7. Historique : chaque changement de statut écrit une ligne dans `status_histories` (polymorphe : `subject_type`, `subject_id`, `from`, `to`, `comment`, `user_id`, `created_at`).
+8. Fichiers : disque `private` pour toutes les pièces des chargeurs (téléchargement par URL signée temporaire), disque `public` pour les contenus publiés (fiches, publications, images).
+9. `SoftDeletes` sur les demandes et contenus ; aucune suppression définitive par l'interface.
+10. Contenus traduisibles : colonnes `*_fr` / `*_en`, trait `HasTranslations` (`$model->t('title')`, repli sur le français).
+
+## 1. Comptes, structures et rôles
+
+| Modèle / table | Colonnes principales | Notes |
+| --- | --- | --- |
+| `User` / `users` | `uuid`, `name`, `email` unique, `phone`, `password`, `locale` (`fr`/`en`), `is_active`, `last_login_at`, `two_factor_*` (optionnel), `type` (`shipper` = chargeur, `staff` = agent OIC) | Un seul modèle pour le web, l'API et l'admin. |
+| `Organization` / `organizations` | `uuid`, `legal_name` (raison sociale), `profile` (enum `ShipperProfile` : `importer`, `exporter`, `forwarder` transitaire/commissionnaire, `carrier` transporteur, `shipping_agent` consignataire, `other`), `ncc` (n° de compte contribuable) unique, `rccm`, `address`, `city`, `phone`, `email`, `verification_status` (`pending`, `verified`, `rejected`, `suspended`), `verified_at`, `verified_by`, `rejection_reason` | La « structure » du chargeur. |
+| `organization_user` (pivot) | `organization_id`, `user_id`, `role` (`owner`, `manager`, `agent`), `invited_at`, `accepted_at` | Plusieurs utilisateurs par structure (« 3 comptes rattachés »). |
+| `OrganizationDocument` / `organization_documents` | `organization_id`, `kind` (`ncc`, `rccm`, `id_representative`, `other`), `path` (privé), `status` (`pending`, `accepted`, `rejected`), `reviewed_by`, `comment` | Pièces de vérification du compte. |
+| `Device` / `devices` | `user_id`, `platform` (`ios`, `android`), `push_token` (FCM), `app_version`, `last_seen_at` | Appareils mobiles enregistrés (notifications push). |
+
+Rôles des **agents OIC** (`type = staff`), enum `App\Enums\StaffRole`, cumulables (table `staff_roles` : `user_id`, `role`) :
+
+| Rôle | Périmètre dans l'admin |
+| --- | --- |
+| `super_admin` | Tout, y compris utilisateurs, rôles et paramètres |
+| `account_officer` | Vérification des comptes chargeurs et des cartes du chargeur |
+| `bsc_officer` | Instruction des BSC |
+| `dut_officer` | Suivi des DUT |
+| `freight_manager` | Modération de la Bourse de Fret |
+| `fleet_supervisor` | Géolocalisation des convois, alertes |
+| `field_officer` | Parcs, entrepôt réel sous douane, transit, escorte |
+| `training_officer` | Séminaires de formation |
+| `editor` | Fiches services, avis, documents, FAQ, Observatoire |
+| `support` | Tickets d'assistance |
+| `finance` | Paiements et reçus |
+
+Côté chargeur, les droits dépendent du rôle dans la structure : `owner` (tout, gestion des membres), `manager` (toutes les démarches), `agent` (créer des brouillons et suivre ; la soumission et le paiement demandent `manager` ou `owner` — à confirmer par l'OIC).
+
+## 2. Catalogue public (espace invité)
+
+| Modèle / table | Colonnes | Utilisé par |
+| --- | --- | --- |
+| `Service` / `services` | `slug` (`bsc`, `dut`, `fret`, `geolocalisation`, `parcs`, `entrepot-sous-douane`, `transit`, `escorte`, `carte-chargeur`, `sysanev`, `seminaires`, `observatoire`), `code` (sigle : BSC, DUT, FRET, GEO, PARC, ERD, TRANSIT, ESC, CARTE, SYSANEV, FORM, OTL), `category` (`online`, `field`, `support`), `title_fr/en`, `summary_fr/en`, `body_fr/en` (à quoi ça sert), `audience_fr/en`, `access_note_fr/en` (« Demande : compte requis »), `requires_account` bool, `icon`, `cover_path`, `fee_note`, `delay_note`, `position`, `is_published` | Accueil (grille des 12 services), fiche service |
+| `ServiceStep` / `service_steps` | `service_id`, `position`, `title_fr/en`, `text_fr/en`, `requires_account` bool | « Comment l'obtenir » |
+| `ServiceRequirement` / `service_requirements` | `service_id`, `label_fr/en`, `is_mandatory` | « Pièces à fournir » |
+| `Faq` / `faqs` | `service_id` nullable, `question_fr/en`, `answer_fr/en`, `position`, `is_published` | Questions fréquentes |
+| `Document` / `documents` | `service_id` nullable, `title_fr/en`, `kind` (`procedure`, `guide`, `form`, `regulation`), `path`, `size`, `is_published` | Documents à télécharger |
+| `Notice` / `notices` | `kind` (`info`, `maintenance`, `training`, `alert`), `title_fr/en`, `body_fr/en`, `starts_at`, `ends_at`, `is_published`, `push_sent_at` | « Avis et informations », bannière de maintenance, notification push |
+| `Setting` / `settings` | `key`, `value` JSON | Coordonnées, liens externes (GUCE, SYSANEV), version minimale de l'application mobile, mode maintenance |
+
+## 3. Plateformes en ligne
+
+### BSC — Bordereau de Suivi de Cargaison
+
+| Table | Colonnes |
+| --- | --- |
+| `bsc_requests` | `uuid`, `reference`, `organization_id`, `created_by`, `status` (voir `workflows.md`), `vessel_name`, `voyage_number`, `bill_of_lading`, `port_of_loading` (code UN/LOCODE), `port_of_discharge`, `eta`, `shipper_name`, `consignee_name`, `goods_description`, `hs_code`, `packaging` (`container_20`, `container_40`, `bulk`, `breakbulk`), `containers_count`, `container_numbers` JSON, `gross_weight_kg`, `fob_value` decimal, `currency`, `amount_xof` (frais), `submitted_at`, `validated_at`, `validated_by`, `rejection_reason`, `guce_reference`, `pdf_path` |
+| `bsc_documents` | `bsc_request_id`, `kind` (`bill_of_lading`, `commercial_invoice`, `other`), `path`, `original_name`, `status` (`pending`, `accepted`, `rejected`), `comment` |
+
+### DUT — Document Unique des Transports
+
+| Table | Colonnes |
+| --- | --- |
+| `dut_documents` | `uuid`, `reference`, `organization_id`, `created_by`, `status`, `bsc_request_id` nullable, `carrier_name`, `carrier_organization_id` nullable, `tractor_plate`, `trailer_plate`, `driver_name`, `driver_phone`, `driver_license`, `origin`, `destination`, `goods_description`, `weight_kg`, `departure_at`, `arrived_at`, `convoy_id` nullable, `pdf_path`, `qr_token` (vérification sur route) |
+
+### Bourse de Fret électronique
+
+| Table | Colonnes |
+| --- | --- |
+| `freight_offers` | `uuid`, `reference`, `organization_id` (chargeur), `origin`, `destination`, `goods_type`, `goods_description`, `weight_t` decimal, `truck_type` (`container_carrier`, `flatbed`, `tipper`, `tanker`, `reefer`), `pickup_date`, `closing_at`, `budget_xof` nullable, `status` (`draft`, `open`, `awarded`, `closed`, `expired`, `cancelled`), `awarded_proposal_id` |
+| `freight_capacities` | `uuid`, `organization_id` (transporteur), `origin`, `destination` nullable, `truck_type`, `capacity_t`, `trucks_count`, `available_from`, `available_to`, `status` (`open`, `taken`, `expired`) |
+| `freight_proposals` | `uuid`, `freight_offer_id`, `organization_id` (transporteur), `price_xof`, `trucks_count`, `message`, `status` (`pending`, `accepted`, `rejected`, `withdrawn`) |
+
+Les coordonnées des parties ne sont visibles qu'aux structures **vérifiées** (`verification_status = verified`).
+
+### Géolocalisation des convois
+
+| Table | Colonnes |
+| --- | --- |
+| `convoys` | `uuid`, `reference` (`CV-NNNN`), `organization_id`, `origin`, `destination`, `status` (`planned`, `en_route`, `stopped`, `arrived`, `cancelled`), `escorted` bool, `escort_request_id` nullable, `departed_at`, `eta`, `arrived_at`, `progress` (0-100), `last_position_at` |
+| `convoy_vehicles` | `convoy_id`, `vehicle_id`, `dut_document_id` nullable |
+| `vehicles` | `uuid`, `organization_id`, `plate`, `type`, `tracker_id` (identifiant du boîtier GPS) |
+| `vehicle_positions` | `vehicle_id`, `lat` decimal(10,7), `lng` decimal(10,7), `speed_kmh`, `heading`, `recorded_at` — table volumineuse : index (`vehicle_id`, `recorded_at`), purge ou archivage au-delà de `settings.gps_retention_days` |
+| `checkpoints` | `uuid`, `name`, `lat`, `lng`, `radius_m`, `kind` (`city`, `control_post`, `border`, `parking`) |
+| `convoy_events` | `convoy_id`, `type` (`checkpoint_passed`, `long_stop`, `geofence_exit`, `arrived`), `checkpoint_id` nullable, `data` JSON, `occurred_at` |
+
+La **source des positions** (boîtiers GPS, prestataire de télématique) est à préciser par l'OIC : l'API prévoit un point d'entrée d'ingestion protégé (voir `api.md`).
+
+### SYSANEV
+
+SYSANEV est une plateforme existante de l'OIC. Le portail n'en refait pas le calcul : il offre un **accès authentifié** (lien ou authentification unique) et, si SYSANEV expose une API, la liste des simulations du chargeur. Table de cache facultative `sysanev_simulations` (`organization_id`, `external_id`, `title`, `total_cost_xof`, `created_at_remote`, `url`). Mode d'intégration à confirmer.
+
+## 4. Services de terrain
+
+Une table commune pour les quatre services, avec un détail par type :
+
+| Table | Colonnes |
+| --- | --- |
+| `field_requests` | `uuid`, `reference`, `organization_id`, `created_by`, `type` (`parking`, `bonded_warehouse`, `transit`, `escort`), `status`, `requested_for` (date/heure souhaitée), `details` JSON (validé par une `FormRequest` propre au type), `bsc_request_id` nullable, `dut_document_id` nullable, `convoy_id` nullable, `assigned_to` (agent OIC), `confirmed_at`, `rejection_reason`, `amount_xof` |
+| `parkings` | `uuid`, `name`, `site` (`abidjan_port`, `san_pedro_port`, …), `address`, `lat`, `lng`, `capacity`, `occupied` (mis à jour à l'entrée/sortie), `opening_hours`, `is_active` |
+| `parking_stays` | `field_request_id`, `parking_id`, `plate`, `checked_in_at`, `checked_out_at`, `checked_in_by` |
+| `escort_missions` | `field_request_id`, `team_label`, `departure_at`, `route` JSON, `status` (`planned`, `in_progress`, `done`), `report` |
+| `warehouse_lots` | `field_request_id`, `description`, `weight_t`, `volume_m3`, `entered_at`, `released_at`, `release_batches` JSON (dédouanement fractionné) |
+
+`details` par type : **parking** (`parking_id`, `arrival_at`, `trucks_count`, `plates[]`) ; **bonded_warehouse** (`goods`, `weight_t`, `volume_m3`, `entry_date`, `duration`) ; **transit** (`declaration_number` régime IM 7, `from_location`, `to_warehouse`, `containers_count`) ; **escort** (`from`, `to`, `departure_at`, `vehicles_count`, `goods`).
+
+## 5. Accompagnement
+
+| Table | Colonnes |
+| --- | --- |
+| `shipper_cards` | `uuid`, `organization_id`, `number` unique (format à fournir par l'OIC), `status` (`pending`, `active`, `expiring`, `expired`, `suspended`), `issued_at`, `expires_at`, `amount_xof`, `pdf_path`, `qr_token` |
+| `seminar_sessions` | `uuid`, `kind` (`seminar`, `workshop`, `conference`), `title_fr/en`, `description_fr/en`, `city`, `venue`, `starts_at`, `ends_at`, `capacity`, `fee_xof`, `is_published` |
+| `seminar_registrations` | `seminar_session_id`, `organization_id`, `participant_name`, `participant_email`, `participant_phone`, `status` (`pending`, `confirmed`, `attended`, `cancelled`), `certificate_path` |
+| `observatory_publications` | `uuid`, `kind` (`bulletin`, `study`, `report`), `title_fr/en`, `summary_fr/en`, `path`, `published_at`, `is_public` |
+| `indicators` | `mode` (`maritime`, `port`, `road`), `key`, `label_fr/en`, `unit`, `period` (`YYYY-MM`), `value` decimal, `source` |
+
+## 6. Transverse
+
+| Table | Colonnes |
+| --- | --- |
+| `payments` | `uuid`, `organization_id`, `payable_type`, `payable_id` (BSC, carte, terrain, séminaire), `amount_xof`, `provider` (prestataire à définir), `provider_reference`, `status` (`pending`, `paid`, `failed`, `refunded`), `paid_at`, `receipt_path`, `idempotency_key` unique |
+| `tickets` | `uuid`, `reference`, `organization_id` nullable (invité possible), `user_id` nullable, `name`, `email`, `phone`, `service_id` nullable, `subject`, `body`, `status` (`received`, `in_progress`, `resolved`, `closed`), `assigned_to` |
+| `ticket_messages` | `ticket_id`, `user_id` nullable, `body`, `is_internal` |
+| `notifications` (Laravel) | notifications en base (centre de notifications web et mobile) |
+| `status_histories` | voir Conventions §7 |
+| `activity_logs` | `user_id`, `action`, `subject_type`, `subject_id`, `changes` JSON, `ip_hash`, `channel` (`web`, `api`, `admin`), `created_at` |
+| `api_clients` | `name`, `kind` (`mobile_app`, `telemetry`, `partner`), `token_hash`, `abilities` JSON, `is_active` (clients machine : télématique GPS, partenaires) |
+
+## Données d'exemple
+
+`database/seeders/DemoSeeder.php` (environnement local uniquement) crée la structure « Société Démo SA » (importateur, vérifiée), l'utilisatrice Aminata Koné, et les dossiers visibles dans la maquette (BSC-2026-04812, DUT-2026-11873, convois CV-0412 / CV-0415 / CV-0398, offres de fret, demandes de terrain). `CatalogSeeder` crée les 12 services avec les textes de la maquette, en production comme en local.
+
+## Journal des évolutions
+
+| Date | Agent | Changement |
+| --- | --- | --- |
+| (création) | — | Version initiale du contrat |
+| 2026-12-19 | `portail-web` | Fondation web livrée avec des données d'exemple (`app/Http/Controllers/Portail/Support/DemoData.php`, repères `TODO portail-api`). Aucune table ni colonne ajoutée. **Besoins** ci-dessous, à traiter par `portail-api`. |
+| 2026-12-19 | `portail-web` | Besoin — `color()` des enums de statut : le portail attend `ok`, `wait`, `info` ou `draft` (toute autre valeur donne la pastille neutre). À concilier avec l'admin, qui en tire ses classes `badge-*`. |
+| 2026-12-19 | `portail-web` | Besoin — authentification : routes d'envoi (connexion, inscription, mot de passe, renvoi de vérification) et `logout` en POST. Les pages `login`, `register`, `password.request` et `verification.notice` existent déjà dans `routes/web.php` : avec Fortify, régler `'views' => false`. La page `password.reset` reste à créer par `portail-web`. |
+| 2026-12-19 | `portail-web` | Besoin — `User` doit implémenter `MustVerifyEmail` : sans cela, le middleware `verified` laisse passer tout compte connecté. Middleware `shipper` à ajouter au groupe `/espace`. |
+| 2026-12-19 | `portail-web` | Besoin — modèles `Service` (`slug`, `icon` = clé de `<x-portail.icon>` : `bsc`, `dut`, `fret`, `geo`, `parc`, `erd`, `transit`, `esc`, `carte`, `sysanev`, `form`, `otl`), `Notice`, liaisons par `uuid`, policies `view`, recherche globale des dossiers d'une structure, compteurs du menu, notifications non lues, structure courante de l'utilisateur. |
+| 2026-12-19 | `portail-web` | Besoin — recherche par `qr_token` (DUT, carte) et action de création de ticket invité. Coordonnées et liens externes lus dans `settings`. |
+| 2026-12-19 | `portail-web` | Information — langue portée par l'URL : préfixe `/en` traité par `App\Http\Middleware\LocalizePortail` (mêmes noms de route), hors `/api` et `/admin`. `locale.switch` devra aussi enregistrer `users.locale`. |
+| 2026-12-19 | `portail-api` | Socle — tables techniques ajoutées : `reference_sequences` (`prefix`, `year`, `last_number` ; unique `prefix`+`year`, `year` = 0 pour `CV-NNNN`), `idempotency_keys` (`scope`, `key`, `request_hash`, `status_code`, `response` chiffrée, `locked_at`, `expires_at`), `one_time_codes` (`user_id`, `purpose` : `email_verification` ou `password_reset`, `code_hash`, `attempts`, `expires_at`), `personal_access_tokens` (Sanctum). Aucune table `passkeys` : la fonction n'est pas activée. |
+| 2026-12-19 | `portail-api` | `devices` : `push_token` unique et `access_token_id` (jeton Sanctum ; l'appareil est supprimé avec son jeton, donc plus aucun push après une déconnexion). |
+| 2026-12-19 | `portail-api` | `client_uuid` (nullable, unique par structure) sur `bsc_requests`, `dut_documents`, `freight_offers` et `field_requests`, demandé par `api.md` (hors connexion). |
+| 2026-12-19 | `portail-api` | `uuid` ajouté à `organization_documents`, `bsc_documents`, `documents`, `notices`, `seminar_registrations` et `services`, exposés par l'API ; `original_name` sur `organization_documents`. |
+| 2026-12-19 | `portail-api` | Valeurs inconnues admises (`null` = `[à fournir]`) : `parkings.capacity`, `address`, `lat`, `lng`, `opening_hours`, `seminar_sessions.fee_xof`, `shipper_cards.number` et `amount_xof`. |
+| 2026-12-19 | `portail-api` | `activity_logs.channel` accepte aussi `system` (tâches planifiées, files, commandes). Types polymorphes stockés sous un alias court (`bsc_request`, `organization`…), jamais le nom de classe. |
+| 2026-12-19 | `portail-api` | Statuts : `color()` ne renvoie que `ok`, `wait`, `info` ou `draft`. Refus, suspension et échec donnent `wait` ; annulé, clôturé et expiré donnent `draft`. **À prévoir pour l'admin** : une valeur `error` pour les refus et les échecs, à ajouter d'un commun accord avec `portail-web`. |
+| 2026-12-19 | `portail-api` | Transitions précisées : BSC `in_review → validated` (frais non exigés), convoi `en_route → arrived` et `stopped → arrived`, capacité de fret `open → taken` ou `expired`, mission d'escorte `planned → in_progress → done`. |
+| 2026-12-19 | `portail-api` | Connexion par **e-mail seulement** pour l'instant (champ API `login`, champ web `email`) : le « numéro de compte chargeur » de la maquette n'est défini nulle part. À préciser par l'OIC. |
+| 2026-12-19 | `portail-api` | Structure active = première structure acceptée de l'utilisateur (`User::currentOrganization()`). Le choix entre plusieurs structures n'est pas prévu au contrat. |
+| 2026-12-19 | `portail-api` | `settings` : valeurs par défaut dans `config/portail.php` (`settings`), remplacées par les lignes de la table. Clés : `mobile_min_version`, `mobile_update_urls`, `maintenance`, `long_stop_minutes`, `gps_retention_days`, `contact`, `links`. |
+| 2026-12-19 | `portail-api` | Socle livré — besoins de `portail-web` traités : `MustVerifyEmail`, alias `shipper` sur `/espace`, `logout`, modèles `Service` et `Notice`, policies `view`, `users.locale` (enregistré par le middleware `RememberUserLocale`, sans changer `LocaleController`). Routes POST ou PUT (`config/fortify.php`) : `login.store`, `logout`, `register.store`, `password.email`, `password.update`, `verification.send`, `user-profile-information.update`, `user-password.update`. Restent dus par les modules : recherche globale, compteurs du menu, recherche par `qr_token`, ticket invité. |
+| 2026-12-19 | `portail-api` | À créer par `portail-web` : page `password.reset` à l'adresse `/reinitialiser-mot-de-passe/{token}` (déjà utilisée par l'e-mail). À créer par `portail-admin` : pages `password.confirm` et `two-factor.login`, et `POST /admin/connexion` vers `AuthenticatedSessionController@store` de Fortify (les agents sont refusés sur `/connexion`). |

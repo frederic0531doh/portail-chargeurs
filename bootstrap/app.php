@@ -1,0 +1,66 @@
+<?php
+
+use App\Exceptions\ApiErrorRenderer;
+use App\Exceptions\InvalidTransition;
+use App\Exceptions\PortailException;
+use App\Http\Middleware\Api\CheckAppVersion;
+use App\Http\Middleware\Api\CheckMaintenance;
+use App\Http\Middleware\Api\EnsureEmailIsVerified;
+use App\Http\Middleware\Api\Idempotent;
+use App\Http\Middleware\Api\SetApiLocale;
+use App\Http\Middleware\EnsureShipper;
+use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\LocalizePortail;
+use App\Http\Middleware\RememberUserLocale;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+        apiPrefix: 'api/v1',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        // Portail web : préfixe de langue /en, traité avant le routage.
+        $middleware->append(LocalizePortail::class);
+        $middleware->append(SetApiLocale::class);
+        $middleware->web(append: [RememberUserLocale::class]);
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isStaff() ? '/admin' : route('app.dashboard'));
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route('login'));
+
+        $middleware->api(prepend: [CheckMaintenance::class, CheckAppVersion::class], append: ['throttle:api']);
+
+        $middleware->alias([
+            'shipper' => EnsureShipper::class,
+            'staff' => EnsureStaff::class,
+            'abilities' => CheckAbilities::class,
+            'api.verified' => EnsureEmailIsVerified::class,
+            'idempotent' => Idempotent::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if ($request->is('api/*')) {
+                return (new ApiErrorRenderer)($e);
+            }
+
+            // Portail et administration : retour à la page précédente avec un message.
+            if ($e instanceof InvalidTransition && ! $request->expectsJson()) {
+                return back()->with('error', $e->getMessage());
+            }
+
+            return null;
+        });
+
+        $exceptions->dontReport(PortailException::class);
+    })->create();

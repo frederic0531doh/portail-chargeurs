@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Providers;
+
+use App\Actions\Account\AuthenticateUser;
+use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\ResetUserPassword;
+use App\Actions\Fortify\UpdateUserPassword;
+use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Enums\UserType;
+use App\Http\Requests\Auth\VerifyEmailLinkRequest;
+use App\Http\Responses\LoginResponse;
+use App\Http\Responses\PasswordResetLinkResponse;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
+use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Requests\VerifyEmailRequest;
+
+/** Authentification par session (portail web et administration). L'API a ses propres contrôleurs. */
+class FortifyServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(VerifyEmailRequest::class, VerifyEmailLinkRequest::class);
+    }
+
+    public function boot(): void
+    {
+        $this->app->singleton(LoginResponseContract::class, LoginResponse::class);
+        $this->app->singleton(TwoFactorLoginResponse::class, LoginResponse::class);
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
+        $this->app->bind(SuccessfulPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
+
+        Fortify::createUsersUsing(CreateNewUser::class);
+        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
+        Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
+
+        // /connexion : chargeurs ; /admin/connexion (portail-admin, même contrôleur Fortify) : agents OIC.
+        Fortify::authenticateUsing(fn (Request $request) => app(AuthenticateUser::class)->handle(
+            (string) $request->input('email'),
+            (string) $request->input('password'),
+            $request->is('admin', 'admin/*') ? UserType::Staff : UserType::Shipper,
+        ));
+
+        $perMinute = config('portail.auth.attempts_per_minute');
+
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute($perMinute)->by($request->ip()),
+            Limit::perMinute($perMinute * 2)->by('account:'.hash('sha256', Str::lower((string) $request->input('email')))),
+        ]);
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute($perMinute)->by((string) $request->session()->get('login.id')));
+
+        // Inscription, oubli et réinitialisation du mot de passe : Fortify ne les limite pas lui-même.
+        RateLimiter::for('fortify', fn (Request $request) => $request->routeIs('register.store', 'password.email', 'password.update')
+            ? Limit::perMinute($perMinute)->by($request->route()->getName().'|'.$request->ip())
+            : Limit::none());
+    }
+}

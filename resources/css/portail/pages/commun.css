@@ -1,0 +1,38 @@
+/* Compléments communs aux deux layouts : ce que la maquette gardait en ligne ou ne prévoyait pas
+   (erreurs, messages, état désactivé, lien d'évitement). tokens.css et portail.css restent intacts. */
+body{margin:0;background:#F5F8FC}
+[x-cloak]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ep a.skip{position:absolute;left:16px;top:-80px;z-index:10;padding:12px 18px;border-radius:14px;background:#FFFFFF;color:#061A33;font-weight:600}
+.ep a.skip:focus{top:16px}
+
+/* En-tête, pied de page, menu latéral */
+.pt-header{padding:20px 24px 12px;background:#061A33;color:#FFFFFF}
+.pt-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lgs{display:inline-flex;gap:2px;margin:0;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.3)}
+.lgs--light{background:#FFFFFF;border-color:#DCE5EF}
+.ft{position:relative;overflow:hidden;isolation:isolate;background:#061A33;color:#FFFFFF}
+.ep .fl{color:#BDC8DC;text-decoration:none;font-size:14px;line-height:32px}
+.ep a.fl:hover{color:#FFFFFF}
+.ep .fl--sm{font-size:13px;line-height:20px}
+button.sb-a{width:100%;border:0;background:transparent;font-family:inherit;text-align:left;cursor:pointer}
+.ep button.sb-a:disabled{background:transparent;color:#9FB0C9;cursor:not-allowed}
+
+/* Boutons et champs */
+.ep-pill:disabled{opacity:.6;cursor:not-allowed;transform:none !important;box-shadow:none !important}
+a.ep-tab{display:inline-flex;align-items:center;text-decoration:none}
+.ep a.ep-tab{color:#4A4C4E}
+.ep a.ep-tab.on{color:#FFFFFF}
+.ep-in[aria-invalid="true"]{border-color:#B42318}
+.ep-in:disabled{background-color:#EEF1F5;color:#4A4C4E;cursor:not-allowed}
+.ep-err{margin:0;font-size:13px;line-height:18px;font-weight:600;color:#B42318}
+fieldset.plain{min-width:0;margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:20px}
+
+/* Messages, états vides, titres d'écran */
+.flash{display:flex;gap:12px;align-items:center;margin:0;padding:14px 18px;border-radius:18px;border:1px solid #DCE5EF;background:#E6EEF5;color:#065495;font-size:14.5px;line-height:22px;font-weight:600}
+.flash--ok{background:#E3F2E4;border-color:#E3F2E4;color:#2F7A34}
+.flash--wait{background:#FDE7D7;border-color:#FDE7D7;color:#B4500E}
+.flash--error{background:#FDECEA;border-color:#FDECEA;color:#B42318}
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 24px;text-align:center}
+.pagetitle{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.pagetitle > div:first-child{display:flex;flex-direction:column;gap:8px}

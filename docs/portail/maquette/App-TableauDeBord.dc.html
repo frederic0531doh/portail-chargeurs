@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Espace chargeur — tableau de bord</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#F5F8FC}</style>
+</helmet>
+<div class="ep" style="font-family: Montserrat, sans-serif; color: #1F2A37; background: #F5F8FC; min-height: 1600px">
+  <div class="ap">
+    <aside class="ap-side"><dc-import name="AppSidebar" active="dash" hint-size="100%,1060px"></dc-import></aside>
+    <main class="ap-main">
+      <dc-import name="AppTopbar" hint-size="100%,90px"></dc-import>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="display: flex; flex-wrap: wrap; gap: 8px"><span class="st st--ok">Compte vérifié</span><span class="st st--info">Carte du chargeur active</span><span class="tag-demo">Données d’exemple</span></span>
+          <h1 class="ep-h2" style="font-size: 46px; line-height: 52px">Bonjour, Aminata</h1>
+          <p class="ep-sm">Voici l’état de vos démarches auprès de l’OIC.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <a href="App-Documents.dc.html" class="ep-pill ep-pill--dark">Nouveau BSC<span class="ep-dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></a>
+          <a href="App-Documents.dc.html" class="ep-pill ep-pill--line">Éditer un DUT</a>
+          <a href="App-BourseFret.dc.html" class="ep-pill ep-pill--line">Publier une offre de fret</a>
+          <a href="App-ServicesTerrain.dc.html" class="ep-pill ep-pill--line">Demander une escorte</a>
+        </div>
+      </div>
+
+      <div class="ep-grid ep-g4">
+        <a href="App-Documents.dc.html" class="kpi"><span class="ep-sm">BSC en traitement</span><span class="v">3</span><span class="ep-xs">Dont 1 en attente de pièce</span></a>
+        <a href="App-Documents.dc.html" class="kpi"><span class="ep-sm">DUT émis ce mois-ci</span><span class="v">12</span><span class="ep-xs">4 voyages en cours</span></a>
+        <a href="App-Geolocalisation.dc.html" class="kpi"><span class="ep-sm">Convois en route</span><span class="v">2</span><span class="ep-xs">9 camions suivis</span></a>
+        <a href="App-ServicesTerrain.dc.html" class="kpi"><span class="ep-sm">Demandes de terrain</span><span class="v">1</span><span class="ep-xs">Escorte à confirmer</span></a>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+        <section class="ep-card" style="flex: 999 1 560px; min-width: 0; padding: 24px; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+            <h2 class="ep-h3">Mes dossiers récents</h2>
+            <a href="App-Documents.dc.html" class="ep-go" style="margin-top: 0">Tout voir <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+          </div>
+          <div class="ep-scroll">
+            <table class="dt" style="min-width: 640px">
+              <thead><tr><th scope="col" style="width: 20%">Référence</th><th scope="col" style="width: 14%">Service</th><th scope="col" style="width: 30%">Objet</th><th scope="col" style="width: 14%">Date</th><th scope="col" style="width: 22%">Statut</th></tr></thead>
+              <tbody>
+                <tr><td class="ref">BSC-2026-04812</td><td><span class="pt-sig">BSC</span></td><td>Conteneurs 2 × 40’ · Anvers → Abidjan</td><td>16 déc. 2026</td><td><span class="st st--wait">Pièce manquante</span></td></tr>
+                <tr><td class="ref">BSC-2026-04790</td><td><span class="pt-sig">BSC</span></td><td>Vrac riz · Bangkok → San Pedro</td><td>14 déc. 2026</td><td><span class="st st--info">En traitement</span></td></tr>
+                <tr><td class="ref">DUT-2026-11873</td><td><span class="pt-sig">DUT</span></td><td>Abidjan → Ouagadougou · 3 camions</td><td>13 déc. 2026</td><td><span class="st st--ok">Émis</span></td></tr>
+                <tr><td class="ref">ESC-2026-00341</td><td><span class="pt-sig">ESC</span></td><td>Escorte convoi CV-0412 · Abidjan → Bouaké</td><td>12 déc. 2026</td><td><span class="st st--wait">À confirmer</span></td></tr>
+                <tr><td class="ref">FRET-2026-00977</td><td><span class="pt-sig">FRET</span></td><td>Offre : 28 t ciment · San Pedro → Man</td><td>10 déc. 2026</td><td><span class="st st--ok">3 propositions</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ep-dark" style="flex: 1 1 300px; padding: 24px; gap: 16px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="ep-h3" style="color: #FFFFFF">Convois en route</h2><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #D5DEEA"><span class="mx-pulse"></span>En direct</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="display: flex; justify-content: space-between; font-size: 14px"><b style="font-weight: 600">CV-0412 · 5 camions</b><span style="color: #BDC8DC">Escorté</span></span>
+            <span class="ep-xs" style="color: #BDC8DC">Abidjan → Bouaké · arrivée estimée 17 h 40</span>
+            <span class="bar"><i style="width: 62%"></i></span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="display: flex; justify-content: space-between; font-size: 14px"><b style="font-weight: 600">CV-0415 · 4 camions</b><span style="color: #BDC8DC">Géolocalisé</span></span>
+            <span class="ep-xs" style="color: #BDC8DC">San Pedro → Daloa · arrivée estimée demain 9 h</span>
+            <span class="bar"><i style="width: 28%"></i></span>
+          </div>
+          <a href="App-Geolocalisation.dc.html" class="ep-pill ep-pill--white" style="margin-top: auto; justify-content: space-between">Ouvrir la carte<span class="ep-dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+        </section>
+      </div>
+
+      <section style="display: flex; flex-direction: column; gap: 14px">
+        <h2 class="ep-h3">Tous mes services</h2>
+        <div class="ep-grid" style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px">
+          <sc-for list="{{services}}" as="s" hint-placeholder-count="12">
+            <a href="{{s.href}}" class="svc"><span class="pt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg></span>{{s.label}}</a>
+          </sc-for>
+        </div>
+      </section>
+
+      <div class="ep-grid ep-g3">
+        <a href="App-CarteChargeur.dc.html" class="ep-card hov" style="padding: 24px; gap: 12px">
+          <span class="ep-num-label">Carte du chargeur</span>
+          <span class="ep-h4">N° [000000] · valide jusqu’au [date]</span>
+          <span class="ep-sm">Renouvellement possible en ligne 60 jours avant l’échéance.</span>
+          <span class="ep-go">Voir ma carte <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+        </a>
+        <a href="App-CarteChargeur.dc.html" class="ep-card hov" style="padding: 24px; gap: 12px">
+          <span class="ep-num-label">Séminaires de formation</span>
+          <span class="ep-h4">[Prochaine session à renseigner]</span>
+          <span class="ep-sm">Inscrivez vos collaborateurs en un clic depuis votre espace.</span>
+          <span class="ep-go">Voir le calendrier <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+        </a>
+        <a href="App-CarteChargeur.dc.html" class="ep-card hov" style="padding: 24px; gap: 12px">
+          <span class="ep-num-label">SYSANEV et Observatoire</span>
+          <span class="ep-h4">Simulez le coût de votre prochaine importation</span>
+          <span class="ep-sm">Et consultez les derniers bulletins de l’Observatoire des Transports et de la Logistique.</span>
+          <span class="ep-go">Lancer une simulation <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+        </a>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      ['BSC en ligne', 'App-Documents.dc.html', 'M7 3h7l5 5v13H7zM14 3v5h5M10 14l2 2 4-4'],
+      ['DUT en ligne', 'App-Documents.dc.html', 'M2 7h12v9H2zM14 10h4l3 3v3h-7M5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M16 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0'],
+      ['Bourse de Fret', 'App-BourseFret.dc.html', 'M4 8h14l-3-3M20 16H6l3 3'],
+      ['Géolocalisation des convois', 'App-Geolocalisation.dc.html', 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z'],
+      ['Parcs de stationnement', 'App-ServicesTerrain.dc.html', 'M4 4h16v16H4zM9.5 16.5v-9h3.5a3 3 0 0 1 0 6H9.5'],
+      ['Entrepôt réel sous douane', 'App-ServicesTerrain.dc.html', 'M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10'],
+      ['Transit', 'App-ServicesTerrain.dc.html', 'M3 6h8v8H3zM11 10h9M17 7l3 3-3 3M5 18h14'],
+      ['Escorte', 'App-ServicesTerrain.dc.html', 'M12 3l8 3v6c0 4.8-3.4 7.9-8 9-4.6-1.1-8-4.2-8-9V6zM9 12l2 2 4-4'],
+      ['Carte du chargeur', 'App-CarteChargeur.dc.html', 'M3 6h18v12H3zM3 10h18M7 15h4'],
+      ['SYSANEV', 'App-CarteChargeur.dc.html', 'M4 20V11M10 20V5M16 20v-6M2 20h20'],
+      ['Séminaires de formation', 'App-CarteChargeur.dc.html', 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'],
+      ['Observatoire', 'App-CarteChargeur.dc.html', 'M3 12h4l3-7 4 14 3-7h4']
+    ];
+    return { services: S.map(([label, href, icon]) => ({ label, href, icon })) };
+  }
+}
+</script>
+</body>
+</html>

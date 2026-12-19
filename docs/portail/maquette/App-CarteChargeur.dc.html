@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Espace chargeur — carte du chargeur et accompagnement</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#F5F8FC}
+.qr{display:grid;grid-template-columns:repeat(7,10px);gap:3px;padding:10px;border-radius:12px;background:#FFFFFF}
+.qr i{width:10px;height:10px;border-radius:2px;background:#061A33}
+.qr i.o{background:transparent}
+.chart{display:flex;align-items:flex-end;gap:10px;height:120px}
+.chart i{display:block;flex:1 1 0;border-radius:6px 6px 2px 2px;background:linear-gradient(to top,#065495,#5FA8E8);transform-origin:bottom;animation:gr 1.4s cubic-bezier(.2,.7,.2,1) both}
+.chart i.hi{background:linear-gradient(to top,#F27E2F,#FFB37A)}
+@keyframes gr{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+</style>
+</helmet>
+<div class="ep" style="font-family: Montserrat, sans-serif; color: #1F2A37; background: #F5F8FC; min-height: 1200px">
+  <div class="ap">
+    <aside class="ap-side"><dc-import name="AppSidebar" active="carte" hint-size="100%,1060px"></dc-import></aside>
+    <main class="ap-main">
+      <dc-import name="AppTopbar" hint-size="100%,90px"></dc-import>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="mx-eyebrow">Accompagnement</span>
+        <h1 class="ep-h2">Carte du chargeur et services d’accompagnement</h1>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+        <div class="ep-dark" style="flex: 1 1 420px; min-height: 280px; padding: 30px; justify-content: space-between; box-shadow: 0 30px 60px rgba(6,26,51,.25)">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px">
+            <img src="/_blob/d19891cd5f99ad31319e034a31cf8b42" alt="Office Ivoirien des Chargeurs" style="height: 48px; width: auto">
+            <span class="mx-eyebrow" style="color: #FFA765">Carte du chargeur</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-family: Jost, sans-serif; font-weight: 700; font-size: 28px; line-height: 32px">Société Démo SA</span>
+              <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: .14em; color: #D5DEEA">N° [000 000 000]</span>
+              <span style="font-size: 13.5px; color: #BDC8DC">Importateur · valide jusqu’au [date]</span>
+            </div>
+            <div class="qr" aria-hidden="true">
+              <i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i>
+              <i></i><i class="o"></i><i></i><i></i><i class="o"></i><i class="o"></i><i></i>
+              <i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i>
+              <i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i>
+              <i></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i>
+              <i></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i></i>
+              <i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <span aria-hidden="true" style="display: flex; gap: 6px; height: 4px"><span style="width: 40px; border-radius: 4px; background: #F27E2F"></span><span style="width: 40px; border-radius: 4px; background: #FFFFFF"></span><span style="width: 40px; border-radius: 4px; background: #46A24B"></span></span>
+        </div>
+        <div class="ep-card" style="flex: 1 1 320px; padding: 28px; gap: 14px">
+          <span style="display: flex; justify-content: space-between; align-items: center"><span class="ep-h3">Statut de la carte</span><span class="st st--ok">Active</span></span>
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 14px">
+            <dt style="color: #4A4C4E">Adhésion</dt><dd style="margin: 0; font-weight: 600">[Date d’adhésion]</dd>
+            <dt style="color: #4A4C4E">Échéance</dt><dd style="margin: 0; font-weight: 600">[Date d’échéance]</dd>
+            <dt style="color: #4A4C4E">Utilisateurs</dt><dd style="margin: 0; font-weight: 600">3 comptes rattachés</dd>
+            <dt style="color: #4A4C4E">Documents</dt><dd style="margin: 0; font-weight: 600">NCC, RCCM vérifiés</dd>
+          </dl>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto">
+            <a href="#" class="ep-pill ep-pill--dark">Renouveler en ligne<span class="ep-dot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+            <a href="#" class="ep-pill ep-pill--line">Télécharger (PDF)</a>
+          </div>
+          <span class="ep-xs">[Modalités et tarif d’adhésion à confirmer par l’OIC]</span>
+        </div>
+      </div>
+
+      <section id="sysanev" class="ep-dark" style="flex-direction: row; flex-wrap: wrap; gap: 28px; padding: 32px">
+        <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 14px">
+          <span style="display: flex; gap: 10px; align-items: center"><span style="display: inline-flex; padding: 5px 12px; border-radius: 999px; background: #F27E2F; color: #FFFFFF; font-weight: 700; font-size: 12.5px">SYSANEV</span><span class="mx-eyebrow" style="color: #BDC8DC">Simulation de coûts</span></span>
+          <h2 class="ep-h3" style="font-size: 30px; line-height: 36px; font-weight: 700">Anticipez le coût total de votre prochaine importation</h2>
+          <p class="ep-sm">Prévision, évaluation des risques douaniers et simulation du coût total, depuis votre compte chargeur.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px">
+            <a href="#" class="ep-pill ep-pill--dark">Nouvelle simulation<span class="ep-dot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>
+            <a href="#" class="ep-pill ep-pill--ghost">Mes 4 simulations</a>
+          </div>
+        </div>
+        <div class="mx-glass" style="flex: 1 1 320px; border-radius: 18px; padding: 20px">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #BDC8DC; margin-bottom: 14px"><span>Dernière simulation · coût total estimé</span><span>Aperçu illustratif</span></div>
+          <div class="chart" aria-hidden="true"><i style="height: 42%"></i><i style="height: 58%"></i><i style="height: 50%"></i><i style="height: 72%"></i><i style="height: 64%"></i><i class="hi" style="height: 88%"></i><i style="height: 70%"></i><i style="height: 80%"></i></div>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section id="seminaires" class="ep-card" style="flex: 999 1 520px; min-width: 0; padding: 24px; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+            <h2 class="ep-h3">Séminaires de formation</h2>
+            <span class="ep-chips"><span class="ep-chip ep-chip--dark">À venir</span><span class="ep-chip ep-chip--tint">Mes inscriptions · 1</span></span>
+          </div>
+          <div class="ep-scroll">
+            <table class="dt" style="min-width: 620px">
+              <thead><tr><th scope="col" style="width: 42%">Session</th><th scope="col" style="width: 18%">Date</th><th scope="col" style="width: 18%">Lieu</th><th scope="col" style="width: 22%">Action</th></tr></thead>
+              <tbody>
+                <tr><td>[Intitulé du séminaire — procédures d’importation]</td><td>[Date]</td><td>Abidjan</td><td><span class="st st--ok">Inscrit</span></td></tr>
+                <tr><td>[Intitulé de l’atelier — documents de transport]</td><td>[Date]</td><td>San Pedro</td><td><a href="#">S’inscrire</a></td></tr>
+                <tr><td>[Intitulé du colloque — logistique et compétitivité]</td><td>[Date]</td><td>Bouaké</td><td><a href="#">S’inscrire</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="observatoire" style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 10px">
+          <span class="mx-eyebrow">Observatoire des Transports et de la Logistique</span>
+          <a href="#" class="ep-row" style="justify-content: space-between"><span style="display: flex; flex-direction: column; gap: 2px"><span class="ep-label">[Bulletin trimestriel — titre]</span><span class="ep-xs">PDF · [taille]</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#065495" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path></svg></a>
+          <a href="#" class="ep-row" style="justify-content: space-between"><span style="display: flex; flex-direction: column; gap: 2px"><span class="ep-label">[Étude — coûts et délais du transport]</span><span class="ep-xs">PDF · [taille]</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#065495" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path></svg></a>
+          <a href="#" class="ep-row" style="justify-content: space-between"><span style="display: flex; flex-direction: column; gap: 2px"><span class="ep-label">Indicateurs clés du transport</span><span class="ep-xs">Tableaux mis à jour par l’Observatoire</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#065495" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></a>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

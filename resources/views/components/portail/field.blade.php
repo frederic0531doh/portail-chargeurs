@@ -1,0 +1,36 @@
+{{--
+    Champ de formulaire : libellé, champ, aide, erreur reliée par aria-describedby, valeur old() conservée.
+    type : text, email, tel, date, number, password, file, select (avec `options` [valeur => libellé]) ou textarea.
+--}}
+@props(['name', 'label', 'type' => 'text', 'id' => null, 'value' => null, 'options' => [], 'help' => null, 'required' => false, 'full' => false])
+@php
+    $id ??= 'f-'.\Illuminate\Support\Str::slug($name);
+    $key = trim(str_replace(['[', ']'], ['.', ''], $name), '.');
+    $error = isset($errors) ? $errors->first($key) : null;
+    // Un mot de passe ou un fichier n'est jamais réaffiché.
+    $current = in_array($type, ['password', 'file'], true) ? null : old($key, $value);
+    $control = $attributes->merge([
+        'id' => $id,
+        'name' => $name,
+        'class' => 'ep-in',
+        'required' => $required,
+        'aria-invalid' => $error ? 'true' : null,
+        'aria-describedby' => trim(($help ? "$id-aide " : '').($error ? "$id-erreur" : '')) ?: null,
+    ]);
+@endphp
+<div @class(['ep-field', 'full' => $full])>
+    <label for="{{ $id }}">{{ $label }}@if ($required) <span class="req" aria-hidden="true">*</span><span class="sr-only"> ({{ __('portail.required') }})</span>@endif</label>
+    @if ($type === 'select')
+        <select {{ $control }}>
+            @foreach ($options as $optionValue => $optionLabel)
+                <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) $current)>{{ $optionLabel }}</option>
+            @endforeach
+        </select>
+    @elseif ($type === 'textarea')
+        <textarea {{ $control }}>{{ $current }}</textarea>
+    @else
+        <input type="{{ $type }}" @if ($current !== null) value="{{ $current }}" @endif {{ $control }}>
+    @endif
+    @if ($help)<span class="ep-xs" id="{{ $id }}-aide">{{ $help }}</span>@endif
+    @if ($error)<p class="ep-err" id="{{ $id }}-erreur">{{ $error }}</p>@endif
+</div>

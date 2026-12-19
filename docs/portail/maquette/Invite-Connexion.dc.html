@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Connexion et création de compte chargeur</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#061A33}
+.pf{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid #C9D3DF;background:#FFFFFF;font:500 14px Montserrat,sans-serif;color:#0D1B2E;cursor:pointer}
+.pf.on{background:#065495;border-color:#065495;color:#FFFFFF}
+@media (max-width: 900px){.hide-m{display:none !important}}
+</style>
+</helmet>
+<div class="ep" style="position: relative; overflow: hidden; isolation: isolate; font-family: Montserrat, sans-serif; color: #1F2A37; background: #061A33; min-height: 1100px">
+  <div aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; background: radial-gradient(800px 420px at 15% 20%, rgba(6,84,149,.55), transparent 70%), radial-gradient(500px 300px at 90% 100%, rgba(242,126,47,.14), transparent 70%)"></div>
+  <svg aria-hidden="true" viewBox="0 0 1440 1100" preserveAspectRatio="none" style="position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .4">
+    <path class="mx-route" d="M-40 900 C 300 820, 520 960, 820 820 S 1260 640, 1500 680" fill="none" stroke="#F27E2F" stroke-width="2"></path>
+    <path class="mx-route slow" d="M-40 980 C 380 930, 640 1010, 980 910 S 1300 840, 1500 870" fill="none" stroke="#BDC8DC" stroke-width="1.5"></path>
+  </svg>
+  <div class="pt-bar" style="padding: 24px 24px 20px">
+    <a href="Main.dc.html" class="pt-brand" aria-label="Portail des Chargeurs — accueil">
+      <img src="/_blob/d19891cd5f99ad31319e034a31cf8b42" alt="Office Ivoirien des Chargeurs">
+      <span class="sep" aria-hidden="true"></span>
+      <span class="nm"><b>Portail des Chargeurs</b><span>Services en ligne de l’OIC</span></span>
+    </a>
+    <a href="Main.dc.html" class="ep-pill ep-pill--ghost">Continuer en tant qu’invité</a>
+  </div>
+
+  <div class="ep-wrap" style="display: flex; flex-wrap: wrap; gap: 16px; padding-bottom: 32px">
+    <div class="hide-m" style="flex: 1 1 480px; min-height: 880px; position: relative; border-radius: 28px; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; padding: 44px; color: #FFFFFF; box-shadow: 0 30px 60px rgba(0,0,0,.35)">
+      <img src="/_blob/b7f3c93d24b00eceb9be2636b8764841" alt="Camion sur un corridor routier" style="position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover">
+      <div aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(13,27,46,.92), rgba(13,27,46,.1) 65%)"></div>
+      <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2)"><span class="mx-pulse"></span><span class="mx-eyebrow" style="color: #FFFFFF; font-size: 14px">Espace chargeur</span></span>
+      <p style="margin: 16px 0 24px; font-family: Jost, sans-serif; font-weight: 700; font-size: 44px; line-height: 48px; letter-spacing: -0.02em">Vos documents, vos convois et vos demandes, <span style="color: #F27E2F">au même endroit.</span></p>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="display: flex; gap: 10px; align-items: center; font-size: 15px"><span class="mx-glass" style="min-width: 92px; justify-content: center; display: inline-flex; padding: 4px 10px; border-radius: 999px; font-family: Barlow Condensed, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .06em">BSC · DUT</span>Demandes en ligne, 24 h/24</span>
+        <span style="display: flex; gap: 10px; align-items: center; font-size: 15px"><span class="mx-glass" style="min-width: 92px; justify-content: center; display: inline-flex; padding: 4px 10px; border-radius: 999px; font-family: Barlow Condensed, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .06em">GEO</span>Suivi des convois en temps réel</span>
+        <span style="display: flex; gap: 10px; align-items: center; font-size: 15px"><span class="mx-glass" style="min-width: 92px; justify-content: center; display: inline-flex; padding: 4px 10px; border-radius: 999px; font-family: Barlow Condensed, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .06em">CARTE</span>Carte du chargeur et historique</span>
+      </div>
+    </div>
+
+    <div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 24px; padding: 44px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 30px 60px rgba(0,0,0,.3)">
+      <div class="ep-tabs" role="tablist" aria-label="Accès" style="align-self: flex-start; background: #F5F8FC">
+        <button type="button" role="tab" class="ep-tab {{tLogin.cls}}" aria-selected="{{tLogin.sel}}" onClick="{{tLogin.pick}}">Se connecter</button>
+        <button type="button" role="tab" class="ep-tab {{tReg.cls}}" aria-selected="{{tReg.sel}}" onClick="{{tReg.pick}}">Créer un compte</button>
+      </div>
+
+      <sc-if value="{{isLogin}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 22px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h1 class="ep-h2" style="font-size: 40px; line-height: 46px">Bon retour</h1>
+            <p class="ep-sm">Connectez-vous à votre espace chargeur pour effectuer vos démarches.</p>
+          </div>
+          <div class="ep-field"><label for="id">E-mail ou numéro de compte chargeur</label><input id="id" class="ep-in" type="text" autocomplete="username" placeholder="nom@entreprise.ci"></div>
+          <div class="ep-field"><label for="pw">Mot de passe</label><input id="pw" class="ep-in" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+            <label class="ep-check" for="rm"><input id="rm" type="checkbox">Rester connecté</label>
+            <a href="#" style="font-size: 14px; font-weight: 500">Mot de passe oublié ?</a>
+          </div>
+          <a href="App-TableauDeBord.dc.html" class="ep-pill ep-pill--dark" style="justify-content: space-between; min-height: 54px">Se connecter<span class="ep-dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+          <div class="ep-panel" style="padding: 20px 22px; gap: 6px; border-radius: 20px">
+            <span class="ep-label">Première visite ?</span>
+            <p class="ep-sm">Les informations sur les 12 services restent consultables sans compte. <a href="Main.dc.html">Parcourir en invité</a></p>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isReg}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h1 class="ep-h2" style="font-size: 40px; line-height: 46px">Créer un compte chargeur</h1>
+            <p class="ep-sm">Votre compte est activé après vérification de votre structure par l’OIC.</p>
+          </div>
+          <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px">
+            <legend class="ep-label" style="margin-bottom: 10px">Votre profil</legend>
+            <div class="ep-chips">
+              <sc-for list="{{profiles}}" as="p" hint-placeholder-count="6">
+                <button type="button" class="pf {{p.cls}}" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.label}}</button>
+              </sc-for>
+            </div>
+          </fieldset>
+          <div class="ep-form">
+            <div class="ep-field full"><label for="rs">Raison sociale <span class="req">*</span></label><input id="rs" class="ep-in" type="text"></div>
+            <div class="ep-field"><label for="ncc">Numéro de compte contribuable (NCC) <span class="req">*</span></label><input id="ncc" class="ep-in" type="text"></div>
+            <div class="ep-field"><label for="rccm">RCCM <span class="req">*</span></label><input id="rccm" class="ep-in" type="text"></div>
+            <div class="ep-field"><label for="nm">Nom du représentant <span class="req">*</span></label><input id="nm" class="ep-in" type="text"></div>
+            <div class="ep-field"><label for="tel">Téléphone <span class="req">*</span></label><input id="tel" class="ep-in" type="tel" placeholder="+225"></div>
+            <div class="ep-field"><label for="em">E-mail professionnel <span class="req">*</span></label><input id="em" class="ep-in" type="email"></div>
+            <div class="ep-field"><label for="pw2">Mot de passe <span class="req">*</span></label><input id="pw2" class="ep-in" type="password"></div>
+          </div>
+          <label class="ep-check" for="cg"><input id="cg" type="checkbox">J’accepte les conditions d’utilisation du portail et le traitement de mes données par l’OIC.</label>
+          <a href="App-TableauDeBord.dc.html" class="ep-pill ep-pill--dark" style="justify-content: space-between; min-height: 54px">Créer mon compte<span class="ep-dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'login', profile: 'Importateur' }; }
+  renderVals() {
+    const t = this.state.tab;
+    const mk = (id) => ({ cls: t === id ? 'on' : '', sel: t === id ? 'true' : 'false', pick: () => this.setState({ tab: id }) });
+    return {
+      tLogin: mk('login'), tReg: mk('reg'), isLogin: t === 'login', isReg: t === 'reg',
+      profiles: ['Importateur', 'Exportateur', 'Transitaire / commissionnaire', 'Transporteur routier', 'Consignataire', 'Autre'].map((label) => ({ label, cls: this.state.profile === label ? 'on' : '', on: this.state.profile === label ? 'true' : 'false', pick: () => this.setState({ profile: label }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

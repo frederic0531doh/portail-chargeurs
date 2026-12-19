@@ -1,0 +1,176 @@
+openapi: 3.1.0
+info:
+  title: API du Portail des Chargeurs — OIC
+  version: 1.0.0
+  description: |
+    Squelette de départ. La spécification complète est générée depuis le code
+    (voir docs/portail/api.md). Les montants sont en francs CFA entiers.
+servers:
+  - url: https://{domaine}/api/v1
+    variables:
+      domaine:
+        default: portail.oic.ci
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      schema: { type: string, enum: [fr, en], default: fr }
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+        code: { type: string, example: bsc.invalid_transition }
+        errors:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+    Actions:
+      type: object
+      additionalProperties: { type: boolean }
+      example: { can_edit: true, can_submit: true, can_cancel: true }
+    Service:
+      type: object
+      properties:
+        slug: { type: string, example: bsc }
+        code: { type: string, example: BSC }
+        category: { type: string, enum: [online, field, support] }
+        title: { type: string }
+        summary: { type: string }
+        requires_account: { type: boolean }
+        access_note: { type: string, example: "Demande : compte requis" }
+    BscRequest:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        reference: { type: string, example: BSC-2026-04812 }
+        status:
+          type: string
+          enum: [draft, submitted, in_review, incomplete, awaiting_payment, validated, rejected, cancelled]
+        status_label: { type: string, example: Pièce manquante }
+        vessel_name: { type: string }
+        bill_of_lading: { type: string }
+        port_of_loading: { type: string, example: BEANR }
+        port_of_discharge: { type: string, example: CIABJ }
+        eta: { type: string, format: date }
+        goods_description: { type: string }
+        hs_code: { type: string, example: "8708.99" }
+        packaging: { type: string, enum: [container_20, container_40, bulk, breakbulk] }
+        containers_count: { type: integer }
+        container_numbers: { type: array, items: { type: string } }
+        gross_weight_kg: { type: number }
+        fob_value: { type: number }
+        currency: { type: string, example: EUR }
+        amount_xof: { type: [integer, "null"] }
+        actions: { $ref: '#/components/schemas/Actions' }
+        created_at: { type: string, format: date-time }
+    Token:
+      type: object
+      properties:
+        token: { type: string }
+        user: { type: object }
+        organization: { type: object }
+paths:
+  /auth/login:
+    post:
+      security: []
+      summary: Connexion et création d'un jeton pour l'appareil
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password, device_name]
+              properties:
+                login: { type: string, description: E-mail ou numéro de compte chargeur }
+                password: { type: string }
+                device_name: { type: string, example: "iPhone d'Aminata" }
+      responses:
+        '200': { description: Jeton créé, content: { application/json: { schema: { $ref: '#/components/schemas/Token' } } } }
+        '422': { description: Identifiants invalides, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /services:
+    get:
+      security: []
+      summary: Les 12 services de l'OIC (espace invité)
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: 'filter[category]', in: query, schema: { type: string, enum: [online, field, support] } }
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Service' } }
+  /bsc:
+    get:
+      summary: Mes BSC
+      parameters:
+        - { name: 'filter[status]', in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: Liste paginée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/BscRequest' } }
+                  links: { type: object }
+                  meta: { type: object }
+    post:
+      summary: Créer un brouillon de BSC
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BscRequest' }
+      responses:
+        '201': { description: Brouillon créé, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/BscRequest' } } } } } }
+        '422': { description: Validation, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /bsc/{uuid}/submit:
+    post:
+      summary: Soumettre un BSC à l'OIC
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: Soumis }
+        '409': { description: Transition impossible, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /convoys/{uuid}/positions:
+    get:
+      summary: Positions d'un convoi depuis une date
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: since, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200': { description: Positions par véhicule }
+  /devices:
+    post:
+      summary: Enregistrer le jeton push (FCM) de l'appareil
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [platform, push_token]
+              properties:
+                platform: { type: string, enum: [ios, android] }
+                push_token: { type: string }
+                app_version: { type: string, example: 1.0.0 }
+      responses:
+        '204': { description: Enregistré }

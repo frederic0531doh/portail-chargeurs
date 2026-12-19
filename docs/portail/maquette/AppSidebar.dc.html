@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Menu latéral de l’espace chargeur</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#F5F8FC}</style>
+</helmet>
+<nav class="sb" aria-label="Espace chargeur" style="font-family: Montserrat, sans-serif">
+  <a href="App-TableauDeBord.dc.html" class="sb-logo"><img src="/_blob/d19891cd5f99ad31319e034a31cf8b42" alt="Office Ivoirien des Chargeurs"><span>Portail des<br>Chargeurs</span></a>
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+    <div class="sb-grp">
+      <span>{{g.label}}</span>
+      <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
+        <a href="{{i.href}}" class="sb-a {{i.cls}}" aria-current="{{i.current}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.icon}}"></path></svg>{{i.label}}<sc-if value="{{i.hasN}}" hint-placeholder-val="{{false}}"><span class="n">{{i.n}}</span></sc-if></a>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="sb-grp" style="padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12)">
+    <a href="#" class="sb-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"></path></svg>Assistance</a>
+    <a href="Main.dc.html" class="sb-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6M14 8l4 4-4 4M18 12H9"></path></svg>Se déconnecter</a>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["dash","bsc","dut","fret","geo","sysanev","parc","erd","transit","esc","carte","form","otl"],"default":"dash"},"$preview":{"width":300,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'dash';
+    const G = [
+      ['Général', [['dash', 'Tableau de bord', 'App-TableauDeBord.dc.html', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z']]],
+      ['Plateformes en ligne', [
+        ['bsc', 'BSC en ligne', 'App-Documents.dc.html', 'M7 3h7l5 5v13H7zM14 3v5h5M10 14l2 2 4-4', 3],
+        ['dut', 'DUT en ligne', 'App-Documents.dc.html', 'M2 7h12v9H2zM14 10h4l3 3v3h-7M5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M16 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0'],
+        ['fret', 'Bourse de Fret', 'App-BourseFret.dc.html', 'M4 8h14l-3-3M20 16H6l3 3'],
+        ['geo', 'Géolocalisation', 'App-Geolocalisation.dc.html', 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z', 2],
+        ['sysanev', 'SYSANEV', 'App-CarteChargeur.dc.html', 'M4 20V11M10 20V5M16 20v-6M2 20h20']]],
+      ['Services de terrain', [
+        ['parc', 'Parcs de stationnement', 'App-ServicesTerrain.dc.html', 'M4 4h16v16H4zM9.5 16.5v-9h3.5a3 3 0 0 1 0 6H9.5'],
+        ['erd', 'Entrepôt sous douane', 'App-ServicesTerrain.dc.html', 'M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10'],
+        ['transit', 'Transit', 'App-ServicesTerrain.dc.html', 'M3 6h8v8H3zM11 10h9M17 7l3 3-3 3M5 18h14'],
+        ['esc', 'Escorte', 'App-ServicesTerrain.dc.html', 'M12 3l8 3v6c0 4.8-3.4 7.9-8 9-4.6-1.1-8-4.2-8-9V6zM9 12l2 2 4-4', 1]]],
+      ['Accompagnement', [
+        ['carte', 'Carte du chargeur', 'App-CarteChargeur.dc.html', 'M3 6h18v12H3zM3 10h18M7 15h4'],
+        ['form', 'Séminaires', 'App-CarteChargeur.dc.html', 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'],
+        ['otl', 'Observatoire', 'App-CarteChargeur.dc.html', 'M3 12h4l3-7 4 14 3-7h4']]]
+    ];
+    return {
+      groups: G.map(([label, items]) => ({ label, items: items.map(([id, l, href, icon, n]) => ({ label: l, href, icon, n: n || 0, hasN: !!n, cls: id === a ? 'on' : '', current: id === a ? 'page' : 'false' })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

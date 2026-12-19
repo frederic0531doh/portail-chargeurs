@@ -1,0 +1,78 @@
+# Cycles de vie (statuts et transitions)
+
+Chaque transition est une **action métier** dans `app/Actions/<Module>/` (ex. `SubmitBscRequest`, `RequestBscComplement`, `ValidateBscRequest`). L'action vérifie la transition autorisée, la policy, écrit `status_histories`, journalise et déclenche l'événement qui envoie les notifications (base + e-mail + push mobile). Le web, l'API et l'admin appellent la même action.
+
+Légende : **C** = chargeur (web ou mobile), **A** = agent OIC (admin), **S** = système (tâche planifiée, webhook, télématique).
+
+## Compte chargeur (structure)
+
+```
+pending ──A valider──▶ verified ──A suspendre──▶ suspended ──A réactiver──▶ verified
+   └──A refuser (motif)──▶ rejected ──C corriger et renvoyer──▶ pending
+```
+Tant que la structure n'est pas `verified`, le chargeur peut consulter et préparer des brouillons, mais pas soumettre, payer ni voir les coordonnées de la Bourse de Fret.
+
+## BSC
+
+```
+draft ──C soumettre──▶ submitted ──A prendre en charge──▶ in_review
+                                         ├──A demander un complément (motif)──▶ incomplete ──C compléter──▶ submitted
+                                         ├──A valider──▶ awaiting_payment ──S paiement confirmé──▶ validated
+                                         └──A refuser (motif)──▶ rejected
+draft / incomplete ──C annuler──▶ cancelled
+```
+- `validated` : PDF du BSC généré, référence GUCE renseignée (connecteur `GuceClient`, à définir avec l'OIC).
+- Si le BSC est gratuit ou payé avant soumission (à confirmer), `awaiting_payment` est sauté.
+- Libellés : brouillon, soumis, en traitement, pièce manquante, en attente de paiement, validé, refusé, annulé.
+
+## DUT
+
+```
+draft ──C émettre──▶ issued ──S/C départ──▶ in_transit ──S/C arrivée──▶ delivered
+draft / issued ──C annuler──▶ cancelled
+```
+Le DUT émis porte un QR code (`qr_token`) vérifiable par les contrôles routiers sur une page publique `/verifier/dut/{token}`.
+
+## Bourse de Fret
+
+Offre : `draft ──C publier──▶ open ──C attribuer une proposition──▶ awarded ──▶ closed` ; `open ──S date de clôture dépassée──▶ expired` ; `open ──C annuler──▶ cancelled` ; `open ──A modérer──▶ cancelled` (motif).
+Proposition : `pending ──▶ accepted | rejected` (par le chargeur) ; `pending ──transporteur──▶ withdrawn`. L'acceptation d'une proposition refuse automatiquement les autres.
+
+## Convois
+
+```
+planned ──S premier point GPS / C départ──▶ en_route ⇄ stopped (S arrêt > seuil) ──S arrivée dans la zone de destination──▶ arrived
+planned ──C annuler──▶ cancelled
+```
+Événements système : passage d'un point de contrôle, arrêt prolongé (seuil `settings.long_stop_minutes`, 30 min par défaut à confirmer), sortie de corridor (geofencing). Chaque événement crée une notification et, pour les alertes, une entrée dans la file « Alertes » de l'admin.
+
+## Demandes de terrain (parcs, entrepôt, transit, escorte)
+
+```
+draft ──C envoyer──▶ submitted ──A étudier──▶ in_review ──A confirmer──▶ confirmed ──A/S réaliser──▶ done
+                                               └──A refuser (motif)──▶ rejected
+draft / submitted / confirmed ──C annuler──▶ cancelled (avant l'échéance)
+```
+- Parc : `confirmed` réserve une place ; l'entrée et la sortie (`parking_stays`) se saisissent dans l'admin, ce qui met à jour l'occupation.
+- Escorte : `confirmed` crée une `escort_mission` et lie le convoi.
+- Entrepôt : `confirmed` puis lots et sorties fractionnées.
+
+## Carte du chargeur
+
+```
+pending ──A émettre (après paiement si payant)──▶ active ──S J-60──▶ expiring ──S échéance──▶ expired
+active / expiring ──C renouveler + paiement──▶ active (nouvelle échéance)
+active ──A suspendre──▶ suspended
+```
+
+## Séminaires
+
+Inscription : `pending ──A confirmer──▶ confirmed ──A présence──▶ attended` (attestation PDF) ; `pending / confirmed ──C annuler──▶ cancelled`. Capacité vérifiée dans l'action.
+
+## Paiements
+
+`pending ──webhook prestataire──▶ paid | failed` ; `paid ──A rembourser──▶ refunded`. Le webhook est idempotent (`provider_reference` + `idempotency_key`) ; le reçu PDF est généré à `paid`.
+
+## Tickets
+
+`received ──A prendre──▶ in_progress ──A résoudre──▶ resolved ──S 7 jours sans réponse / C──▶ closed`.

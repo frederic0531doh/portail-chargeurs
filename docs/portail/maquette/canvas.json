@@ -1,0 +1,203 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T20:16:00Z"
+ },
+ "title": "Maquette Portail des Chargeurs OIC",
+ "launch": {
+  "view": "canvas",
+  "page": "invite"
+ },
+ "pages": [
+  {
+   "id": "invite",
+   "name": "Espace invité"
+  },
+  {
+   "id": "connecte",
+   "name": "Espace chargeur connecté"
+  },
+  {
+   "id": "communs",
+   "name": "Éléments communs"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4950,
+   "title": "Invité — Accueil du portail",
+   "page": "invite",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Invite-Service.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 3620,
+   "title": "Invité — Fiche service (BSC en ligne)",
+   "page": "invite",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Invite-Connexion.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Connexion et création de compte",
+   "page": "invite",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App-TableauDeBord.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1600,
+   "title": "Connecté — Tableau de bord",
+   "page": "connecte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App-Documents.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1420,
+   "title": "Connecté — BSC et DUT en ligne",
+   "page": "connecte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App-Geolocalisation.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Connecté — Géolocalisation des convois",
+   "page": "connecte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App-BourseFret.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1260,
+   "title": "Connecté — Bourse de Fret électronique",
+   "page": "connecte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App-ServicesTerrain.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "title": "Connecté — Parcs, entrepôt, transit, escorte",
+   "page": "connecte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App-CarteChargeur.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "title": "Connecté — Carte du chargeur, séminaires, SYSANEV, Observatoire",
+   "page": "connecte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PortalHeader.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 116,
+   "title": "En-tête du portail (invité)",
+   "page": "communs",
+   "expand": "fill"
+  },
+  "PortalFooter.dc.html": {
+   "x": 0,
+   "y": 236,
+   "w": 1440,
+   "h": 560,
+   "title": "Pied de page du portail",
+   "page": "communs",
+   "expand": "fill"
+  },
+  "AppSidebar.dc.html": {
+   "x": 0,
+   "y": 916,
+   "w": 300,
+   "h": 1060,
+   "title": "Menu latéral (connecté)",
+   "page": "communs"
+  },
+  "AppTopbar.dc.html": {
+   "x": 380,
+   "y": 916,
+   "w": 1100,
+   "h": 90,
+   "title": "Barre supérieure (connecté)",
+   "page": "communs",
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Invite-Service.dc.html",
+  "Invite-Connexion.dc.html",
+  "App-TableauDeBord.dc.html",
+  "App-Documents.dc.html",
+  "App-Geolocalisation.dc.html",
+  "App-BourseFret.dc.html",
+  "App-ServicesTerrain.dc.html",
+  "App-CarteChargeur.dc.html",
+  "PortalHeader.dc.html",
+  "PortalFooter.dc.html",
+  "AppSidebar.dc.html",
+  "AppTopbar.dc.html"
+ ],
+ "notes": {
+  "t_inv": {
+   "x": 0,
+   "y": -300,
+   "text": "Espace invité — consulter les services sans compte",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "invite"
+  },
+  "t_app": {
+   "x": 0,
+   "y": -300,
+   "text": "Espace chargeur connecté — effectuer ses démarches",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "connecte"
+  },
+  "t_com": {
+   "x": 0,
+   "y": -300,
+   "text": "Éléments communs",
+   "kind": "title1",
+   "maxW": 1480,
+   "page": "communs"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "OIC",
+   "namespace": "oic",
+   "artifact": "https://claude.ai/artifact/W6iLL8JBNkeMcdDtwUW6DX",
+   "version": "1793115783-2088",
+   "copiedAt": "2026-12-18T20:15:00Z"
+  }
+ ]
+}

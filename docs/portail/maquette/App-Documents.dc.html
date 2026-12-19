@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Espace chargeur — BSC et DUT en ligne</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#F5F8FC}</style>
+</helmet>
+<div class="ep" style="font-family: Montserrat, sans-serif; color: #1F2A37; background: #F5F8FC; min-height: 1420px">
+  <div class="ap">
+    <aside class="ap-side"><dc-import name="AppSidebar" active="{{side}}" hint-size="100%,1060px"></dc-import></aside>
+    <main class="ap-main">
+      <dc-import name="AppTopbar" hint-size="100%,90px"></dc-import>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="mx-eyebrow">Plateformes en ligne</span>
+          <h1 class="ep-h2" style="font-size: 46px; line-height: 52px">Documents de transport</h1>
+        </div>
+        <div class="ep-tabs" role="tablist" aria-label="Document">
+          <button type="button" role="tab" class="ep-tab {{tBsc.cls}}" aria-selected="{{tBsc.sel}}" onClick="{{tBsc.pick}}">BSC en ligne</button>
+          <button type="button" role="tab" class="ep-tab {{tDut.cls}}" aria-selected="{{tDut.sel}}" onClick="{{tDut.pick}}">DUT en ligne</button>
+        </div>
+      </div>
+
+      <sc-if value="{{isBsc}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <ol class="steps" aria-label="Étapes de la demande de BSC" style="list-style: none; margin: 0; padding: 0">
+            <li class="step done"><b>✓</b>Expédition</li>
+            <li class="step on" aria-current="step"><b>2</b>Marchandises</li>
+            <li class="step"><b>3</b>Pièces jointes</li>
+            <li class="step"><b>4</b>Paiement</li>
+            <li class="step"><b>5</b>Validation</li>
+          </ol>
+          <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+            <form class="ep-card" style="flex: 999 1 520px; min-width: 0; padding: 28px; gap: 22px">
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center">
+                <h2 class="ep-h3">Nouvelle demande · BSC-2026-04821</h2>
+                <span class="st st--draft">Brouillon enregistré à 10 h 42</span>
+              </div>
+              <div class="ep-form">
+                <div class="ep-field full"><label for="nat">Nature de la marchandise <span class="req">*</span></label><input id="nat" class="ep-in" type="text" value="Pièces détachées automobiles"></div>
+                <div class="ep-field"><label for="sh">Code SH <span class="req">*</span></label><input id="sh" class="ep-in" type="text" value="8708.99"></div>
+                <div class="ep-field"><label for="cond">Conditionnement <span class="req">*</span></label><select id="cond" class="ep-in"><option>Conteneur 40’</option><option>Conteneur 20’</option><option>Vrac</option><option>Conventionnel</option></select></div>
+                <div class="ep-field"><label for="nb">Nombre de conteneurs</label><input id="nb" class="ep-in" type="number" value="2"></div>
+                <div class="ep-field"><label for="pb">Poids brut (kg) <span class="req">*</span></label><input id="pb" class="ep-in" type="text" value="38 400"></div>
+                <div class="ep-field"><label for="fob">Valeur FOB <span class="req">*</span></label><input id="fob" class="ep-in" type="text" value="96 500"></div>
+                <div class="ep-field"><label for="dev">Devise</label><select id="dev" class="ep-in"><option>EUR</option><option>USD</option><option>XOF</option></select></div>
+                <div class="ep-field full"><label for="ctn">Numéros de conteneurs</label><textarea id="ctn" class="ep-in" style="min-height: 96px">MSCU 482193-0
+MSCU 482207-4</textarea><span class="ep-xs">Un numéro par ligne.</span></div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between">
+                <a href="#" class="ep-pill ep-pill--line">Étape précédente</a>
+                <span style="display: flex; flex-wrap: wrap; gap: 10px">
+                  <a href="#" class="ep-pill ep-pill--line">Enregistrer le brouillon</a>
+                  <a href="#" class="ep-pill ep-pill--dark">Continuer<span class="ep-dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+                </span>
+              </div>
+            </form>
+            <aside style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px">
+              <div class="ep-panel" style="padding: 24px; gap: 12px">
+                <span class="ep-label">Récapitulatif · étape 1</span>
+                <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px">
+                  <dt style="color: #4A4C4E">Navire</dt><dd style="margin: 0; font-weight: 500">[Nom du navire]</dd>
+                  <dt style="color: #4A4C4E">Chargement</dt><dd style="margin: 0; font-weight: 500">Anvers (BEANR)</dd>
+                  <dt style="color: #4A4C4E">Déchargement</dt><dd style="margin: 0; font-weight: 500">Abidjan (CIABJ)</dd>
+                  <dt style="color: #4A4C4E">Arrivée prévue</dt><dd style="margin: 0; font-weight: 500">8 janv. 2027</dd>
+                  <dt style="color: #4A4C4E">Connaissement</dt><dd style="margin: 0; font-weight: 500">ANR-77120391</dd>
+                </dl>
+                <a href="#" class="ep-go" style="margin-top: 4px">Modifier l’étape 1</a>
+              </div>
+              <div class="ep-dark" style="padding: 24px; gap: 10px">
+                <span class="ep-num-label">Aide</span>
+                <p class="ep-sm">Le code SH figure sur votre facture commerciale. En cas de doute, contactez le centre de services de l’OIC.</p>
+                <a href="Invite-Service.dc.html" class="ep-go" style="color: #FFFFFF; margin-top: 0">Voir la fiche BSC</a>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isDut}}" hint-placeholder-val="{{false}}">
+        <form class="ep-card" style="padding: 28px; gap: 22px">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center">
+            <h2 class="ep-h3">Éditer un Document Unique des Transports</h2>
+            <span class="st st--info">Remplace la lettre de voiture et la feuille de route</span>
+          </div>
+          <div class="ep-form">
+            <div class="ep-field"><label for="tr">Transporteur <span class="req">*</span></label><input id="tr" class="ep-in" type="text" placeholder="Raison sociale du transporteur"></div>
+            <div class="ep-field"><label for="imm">Immatriculation tracteur / remorque <span class="req">*</span></label><input id="imm" class="ep-in" type="text"></div>
+            <div class="ep-field"><label for="ch">Chauffeur <span class="req">*</span></label><input id="ch" class="ep-in" type="text"></div>
+            <div class="ep-field"><label for="bsc">BSC associé</label><select id="bsc" class="ep-in"><option>BSC-2026-04790</option><option>Aucun</option></select></div>
+            <div class="ep-field"><label for="org">Origine <span class="req">*</span></label><input id="org" class="ep-in" type="text" value="Abidjan"></div>
+            <div class="ep-field"><label for="dst">Destination <span class="req">*</span></label><input id="dst" class="ep-in" type="text"></div>
+            <div class="ep-field"><label for="mar">Marchandise <span class="req">*</span></label><input id="mar" class="ep-in" type="text"></div>
+            <div class="ep-field"><label for="dep">Date de départ <span class="req">*</span></label><input id="dep" class="ep-in" type="date"></div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end">
+            <a href="#" class="ep-pill ep-pill--line">Enregistrer le brouillon</a>
+            <a href="#" class="ep-pill ep-pill--dark">Émettre le DUT<span class="ep-dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+          </div>
+        </form>
+      </sc-if>
+
+      <section class="ep-card" style="padding: 24px; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+          <h2 class="ep-h3">Mes documents</h2>
+          <span class="ep-chips"><span class="ep-chip ep-chip--dark">Tous</span><span class="ep-chip ep-chip--tint">En traitement</span><span class="ep-chip ep-chip--tint">Émis</span><span class="ep-chip ep-chip--tint">Brouillons</span></span>
+        </div>
+        <div class="ep-scroll">
+          <table class="dt" style="min-width: 760px">
+            <thead><tr><th scope="col" style="width: 19%">Référence</th><th scope="col" style="width: 9%">Type</th><th scope="col" style="width: 30%">Trajet</th><th scope="col" style="width: 14%">Créé le</th><th scope="col" style="width: 16%">Statut</th><th scope="col" style="width: 12%">Action</th></tr></thead>
+            <tbody>
+              <tr><td class="ref">BSC-2026-04821</td><td><span class="pt-sig">BSC</span></td><td>Anvers → Abidjan</td><td>18 déc. 2026</td><td><span class="st st--draft">Brouillon</span></td><td><a href="#">Reprendre</a></td></tr>
+              <tr><td class="ref">BSC-2026-04812</td><td><span class="pt-sig">BSC</span></td><td>Anvers → Abidjan</td><td>16 déc. 2026</td><td><span class="st st--wait">Pièce manquante</span></td><td><a href="#">Compléter</a></td></tr>
+              <tr><td class="ref">BSC-2026-04790</td><td><span class="pt-sig">BSC</span></td><td>Bangkok → San Pedro</td><td>14 déc. 2026</td><td><span class="st st--info">En traitement</span></td><td><a href="#">Suivre</a></td></tr>
+              <tr><td class="ref">DUT-2026-11873</td><td><span class="pt-sig">DUT</span></td><td>Abidjan → Ouagadougou</td><td>13 déc. 2026</td><td><span class="st st--ok">Émis</span></td><td><a href="#">Télécharger</a></td></tr>
+              <tr><td class="ref">BSC-2026-04655</td><td><span class="pt-sig">BSC</span></td><td>Shanghai → Abidjan</td><td>2 déc. 2026</td><td><span class="st st--ok">Validé</span></td><td><a href="#">Télécharger</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { doc: 'bsc' }; }
+  renderVals() {
+    const d = this.state.doc;
+    const mk = (id) => ({ cls: d === id ? 'on' : '', sel: d === id ? 'true' : 'false', pick: () => this.setState({ doc: id }) });
+    return { tBsc: mk('bsc'), tDut: mk('dut'), isBsc: d === 'bsc', isDut: d === 'dut', side: d };
+  }
+}
+</script>
+</body>
+</html>

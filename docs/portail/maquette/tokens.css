@@ -1,0 +1,71 @@
+/* OIC — generated from tokens.json */
+:root, [data-theme="light"] {
+  --bleu: #065495;
+  --bleu-nuit: #21468B;
+  --vert: #46A24B;
+  --orange: #F27E2F;
+  --blanc: #FFFFFF;
+  --noir: #000000;
+  --vert-drapeau: #52B64D;
+  --orange-vague: #EE922F;
+  --bleu-pale: #BDC8DC;
+  --bleu-brume: #E6EEF5;
+  --gris: #6D6F71;
+  --bleu-fonce: #043F70;
+  --orange-texte: #B4500E;
+  --vert-texte: #2F7A34;
+  --rouge: #B42318;
+  --surface: var(--blanc);
+  --surface-alt: #F3F6FA;
+  --surface-inverse: var(--bleu-nuit);
+  --ink: var(--noir);
+  --ink-muted: var(--gris);
+  --ink-heading: var(--bleu);
+  --on-inverse: var(--blanc);
+  --on-inverse-muted: var(--bleu-pale);
+  --on-accent: var(--blanc);
+  --border: #D5DCE8;
+  --border-strong: #8095BD;
+  --focus-ring: var(--bleu-nuit);
+  --focus-ring-inverse: var(--blanc);
+  --shadow-sm: 0 1px 2px rgba(6, 84, 149, 0.08);
+  --shadow-md: 0 2px 4px rgba(6, 84, 149, 0.06), 0 8px 24px rgba(6, 84, 149, 0.10);
+  --shadow-lg: 0 16px 40px rgba(33, 70, 139, 0.18);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --container-max: 1200px;
+  --header-height: 88px;
+  --logo-min-web: 60px;
+  --measure: 68ch;
+  --font-display: "Futura PT", Futura, Jost, "Century Gothic", sans-serif;
+  --font-condensed: "Futura PT Condensed", "Futura Condensed", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: Montserrat, "Segoe UI", Arial, sans-serif;
+}
+.display { font-family: var(--font-display); font-size: 56px; line-height: 60px; font-weight: 700; letter-spacing: -0.01em; }
+.h1 { font-family: var(--font-display); font-size: 40px; line-height: 48px; font-weight: 700; }
+.h2 { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 700; }
+.h2-light { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 300; }
+.h3 { font-family: var(--font-display); font-size: 24px; line-height: 32px; font-weight: 500; }
+.h4 { font-family: var(--font-display); font-size: 19px; line-height: 26px; font-weight: 500; }
+.nav { font-family: var(--font-condensed); font-size: 17px; line-height: 20px; font-weight: 500; letter-spacing: 0.02em; }
+.eyebrow { font-family: var(--font-condensed); font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: 0.08em; }
+.stat { font-family: var(--font-condensed); font-size: 56px; line-height: 56px; font-weight: 800; }
+.lead { font-family: var(--font-body); font-size: 18px; line-height: 29px; font-weight: 400; }
+.body { font-family: var(--font-body); font-size: 16px; line-height: 26px; font-weight: 400; }
+.body-strong { font-family: var(--font-body); font-size: 16px; line-height: 26px; font-weight: 600; }
+.small { font-family: var(--font-body); font-size: 14px; line-height: 22px; font-weight: 400; }
+.button { font-family: var(--font-body); font-size: 15px; line-height: 20px; font-weight: 600; }
+.caption { font-family: var(--font-body); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em; }

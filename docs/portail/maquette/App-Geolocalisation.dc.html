@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Espace chargeur — géolocalisation des convois</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#F5F8FC}
+.cv{display:flex;flex-direction:column;gap:8px;width:100%;padding:16px;border:1px solid #DCE5EF;border-radius:18px;background:#FFFFFF;text-align:left;cursor:pointer;font:inherit;color:#0D1B2E}
+.cv.on{border-color:#065495;box-shadow:0 12px 28px rgba(6,84,149,.14)}
+.city{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#D5DEEA}
+.city i{width:10px;height:10px;border-radius:50%;background:#FFFFFF;border:2px solid #061A33}
+.mk{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 6px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:0 8px 20px rgba(13,27,46,.18);font:600 12.5px Montserrat,sans-serif;color:#0D1B2E;cursor:pointer}
+.mk b{width:24px;height:24px;border-radius:50%;background:#065495;display:inline-flex;align-items:center;justify-content:center;color:#FFFFFF}
+.mk.on{background:#061A33;color:#FFFFFF}.mk.on b{background:#F27E2F}
+</style>
+</helmet>
+<div class="ep" style="font-family: Montserrat, sans-serif; color: #1F2A37; background: #F5F8FC; min-height: 1100px">
+  <div class="ap">
+    <aside class="ap-side"><dc-import name="AppSidebar" active="geo" hint-size="100%,1060px"></dc-import></aside>
+    <main class="ap-main">
+      <dc-import name="AppTopbar" hint-size="100%,90px"></dc-import>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="mx-eyebrow">Plateformes en ligne</span>
+          <h1 class="ep-h2" style="font-size: 46px; line-height: 52px">Géolocalisation des convois</h1>
+        </div>
+        <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span class="st st--ok">Mise à jour il y a 30 s</span><span class="tag-demo">Données d’exemple</span></span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <div style="flex: 1 1 260px; max-width: 300px; display: flex; flex-direction: column; gap: 10px">
+          <span class="ep-label">Mes convois (3)</span>
+          <sc-for list="{{convoys}}" as="c" hint-placeholder-count="3">
+            <button type="button" class="cv {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">
+              <span style="display: flex; justify-content: space-between; align-items: center; width: 100%"><b style="font-weight: 600">{{c.id}}</b><span class="{{c.stCls}}">{{c.status}}</span></span>
+              <span class="ep-xs">{{c.route}} · {{c.trucks}} camions</span>
+              <span class="bar" style="width: 100%"><i style="width: {{c.pct}}"></i></span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="flex: 999 1 480px; min-width: 0; position: relative; height: 640px; border-radius: 22px; overflow: hidden; background: #061A33">
+          <svg viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+            <path d="M720 550 L550 371 L600 269 L520 77 L800 26 M520 77 L300 13 M220 563 L380 346 L550 371 M150 294 L380 346" fill="none" stroke="#1E3A5F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path class="mx-route" d="M720 550 L550 371 L580 320" fill="none" stroke="#F27E2F" stroke-width="4" stroke-linecap="round"></path>
+            <path class="mx-route" d="M220 563 L300 455" fill="none" stroke="#5FA8E8" stroke-width="4" stroke-linecap="round"></path>
+            <path d="M600 269 L520 77" fill="none" stroke="#52B64D" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"></path>
+          </svg>
+          <span class="city" style="left: 72%; top: 86%"><i></i>Abidjan</span>
+          <span class="city" style="left: 22%; top: 88%"><i></i>San Pedro</span>
+          <span class="city" style="left: 55%; top: 58%"><i></i>Yamoussoukro</span>
+          <span class="city" style="left: 60%; top: 42%"><i></i>Bouaké</span>
+          <span class="city" style="left: 38%; top: 54%"><i></i>Daloa</span>
+          <span class="city" style="left: 15%; top: 46%"><i></i>Man</span>
+          <span class="city" style="left: 52%; top: 12%"><i></i>Korhogo</span>
+          <span class="city" style="left: 80%; top: 6%; color: #9FB0C9">vers Ouagadougou</span>
+          <span class="city" style="left: 30%; top: 4%; color: #9FB0C9">vers Bamako</span>
+          <sc-for list="{{convoys}}" as="c" hint-placeholder-count="3">
+            <button type="button" class="mk {{c.mkCls}}" style="left: {{c.x}}; top: {{c.y}}" onClick="{{c.pick}}" aria-label="Convoi {{c.id}}"><b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"></path></svg></b>{{c.id}}</button>
+          </sc-for>
+          <span style="position: absolute; left: 16px; bottom: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); font-size: 12px; color: #D5DEEA">Plan schématique — fond de carte réel en production</span>
+        </div>
+
+        <aside class="ep-card" style="flex: 1 1 300px; max-width: 360px; padding: 24px; gap: 16px">
+          <span style="display: flex; justify-content: space-between; align-items: center"><span class="ep-h3">{{sel.id}}</span><span class="{{sel.stCls}}">{{sel.status}}</span></span>
+          <span class="ep-sm">{{sel.route}}</span>
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px">
+            <dt style="color: #4A4C4E">Camions</dt><dd style="margin: 0; font-weight: 500">{{sel.trucks}}</dd>
+            <dt style="color: #4A4C4E">Escorte</dt><dd style="margin: 0; font-weight: 500">{{sel.escort}}</dd>
+            <dt style="color: #4A4C4E">Vitesse</dt><dd style="margin: 0; font-weight: 500">{{sel.speed}}</dd>
+            <dt style="color: #4A4C4E">Arrivée</dt><dd style="margin: 0; font-weight: 500">{{sel.eta}}</dd>
+            <dt style="color: #4A4C4E">DUT</dt><dd style="margin: 0; font-weight: 500">{{sel.dut}}</dd>
+          </dl>
+          <span class="ep-label" style="margin-top: 4px">Points de passage</span>
+          <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{sel.points}}" as="p" hint-placeholder-count="4">
+              <li style="display: flex; gap: 12px; align-items: flex-start">
+                <span style="flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 2px solid #065495; background: {{p.fill}}"></span>
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{p.name}}</span><span class="ep-xs">{{p.time}}</span></span>
+              </li>
+            </sc-for>
+          </ol>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+            <a href="#" class="ep-pill ep-pill--dark ep-pill--sm">Partager le suivi<span class="ep-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>
+            <a href="#" class="ep-pill ep-pill--line ep-pill--sm">Historique</a>
+          </span>
+        </aside>
+      </div>
+
+      <div class="ep-grid ep-g3">
+        <div class="kpi"><span class="ep-sm">Alertes de zone (geofencing)</span><span class="v">0</span><span class="ep-xs">Aucune sortie de corridor aujourd’hui</span></div>
+        <div class="kpi"><span class="ep-sm">Arrêts prolongés</span><span class="v">1</span><span class="ep-xs">CV-0415 · 42 min à un poste de contrôle</span></div>
+        <div class="kpi"><span class="ep-sm">Distance parcourue ce mois-ci</span><span class="v">8 420 <small style="font-size: 18px">km</small></span><span class="ep-xs">Tous convois confondus</span></div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 'CV-0412' }; }
+  renderVals() {
+    const D = [
+      { id: 'CV-0412', route: 'Abidjan → Bouaké', trucks: 5, status: 'En route', stCls: 'st st--info', pct: '62%', x: '58%', y: '50%', escort: 'Oui · escorte OIC', speed: '64 km/h', eta: 'Aujourd’hui, 17 h 40', dut: 'DUT-2026-11902', points: [['Départ parc de stationnement, Abidjan', '06 h 15', 1], ['Poste de contrôle, sortie d’Abidjan', '07 h 02', 1], ['Yamoussoukro', '11 h 48', 1], ['Bouaké', 'Prévu 17 h 40', 0]] },
+      { id: 'CV-0415', route: 'San Pedro → Daloa', trucks: 4, status: 'Arrêt', stCls: 'st st--wait', pct: '28%', x: '30%', y: '71%', escort: 'Non', speed: '0 km/h · arrêt depuis 42 min', eta: 'Demain, 9 h', dut: 'DUT-2026-11915', points: [['Départ parc, San Pedro', '08 h 30', 1], ['Poste de contrôle', 'Arrêt depuis 12 h 10', 1], ['Soubré', 'Prévu 15 h', 0], ['Daloa', 'Prévu demain 9 h', 0]] },
+      { id: 'CV-0398', route: 'Bouaké → Korhogo', trucks: 3, status: 'Arrivé', stCls: 'st st--ok', pct: '100%', x: '53%', y: '17%', escort: 'Oui · escorte OIC', speed: '—', eta: 'Arrivé hier, 19 h 05', dut: 'DUT-2026-11866', points: [['Bouaké', '13 h 20', 1], ['Katiola', '14 h 35', 1], ['Ferkessédougou', '17 h 50', 1], ['Korhogo', '19 h 05', 1]] }
+    ];
+    const s = this.state.sel;
+    const conv = D.map((c) => ({ ...c, cls: c.id === s ? 'on' : '', on: c.id === s ? 'true' : 'false', mkCls: c.id === s ? 'on' : '', pick: () => this.setState({ sel: c.id }) }));
+    const cur = D.find((c) => c.id === s);
+    return { convoys: conv, sel: { ...cur, points: cur.points.map(([name, time, done]) => ({ name, time, fill: done ? '#065495' : '#FFFFFF' })) } };
+  }
+}
+</script>
+</body>
+</html>

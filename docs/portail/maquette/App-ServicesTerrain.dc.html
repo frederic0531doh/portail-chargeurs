@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Espace chargeur — services de terrain</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#F5F8FC}</style>
+</helmet>
+<div class="ep" style="font-family: Montserrat, sans-serif; color: #1F2A37; background: #F5F8FC; min-height: 1200px">
+  <div class="ap">
+    <aside class="ap-side"><dc-import name="AppSidebar" active="{{svc}}" hint-size="100%,1060px"></dc-import></aside>
+    <main class="ap-main">
+      <dc-import name="AppTopbar" hint-size="100%,90px"></dc-import>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="mx-eyebrow">Services de terrain</span>
+          <h1 class="ep-h2" style="font-size: 46px; line-height: 52px">Mes demandes de terrain</h1>
+        </div>
+        <div class="ep-tabs" role="tablist" aria-label="Service">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+            <button type="button" role="tab" class="ep-tab {{t.cls}}" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <form class="ep-card" style="flex: 999 1 520px; min-width: 0; padding: 28px; gap: 20px">
+          <div style="display: flex; gap: 16px; align-items: center">
+            <span class="pt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{cur.icon}}"></path></svg></span>
+            <span style="display: flex; flex-direction: column; gap: 4px"><h2 class="ep-h3">{{cur.formTitle}}</h2><span class="ep-sm">{{cur.lead}}</span></span>
+          </div>
+          <div class="ep-form">
+            <sc-for list="{{cur.fields}}" as="f" hint-placeholder-count="6">
+              <div class="ep-field {{f.full}}">
+                <label for="{{f.id}}">{{f.label}}</label>
+                <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{false}}">
+                  <select id="{{f.id}}" class="ep-in"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="2"><option>{{o}}</option></sc-for></select>
+                </sc-if>
+                <sc-if value="{{f.isInput}}" hint-placeholder-val="{{true}}">
+                  <input id="{{f.id}}" class="ep-in" type="{{f.type}}" placeholder="{{f.ph}}">
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end">
+            <a href="#" class="ep-pill ep-pill--line">Enregistrer le brouillon</a>
+            <a href="#" class="ep-pill ep-pill--dark">{{cur.cta}}<span class="ep-dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+          </div>
+        </form>
+
+        <aside style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px">
+          <sc-for list="{{cur.side}}" as="b" hint-placeholder-count="2">
+            <div class="ep-card" style="padding: 22px; gap: 10px">
+              <span style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span class="ep-h4">{{b.title}}</span><span class="{{b.stCls}}">{{b.st}}</span></span>
+              <span class="ep-sm">{{b.text}}</span>
+              <span class="bar"><i style="width: {{b.pct}}"></i></span>
+            </div>
+          </sc-for>
+          <div class="ep-panel" style="padding: 22px; gap: 10px">
+            <span class="ep-label">Bon à savoir</span>
+            <ul class="ep-list"><sc-for list="{{cur.tips}}" as="p" hint-placeholder-count="3"><li>{{p}}</li></sc-for></ul>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ep-card" style="padding: 24px; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+          <h2 class="ep-h3">Historique des demandes</h2>
+          <span class="tag-demo">Données d’exemple</span>
+        </div>
+        <div class="ep-scroll">
+          <table class="dt" style="min-width: 760px">
+            <thead><tr><th scope="col" style="width: 18%">Référence</th><th scope="col" style="width: 12%">Service</th><th scope="col" style="width: 34%">Objet</th><th scope="col" style="width: 16%">Date souhaitée</th><th scope="col" style="width: 20%">Statut</th></tr></thead>
+            <tbody>
+              <tr><td class="ref">ESC-2026-00341</td><td><span class="pt-sig">ESC</span></td><td>Convoi CV-0412 · 5 camions · Abidjan → Bouaké</td><td>19 déc. 2026, 6 h</td><td><span class="st st--wait">À confirmer</span></td></tr>
+              <tr><td class="ref">PARC-2026-02210</td><td><span class="pt-sig">PARC</span></td><td>4 camions · parc de la zone portuaire de San Pedro</td><td>18 déc. 2026</td><td><span class="st st--ok">Confirmée</span></td></tr>
+              <tr><td class="ref">ERD-2026-00188</td><td><span class="pt-sig">ERD</span></td><td>Pièces détachées · 2 conteneurs · 90 jours</td><td>8 janv. 2027</td><td><span class="st st--info">En étude</span></td></tr>
+              <tr><td class="ref">TRS-2026-00412</td><td><span class="pt-sig">TRANSIT</span></td><td>Transfert IM 7 vers l’entrepôt réel sous douane</td><td>9 janv. 2027</td><td><span class="st st--draft">Brouillon</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { svc: 'esc' }; }
+  renderVals() {
+    const F = (id, label, type, ph, full) => ({ id, label, type: type || 'text', ph: ph || '', full: full ? 'full' : '', isInput: true, isSelect: false, options: [] });
+    const S = (id, label, options, full) => ({ id, label, options, full: full ? 'full' : '', isInput: false, isSelect: true, type: '', ph: '' });
+    const D = {
+      parc: { label: 'Parcs', icon: 'M4 4h16v16H4zM9.5 16.5v-9h3.5a3 3 0 0 1 0 6H9.5', formTitle: 'Réserver une place de stationnement', lead: 'Formalités avant le départ, repos des équipages et gardiennage 24 h/24.', cta: 'Réserver',
+        fields: [S('p1', 'Parc', ['Zone portuaire d’Abidjan', 'Zone portuaire de San Pedro'], true), F('p2', 'Date d’arrivée', 'date'), F('p3', 'Heure d’arrivée', 'time'), F('p4', 'Nombre de camions', 'number'), F('p5', 'Immatriculations', 'text', 'Séparées par des virgules'), F('p6', 'DUT associé', 'text', 'DUT-…', true)],
+        side: [{ title: 'Parc · zone portuaire d’Abidjan', text: 'Places disponibles : [—] sur [capacité]', st: 'Ouvert', stCls: 'st st--ok', pct: '64%' }, { title: 'Parc · zone portuaire de San Pedro', text: 'Places disponibles : [—] sur [capacité]', st: 'Ouvert', stCls: 'st st--ok', pct: '38%' }],
+        tips: ['Présentez le DUT à l’entrée du parc', 'Gardiennage assuré 24 h/24', '[Tarifs à préciser par l’OIC]'] },
+      erd: { label: 'Entrepôt', icon: 'M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10', formTitle: 'Demander un stockage en entrepôt réel sous douane', lead: 'Dédouanement fractionné, stockage de longue durée et tarifs préférentiels.', cta: 'Envoyer la demande',
+        fields: [F('e1', 'Nature de la marchandise', 'text', '', true), F('e2', 'BSC associé', 'text', 'BSC-…'), F('e3', 'Poids (t)', 'text'), F('e4', 'Volume (m³)', 'text'), F('e5', 'Date d’entrée', 'date'), S('e6', 'Durée prévue', ['1 mois', '3 mois', '6 mois', 'Plus de 6 mois'])],
+        side: [{ title: 'Capacité disponible', text: '[Surface ou volume libre à renseigner]', st: 'Disponible', stCls: 'st st--ok', pct: '45%' }],
+        tips: ['Sortie des marchandises par lots, au rythme de vos ventes', 'Stockage sous contrôle douanier', '[Tarifs préférentiels à préciser]'] },
+      transit: { label: 'Transit', icon: 'M3 6h8v8H3zM11 10h9M17 7l3 3-3 3M5 18h14', formTitle: 'Demander un transit sous régime IM 7', lead: 'Transfert et mise en entrepôt sécurisés de vos marchandises à l’import.', cta: 'Envoyer la demande',
+        fields: [F('t1', 'N° de déclaration', 'text'), F('t2', 'BSC associé', 'text', 'BSC-…'), F('t3', 'Lieu de départ', 'text', 'Terminal, quai…'), S('t4', 'Entrepôt de destination', ['Entrepôt réel sous douane de l’OIC', 'Autre entrepôt agréé']), F('t5', 'Date souhaitée', 'date'), F('t6', 'Nombre de conteneurs', 'number')],
+        side: [{ title: 'Délai de prise en charge', text: '[Délai à préciser par l’OIC]', st: 'Information', stCls: 'st st--info', pct: '50%' }],
+        tips: ['Régime IM 7 (ex D11)', 'Transfert sous escorte possible', 'Suivi du transfert dans votre espace'] },
+      esc: { label: 'Escorte', icon: 'M12 3l8 3v6c0 4.8-3.4 7.9-8 9-4.6-1.1-8-4.2-8-9V6zM9 12l2 2 4-4', formTitle: 'Demander une escorte', lead: 'Suivi physique de vos véhicules, du départ à l’arrivée, avec les forces de défense et de sécurité.', cta: 'Demander l’escorte',
+        fields: [S('s1', 'Convoi ou DUT', ['CV-0412 · DUT-2026-11902', 'Nouveau convoi'], true), F('s2', 'Lieu de départ', 'text', 'Abidjan'), F('s3', 'Lieu d’arrivée', 'text'), F('s4', 'Date de départ', 'date'), F('s5', 'Heure de départ', 'time'), F('s6', 'Nombre de véhicules', 'number'), F('s7', 'Nature de la marchandise', 'text')],
+        side: [{ title: 'Prochaine escorte', text: 'CV-0412 · départ demain 6 h, Abidjan', st: 'À confirmer', stCls: 'st st--wait', pct: '30%' }],
+        tips: ['Couplée à la géolocalisation des convois', 'Sur tout le territoire ivoirien', 'Confirmation par l’OIC sous [délai à préciser]'] }
+    };
+    const s = this.state.svc;
+    const cur = D[s];
+    return {
+      svc: s, cur,
+      tabs: Object.keys(D).map((id) => ({ label: D[id].label, cls: s === id ? 'on' : '', sel: s === id ? 'true' : 'false', pick: () => this.setState({ svc: id }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

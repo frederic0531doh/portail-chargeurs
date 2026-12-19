@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre supérieure de l’espace chargeur</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#F5F8FC}</style>
+</helmet>
+<div class="tb" style="font-family: Montserrat, sans-serif; color: #1F2A37; padding: 4px 0">
+  <form role="search" class="tb-search">
+    <label for="gs" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher dans mon espace</label>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
+    <input id="gs" type="search" placeholder="N° de BSC, de DUT, de convoi, de demande…">
+  </form>
+  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+    <div role="group" aria-label="Langue" style="display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DCE5EF">
+      <button type="button" class="lg lg--light {{frCls}}" onClick="{{setFr}}" aria-pressed="{{frOn}}" lang="fr">FR</button>
+      <button type="button" class="lg lg--light {{enCls}}" onClick="{{setEn}}" aria-pressed="{{enOn}}" lang="en">EN</button>
+    </div>
+    <a href="#" class="tb-icon" aria-label="Notifications, 4 non lues"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg><i></i></a>
+    <a href="App-CarteChargeur.dc.html" class="tb-user"><span class="tb-av">AK</span><span style="display: flex; flex-direction: column; line-height: 1.25"><b style="font-size: 14px; font-weight: 600">Aminata Koné</b><span style="font-size: 12.5px; color: #4A4C4E">Société Démo SA · Importateur</span></span></a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":90}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: 'fr' }; }
+  renderVals() {
+    const l = this.state.lang;
+    return {
+      frCls: l === 'fr' ? 'on' : '', enCls: l === 'en' ? 'on' : '',
+      frOn: l === 'fr' ? 'true' : 'false', enOn: l === 'en' ? 'true' : 'false',
+      setFr: () => this.setState({ lang: 'fr' }), setEn: () => this.setState({ lang: 'en' })
+    };
+  }
+}
+</script>
+</body>
+</html>

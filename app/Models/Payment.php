@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\PaymentStatus;
+use App\Models\Concerns\HasStatus;
+use App\Models\Concerns\HasUuid;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+
+/** Paiement en francs CFA entiers. */
+class Payment extends Model
+{
+    use HasFactory, HasStatus, HasUuid;
+
+    protected $attributes = ['status' => 'pending'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => PaymentStatus::class,
+            'paid_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<Organization, $this> */
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    /** BSC, demande de terrain, carte du chargeur ou inscription à un séminaire. */
+    public function payable(): MorphTo
+    {
+        return $this->morphTo();
+    }
+}

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Portail des Chargeurs — accueil invité</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portail.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#061A33}
+.ep a.hq{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:500;transition:background .25s,color .25s}
+.ep a.hq:hover{background:#FFFFFF;color:#061A33}
+.tk{display:flex;width:max-content;animation:tk 40s linear infinite}
+@keyframes tk{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.tk{animation:none}}
+@media (max-width: 900px){.hide-m{display:none !important}.h1m{font-size:42px !important;line-height:46px !important}}
+</style>
+</helmet>
+<div class="ep" style="font-family: Montserrat, sans-serif; color: #1F2A37; background: #F5F8FC; overflow-x: hidden">
+  <dc-import name="PortalHeader" active="Accueil" hint-size="100%,108px"></dc-import>
+
+  <!-- Bandeau -->
+  <section style="position: relative; overflow: hidden; isolation: isolate; background: #061A33; color: #FFFFFF">
+    <img src="/_blob/0d813b7300951172a297b4546109a93f" alt="" style="position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover">
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgba(6,26,51,.96) 0%, rgba(6,26,51,.82) 45%, rgba(6,26,51,.35) 100%), linear-gradient(to top, rgba(6,26,51,.9), rgba(6,26,51,0) 40%)"></div>
+    <svg aria-hidden="true" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .55">
+      <path class="mx-route" d="M-40 540 C 300 470, 520 600, 820 470 S 1260 300, 1500 340" fill="none" stroke="#F27E2F" stroke-width="2"></path>
+      <path class="mx-route slow" d="M-40 610 C 380 560, 640 640, 980 540 S 1300 470, 1500 500" fill="none" stroke="#BDC8DC" stroke-width="1.5"></path>
+      <path class="mx-route" d="M640 700 C 740 520, 940 400, 1200 240 S 1400 100, 1520 40" fill="none" stroke="#46A24B" stroke-width="1.5"></path>
+    </svg>
+    <div class="ep-wrap" style="padding-top: 72px; padding-bottom: 88px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; justify-content: space-between">
+      <div style="flex: 1 1 560px; min-width: 0; max-width: 720px; display: flex; flex-direction: column; gap: 22px">
+        <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2)"><span class="mx-pulse"></span><span class="mx-eyebrow" style="color: #FFFFFF; font-size: 14px">Espace invité · consultation libre</span></span>
+        <h1 class="h1m" style="margin: 0; font-family: Jost, sans-serif; font-weight: 700; font-size: 62px; line-height: 66px; letter-spacing: -0.02em; color: #FFFFFF">Toutes les démarches du chargeur, <span style="color: #F27E2F">en un seul portail.</span></h1>
+        <p style="margin: 0; font-size: 19px; line-height: 30px; color: #D5DEEA; max-width: 58ch">Consultez librement les 12 services de l’Office Ivoirien des Chargeurs (OIC). Créez votre compte pour faire vos demandes, suivre vos dossiers et vos convois.</p>
+        <form role="search" class="mx-glass" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border-radius: 20px; max-width: 660px">
+          <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher un service</label>
+          <span style="position: relative; flex: 1 1 260px; display: flex">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BDC8DC" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 16px; top: 15px"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
+            <input id="q" type="search" placeholder="Un service, une procédure, un document…" style="width: 100%; min-height: 50px; padding: 0 16px 0 46px; border: 1px solid rgba(255,255,255,.2); border-radius: 14px; font: 500 15px Montserrat, sans-serif; color: #FFFFFF; outline: none; background: rgba(6,26,51,.45)">
+          </span>
+          <a href="Invite-Service.dc.html" class="ep-pill ep-pill--dark" style="min-height: 50px">Rechercher<span class="ep-dot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+        </form>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <a href="Invite-Service.dc.html" class="hq">Obtenir un BSC</a>
+          <a href="Invite-Service.dc.html" class="hq">Éditer un DUT</a>
+          <a href="Invite-Service.dc.html" class="hq">Suivre un convoi</a>
+          <a href="Invite-Service.dc.html" class="hq">Trouver un parc de stationnement</a>
+        </div>
+      </div>
+      <aside class="mx-glass hide-m" aria-label="Mode invité" style="flex: 0 1 380px; min-width: 300px; display: flex; flex-direction: column; gap: 16px; padding: 28px; border-radius: 26px; box-shadow: 0 30px 60px rgba(0,0,0,.3)">
+        <span style="display: flex; justify-content: space-between; align-items: center"><span class="mx-eyebrow" style="color: #BDC8DC">Mode invité</span><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #D5DEEA"><span class="mx-pulse"></span>Plateformes 24 h/24</span></span>
+        <p style="margin: 0; font-family: Jost, sans-serif; font-weight: 600; font-size: 24px; line-height: 30px; color: #FFFFFF">Prêt à faire vos démarches en ligne ?</p>
+        <p style="margin: 0; font-size: 14.5px; line-height: 23px; color: #D5DEEA">Les informations sont accessibles sans compte. Pour faire une demande, payer ou suivre un dossier, connectez-vous.</p>
+        <a href="Invite-Connexion.dc.html" class="ep-pill ep-pill--dark" style="justify-content: center">Se connecter<span class="ep-dot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+        <a href="Invite-Connexion.dc.html" class="ep-pill ep-pill--ghost" style="justify-content: center">Créer un compte chargeur</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Bandeau défilant -->
+  <div aria-label="Services du portail" style="background: #065495; color: #FFFFFF; overflow: hidden">
+    <div class="tk">
+      <sc-for list="{{ticker}}" as="k" hint-placeholder-count="12">
+        <span style="display: inline-flex; align-items: center; gap: 18px; padding: 18px 26px; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap">{{k}}<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #F27E2F; transform: rotate(45deg)"></span></span>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- Services -->
+  <section class="ep-sec" id="services">
+    <div class="ep-wrap">
+      <div class="ep-head">
+        <div>
+          <span class="mx-eyebrow">01 — Les 12 services de l’OIC</span>
+          <h2 class="ep-h2">Toute votre chaîne logistique, <span style="color: #065495">au même endroit.</span></h2>
+          <p class="ep-lead">Chaque fiche explique le service, les pièces à fournir et la marche à suivre. Les démarches se font une fois connecté.</p>
+        </div>
+        <div class="ep-tabs" role="tablist" aria-label="Catégorie de service">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+            <button type="button" role="tab" class="ep-tab {{t.cls}}" aria-selected="{{t.selected}}" onClick="{{t.pick}}">{{t.label}} · {{t.count}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div class="ep-grid ep-g4">
+        <sc-for list="{{services}}" as="s" hint-placeholder-count="12">
+          <a href="Invite-Service.dc.html" class="ep-card" style="padding: 26px; gap: 14px">
+            <span style="display: flex; justify-content: space-between; align-items: flex-start">
+              <span class="pt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg></span>
+              <span class="pt-sig">{{s.sigle}}</span>
+            </span>
+            <span class="ep-h4" style="font-size: 20px; line-height: 26px">{{s.title}}</span>
+            <span class="ep-sm">{{s.text}}</span>
+            <span style="display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid #EAF1F8">
+              <span class="pt-lock"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.accessIcon}}"></path></svg>{{s.access}}</span>
+              <span class="ep-go" style="margin-top: 0">Voir la fiche <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+            </span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- Invité / inscrit -->
+  <section style="position: relative; overflow: hidden; isolation: isolate; padding: 96px 0; background: #061A33; color: #FFFFFF">
+    <img src="/_blob/8c60610beb95752e67b257685b2e115c" alt="" style="position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: .05">
+    <div class="ep-wrap">
+      <div class="ep-head">
+        <div>
+          <span class="mx-eyebrow" style="color: #F27E2F">02 — Deux façons d’utiliser le portail</span>
+          <h2 class="ep-h2" style="color: #FFFFFF">Invité ou chargeur inscrit</h2>
+        </div>
+      </div>
+      <div class="ep-grid ep-g2">
+        <div class="mx-glass" style="border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+          <span class="mx-eyebrow" style="color: #BDC8DC">Sans compte</span>
+          <h3 class="ep-h3" style="color: #FFFFFF; font-size: 28px; line-height: 34px">En tant qu’invité, vous pouvez</h3>
+          <ul class="ep-list">
+            <li style="color: #D5DEEA">Consulter la fiche de chacun des 12 services</li>
+            <li style="color: #D5DEEA">Télécharger les procédures, guides et formulaires</li>
+            <li style="color: #D5DEEA">Voir les parcs de stationnement et les antennes de l’OIC</li>
+            <li style="color: #D5DEEA">Consulter le calendrier des séminaires de formation</li>
+            <li style="color: #D5DEEA">Lire les publications de l’Observatoire des Transports et de la Logistique</li>
+            <li style="color: #D5DEEA">Créer un ticket d’assistance</li>
+          </ul>
+        </div>
+        <div style="border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; color: #1F2A37">
+          <span class="mx-eyebrow">Avec un compte chargeur</span>
+          <h3 class="ep-h3" style="font-size: 28px; line-height: 34px">Vous effectuez vos démarches en ligne</h3>
+          <ul class="ep-list">
+            <li>Demander un BSC et éditer un DUT, 24 h/24 et 7 j/7</li>
+            <li>Publier une offre de fret ou proposer vos camions</li>
+            <li>Suivre vos convois sur la carte en temps réel</li>
+            <li>Réserver un parc, l’entrepôt sous douane, un transit ou une escorte</li>
+            <li>Gérer votre carte du chargeur et simuler vos coûts avec SYSANEV</li>
+            <li>Vous inscrire aux séminaires et retrouver tous vos dossiers</li>
+          </ul>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px">
+            <a href="Invite-Connexion.dc.html" class="ep-pill ep-pill--dark">Créer mon compte<span class="ep-dot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+            <a href="App-TableauDeBord.dc.html" class="ep-pill ep-pill--line">Voir l’espace connecté</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Étapes -->
+  <section class="ep-sec">
+    <div class="ep-wrap">
+      <div class="ep-head"><div><span class="mx-eyebrow">03 — Inscription</span><h2 class="ep-h2">Créer votre compte <span style="color: #065495">en trois étapes.</span></h2></div></div>
+      <div class="ep-grid ep-g3">
+        <div class="ep-card hov"><span class="ep-big" style="color: #F27E2F">01</span><h3 class="ep-h4">Renseignez votre structure</h3><p class="ep-sm">Raison sociale, profil (importateur, exportateur, transitaire, transporteur…) et coordonnées.</p></div>
+        <div class="ep-card hov"><span class="ep-big" style="color: #F27E2F">02</span><h3 class="ep-h4">Justifiez votre identité</h3><p class="ep-sm">Numéro de compte contribuable (NCC), registre du commerce (RCCM) et pièce du représentant. [Liste à confirmer par l’OIC]</p></div>
+        <div class="ep-card hov"><span class="ep-big" style="color: #F27E2F">03</span><h3 class="ep-h4">Accédez à vos services</h3><p class="ep-sm">Après validation par l’OIC, votre tableau de bord donne accès à toutes vos démarches.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Avis + assistance -->
+  <section class="ep-wrap" id="aide" style="padding-bottom: 96px">
+    <div class="ep-split" style="gap: 20px">
+      <div class="main" style="display: flex; flex-direction: column; gap: 10px">
+        <span class="mx-eyebrow">04 — Actualités du portail</span>
+        <h2 class="ep-h2" style="font-size: 38px; line-height: 44px; margin-bottom: 12px">Avis et informations</h2>
+        <sc-for list="{{notices}}" as="n" hint-placeholder-count="3">
+          <a href="#" class="ep-row" style="justify-content: space-between">
+            <span style="display: flex; gap: 14px; align-items: center"><span class="st {{n.cls}}">{{n.kind}}</span><span class="ep-sm" style="color: #1F2A37">{{n.text}}</span></span>
+            <span class="ep-xs" style="white-space: nowrap">{{n.date}}</span>
+          </a>
+        </sc-for>
+      </div>
+      <div class="side ep-dark">
+        <span class="ep-num-label">Assistance</span>
+        <h3 class="ep-h3" style="font-size: 26px; line-height: 32px">Besoin d’aide sur le portail ?</h3>
+        <p class="ep-sm">Notre centre de services vous répond et suit votre demande jusqu’à sa résolution.</p>
+        <p class="ep-sm" style="color: #FFFFFF">+225 27 21 25 99 33<br>info@oic.ci</p>
+        <a href="#" class="ep-pill ep-pill--dark" style="align-self: flex-start">Créer un ticket<span class="ep-dot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+  <dc-import name="PortalFooter" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4950}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cat: 'all' }; }
+  renderVals() {
+    const LOCK = 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3';
+    const OPEN = 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z';
+    const cats = { ligne: 'Plateforme en ligne', terrain: 'Service de terrain', accomp: 'Accompagnement et données' };
+    const all = [
+      { sigle: 'BSC', cat: 'ligne', title: 'BSC en ligne — Bordereau de Suivi de Cargaison', text: 'Traçabilité des marchandises à l’import et à l’export, obtenue en ligne 24 h/24, arrimée au GUCE.', access: 'Demande : compte requis', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 14l2 2 4-4' },
+      { sigle: 'DUT', cat: 'ligne', title: 'DUT en ligne — Document Unique des Transports', text: 'Remplace la lettre de voiture et la feuille de route : édition et suivi du transport routier de marchandises.', access: 'Édition : compte requis', icon: 'M2 7h12v9H2zM14 10h4l3 3v3h-7M5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M16 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0' },
+      { sigle: 'FRET', cat: 'ligne', title: 'Bourse de Fret électronique', text: 'Mise en relation des chargeurs et des transporteurs routiers : offres de fret et capacités disponibles.', access: 'Publication : compte requis', icon: 'M4 8h14l-3-3M20 16H6l3 3' },
+      { sigle: 'GEO', cat: 'ligne', title: 'Géolocalisation des convois', text: 'Suivi en temps réel des camions de transport de marchandises sur le territoire ivoirien.', access: 'Suivi : compte requis', icon: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z' },
+      { sigle: 'PARC', cat: 'terrain', title: 'Parcs de stationnement des camions', text: 'Zones portuaires d’Abidjan et de San Pedro : formalités avant le départ, repos des équipages, gardiennage.', access: 'Réservation : compte requis', icon: 'M4 4h16v16H4zM9.5 16.5v-9h3.5a3 3 0 0 1 0 6H9.5' },
+      { sigle: 'ERD', cat: 'terrain', title: 'Entrepôt réel sous douane', text: 'Dédouanement fractionné, stockage de longue durée et tarifs préférentiels pour les importateurs.', access: 'Réservation : compte requis', icon: 'M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10' },
+      { sigle: 'TRANSIT', cat: 'terrain', title: 'Transit', text: 'Transfert et mise en entrepôt sécurisés des marchandises à l’import, sous le régime IM 7 (ex D11).', access: 'Demande : compte requis', icon: 'M3 6h8v8H3zM11 10h9M17 7l3 3-3 3M5 18h14' },
+      { sigle: 'ESC', cat: 'terrain', title: 'Escorte', text: 'Suivi physique des véhicules, du départ à l’arrivée, avec les forces de défense et de sécurité.', access: 'Demande : compte requis', icon: 'M12 3l8 3v6c0 4.8-3.4 7.9-8 9-4.6-1.1-8-4.2-8-9V6zM9 12l2 2 4-4' },
+      { sigle: 'SYSANEV', cat: 'ligne', title: 'SYSANEV', text: 'Prévoir, évaluer et simuler le coût total de vos opérations d’importation.', access: 'Simulation : compte requis', icon: 'M4 20V11M10 20V5M16 20v-6M2 20h20' },
+      { sigle: 'CARTE', cat: 'accomp', title: 'Carte du chargeur', text: 'Identifie le chargeur auprès de l’OIC et facilite l’accès à l’ensemble de ses services.', access: 'Adhésion : compte requis', icon: 'M3 6h18v12H3zM3 10h18M7 15h4' },
+      { sigle: 'FORM', cat: 'accomp', title: 'Séminaires de formation', text: 'Sessions de renforcement des capacités des chargeurs et des acteurs de la chaîne logistique.', access: 'Calendrier en libre accès', open: true, icon: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5' },
+      { sigle: 'OTL', cat: 'accomp', title: 'Observatoire des Transports et de la Logistique', text: 'Indicateurs, études et bulletins sur les coûts et les délais du transport.', access: 'Publications en libre accès', open: true, icon: 'M3 12h4l3-7 4 14 3-7h4' }
+    ];
+    const c = this.state.cat;
+    const defs = [['all', 'Tous'], ['ligne', 'En ligne'], ['terrain', 'Terrain'], ['accomp', 'Accompagnement']];
+    return {
+      tabs: defs.map(([id, label]) => ({ label, count: id === 'all' ? all.length : all.filter((s) => s.cat === id).length, cls: c === id ? 'on' : '', selected: c === id ? 'true' : 'false', pick: () => this.setState({ cat: id }) })),
+      services: all.filter((s) => c === 'all' || s.cat === c).map((s) => ({ ...s, catLabel: cats[s.cat], accessIcon: s.open ? OPEN : LOCK })),
+      ticker: ['BSC en ligne','DUT en ligne','Bourse de Fret','Géolocalisation','Parcs de stationnement','Entrepôt sous douane','Transit','Escorte','Carte du chargeur','SYSANEV','Séminaires','Observatoire'].concat(['BSC en ligne','DUT en ligne','Bourse de Fret','Géolocalisation','Parcs de stationnement','Entrepôt sous douane','Transit','Escorte','Carte du chargeur','SYSANEV','Séminaires','Observatoire']),
+      notices: [
+        { kind: 'Information', cls: 'st--info', text: '[Annonce à publier par l’OIC — ex. nouvelle fonctionnalité du portail]', date: '[Date]' },
+        { kind: 'Maintenance', cls: 'st--wait', text: '[Avis de maintenance d’une plateforme, à renseigner]', date: '[Date]' },
+        { kind: 'Formation', cls: 'st--ok', text: '[Prochaine session de séminaire, à renseigner]', date: '[Date]' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

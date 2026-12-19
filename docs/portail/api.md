@@ -1,0 +1,152 @@
+# API du Portail des Chargeurs — version 1 (application mobile)
+
+API REST JSON consommée par l'**application mobile** (iOS et Android) des chargeurs, et utilisable plus tard par des partenaires. Elle expose les mêmes services que l'espace web, par les **mêmes actions métier** (`app/Actions`).
+
+## Principes
+
+| Sujet | Règle |
+| --- | --- |
+| Base | `https://<domaine>/api/v1` — tout changement incompatible ouvre `/api/v2` ; `v1` reste servie au moins 12 mois. |
+| Authentification | **Laravel Sanctum, jetons personnels par appareil** (`Authorization: Bearer <token>`). Un jeton par appareil, nommé `device_name`, avec capacités (`abilities`). Expiration 90 jours glissants (à confirmer) ; révocation à la déconnexion et depuis l'admin. |
+| Format | `Content-Type: application/json`, réponses via `JsonResource` : `{ "data": … }`, listes `{ "data": [], "links": {}, "meta": {} }`. |
+| Identifiants | `uuid` et `reference` uniquement ; jamais l'`id` interne. |
+| Langue | En-tête `Accept-Language: fr` (défaut) ou `en` ; libellés de statut traduits dans `status_label`. |
+| Dates | ISO 8601 avec fuseau (`2026-12-19T10:14:00+00:00`). Montants XOF en entiers (`amount_xof`). |
+| Pagination | `?page[size]=20&page[cursor]=…` (pagination par curseur pour les listes longues : convois, positions, notifications) ; `?page=` simple pour le reste. Maximum 100. |
+| Filtres et tri | `?filter[status]=submitted&filter[q]=…&sort=-created_at`. |
+| Erreurs | Codes HTTP standard. Corps : `{ "message": "…", "code": "bsc.invalid_transition", "errors": { "champ": ["…"] } }`. `401` jeton invalide, `403` policy, `404`, `409` transition impossible, `422` validation, `426` version d'application trop ancienne, `429` limite atteinte, `503` maintenance (`retry_after`). |
+| Idempotence | En-tête `Idempotency-Key` (UUID généré par l'application) **obligatoire** sur les soumissions, émissions, paiements et inscriptions : une même clé rejouée renvoie la même réponse (table `idempotency_keys`, 24 h). |
+| Limites | `throttle:api` 120 requêtes/min par jeton ; `auth` 5/min par IP ; ingestion GPS limitée par client. |
+| Version minimale | En-têtes `X-App-Version` et `X-App-Platform` envoyés par l'application ; si la version est inférieure à `settings.mobile_min_version`, réponse `426` avec l'URL de mise à jour. |
+| Fichiers | Envoi en `multipart/form-data` (PDF, JPG, PNG ; 10 Mo max ; analyse antivirus si disponible). Téléchargement par **URL signée temporaire** (15 min) renvoyée dans `download_url`. |
+| Documentation | OpenAPI 3.1 générée depuis le code (proposer `dedoc/scramble`, sur accord) et publiée sur `/docs/api` (accès restreint) ; squelette de départ : `docs/portail/openapi.yaml`. |
+| Temps réel | Positions des convois par interrogation (`GET …/positions?since=`) toutes les 30 s ; Laravel Reverb (WebSocket) en option, sur accord. Notifications push via Firebase Cloud Messaging. |
+| Hors connexion | L'application garde les brouillons localement ; le serveur accepte `client_uuid` à la création pour éviter les doublons lors de la resynchronisation. |
+
+## Points d'accès
+
+### Authentification et compte
+
+| Méthode | Chemin | Description |
+| --- | --- | --- |
+| POST | `/auth/register` | Création du compte et de la structure (profil, raison sociale, NCC, RCCM, représentant, téléphone, e-mail, mot de passe). Statut `pending`. |
+| POST | `/auth/login` | `email` ou n° de compte + `password` + `device_name` → `{ token, user, organization }` |
+| POST | `/auth/logout` | Révoque le jeton courant |
+| POST | `/auth/forgot-password` · `/auth/reset-password` | Réinitialisation par code envoyé par e-mail (ou SMS, à confirmer) |
+| POST | `/auth/email/verify` · `/auth/email/resend` | Vérification de l'e-mail par code à 6 chiffres |
+| GET | `/me` | Utilisateur, structure active, rôle dans la structure, droits (`can.submit_bsc`…) |
+| PATCH | `/me` | Nom, téléphone, langue |
+| PUT | `/me/password` | Changement de mot de passe |
+| GET/POST | `/organization/documents` | Pièces de vérification (NCC, RCCM, pièce du représentant) |
+| GET/POST/DELETE | `/organization/members` | Membres de la structure (rôle `owner`) |
+| POST/DELETE | `/devices` | Enregistrer / retirer le jeton push FCM de l'appareil |
+
+### Espace invité (sans jeton)
+
+| Méthode | Chemin | Description |
+| --- | --- | --- |
+| GET | `/services` | Les 12 services (filtre `category`) |
+| GET | `/services/{slug}` | Fiche : description, public, étapes, pièces, FAQ, documents |
+| GET | `/notices` | Avis et informations en cours |
+| GET | `/parkings` | Parcs de stationnement et places disponibles |
+| GET | `/seminars` | Calendrier des séminaires publiés |
+| GET | `/observatory/publications` · `/observatory/indicators` | Publications et indicateurs publics |
+| POST | `/tickets` | Ticket d'assistance (invité : nom, e-mail obligatoires) |
+| GET | `/verify/dut/{token}` · `/verify/card/{token}` | Vérification d'un DUT ou d'une carte du chargeur (QR code) |
+| GET | `/config` | Version minimale de l'application, liens utiles, mode maintenance |
+
+### Espace chargeur (jeton requis)
+
+| Module | Points d'accès |
+| --- | --- |
+| Tableau de bord | `GET /dashboard` → compteurs (BSC en traitement, DUT du mois, convois en route, demandes de terrain), 5 dossiers récents, convois actifs, carte du chargeur |
+| BSC | `GET /bsc` · `POST /bsc` (brouillon) · `GET /bsc/{uuid}` · `PATCH /bsc/{uuid}` (brouillon ou complément) · `POST /bsc/{uuid}/submit` · `POST /bsc/{uuid}/cancel` · `POST /bsc/{uuid}/documents` · `DELETE /bsc/{uuid}/documents/{doc}` · `GET /bsc/{uuid}/history` · `GET /bsc/{uuid}/pdf` |
+| DUT | `GET /dut` · `POST /dut` · `GET/PATCH /dut/{uuid}` · `POST /dut/{uuid}/issue` · `POST /dut/{uuid}/cancel` · `GET /dut/{uuid}/pdf` |
+| Bourse de Fret | `GET /freight/offers` (place de marché, filtres origine, destination, marchandise, date) · `GET /freight/offers/mine` · `POST /freight/offers` · `GET/PATCH /freight/offers/{uuid}` · `POST /freight/offers/{uuid}/publish` · `POST /freight/offers/{uuid}/cancel` · `GET /freight/offers/{uuid}/proposals` · `POST /freight/offers/{uuid}/proposals` (transporteur) · `POST /freight/proposals/{uuid}/accept` · `POST /freight/proposals/{uuid}/withdraw` · `GET/POST /freight/capacities` |
+| Convois | `GET /convoys` (filtre statut) · `POST /convoys` · `GET /convoys/{uuid}` (véhicules, points de passage, événements) · `GET /convoys/{uuid}/positions?since=` · `POST /convoys/{uuid}/share` (lien de suivi temporaire) · `GET/POST /vehicles` |
+| Services de terrain | `GET /field-requests?filter[type]=escort` · `POST /field-requests` (`type` + `details`) · `GET/PATCH /field-requests/{uuid}` · `POST /field-requests/{uuid}/submit` · `POST /field-requests/{uuid}/cancel` |
+| Carte du chargeur | `GET /shipper-card` · `POST /shipper-card/renew` · `GET /shipper-card/pdf` |
+| SYSANEV | `GET /sysanev/link` (URL d'accès authentifiée) · `GET /sysanev/simulations` (si SYSANEV expose une API) |
+| Séminaires | `POST /seminars/{uuid}/registrations` · `GET /seminars/registrations` · `DELETE /seminars/registrations/{uuid}` |
+| Paiements | `POST /payments` (`payable_type`, `payable_uuid`) → `{ payment, checkout_url }` · `GET /payments/{uuid}` · `GET /payments/{uuid}/receipt` |
+| Notifications | `GET /notifications` · `POST /notifications/{id}/read` · `POST /notifications/read-all` |
+| Assistance | `GET /tickets` · `POST /tickets` · `GET /tickets/{uuid}` · `POST /tickets/{uuid}/messages` |
+| Recherche | `GET /search?q=` (n° de BSC, de DUT, de convoi, de demande) |
+
+### Machines (hors application mobile)
+
+| Méthode | Chemin | Description |
+| --- | --- | --- |
+| POST | `/telemetry/positions` | Ingestion par lot des positions GPS (`tracker_id`, `lat`, `lng`, `speed_kmh`, `recorded_at`), authentifiée par un jeton `api_clients` de type `telemetry`. Traitement en file d'attente (geofencing, points de passage, arrêts). |
+| POST | `/webhooks/payments/{provider}` | Retour du prestataire de paiement (signature vérifiée, idempotent) |
+
+## Exemple de ressource
+
+```json
+{
+  "data": {
+    "uuid": "9b1d…",
+    "reference": "BSC-2026-04812",
+    "status": "incomplete",
+    "status_label": "Pièce manquante",
+    "route": { "port_of_loading": "BEANR", "port_of_discharge": "CIABJ" },
+    "goods": { "description": "Conteneurs 2 × 40’", "hs_code": "8708.99", "packaging": "container_40", "containers_count": 2 },
+    "amount_xof": null,
+    "missing_documents": ["commercial_invoice"],
+    "actions": { "can_edit": true, "can_submit": true, "can_cancel": true },
+    "created_at": "2026-12-16T09:12:00+00:00",
+    "updated_at": "2026-12-17T14:03:00+00:00"
+  }
+}
+```
+Le bloc `actions` indique à l'application quels boutons afficher : il est calculé par les policies, l'application ne recode pas les règles.
+
+## Notifications push (FCM)
+
+| Événement | Destinataires | Données (`data`) |
+| --- | --- | --- |
+| BSC : complément demandé, validé, refusé | Membres de la structure | `type=bsc`, `uuid` |
+| DUT émis | Créateur | `type=dut`, `uuid` |
+| Nouvelle proposition / proposition acceptée | Chargeur / transporteur | `type=freight`, `uuid` |
+| Convoi : départ, point de passage, arrêt prolongé, sortie de corridor, arrivée | Structure du convoi | `type=convoy`, `uuid` |
+| Demande de terrain confirmée ou refusée | Créateur | `type=field_request`, `uuid` |
+| Carte du chargeur à renouveler (J-60, J-30, J-7) | `owner` | `type=shipper_card` |
+| Avis publié avec envoi push | Tous ou un profil | `type=notice`, `uuid` |
+
+Envoi via une file d'attente ; un jeton refusé par FCM est supprimé de `devices`. Paquet proposé (sur accord) : `laravel-notification-channels/fcm` ou `kreait/laravel-firebase`.
+
+## Sécurité
+
+- Policies sur chaque ressource : un chargeur ne voit que les données de **sa** structure ; tests obligatoires d'accès croisé (structure A → ressource de B = 404).
+- Validation par `FormRequest` ; mêmes règles que le web (classes partagées dans `app/Http/Requests/Shared` ou règles exposées par les actions).
+- Journal `activity_logs` avec `channel = api`.
+- Jamais de données personnelles dans les URL ni dans les journaux.
+- CORS limité aux domaines connus (l'application mobile native n'en a pas besoin).
+
+## Précisions de la v1 (socle, 2026-12-19)
+
+Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config`, `/services`, `/services/{slug}`. Les autres arrivent avec leur module.
+
+- **Inscription et connexion** : réponse `{ token, expires_at, user, organization }`, sans enveloppe `data`. `device_name` est obligatoire dans les deux cas. Une connexion avec le même `device_name` remplace le jeton précédent.
+- **Identifiant de connexion** : champ `login`, e-mail seulement tant que l'OIC n'a pas défini le numéro de compte chargeur.
+- **Codes à 6 chiffres** : valables 15 minutes, 5 essais, 5 envois par heure. `/auth/reset-password` attend `email`, `code`, `password`, `password_confirmation`. `/auth/email/verify` attend `code`.
+- **`GET /me`** : `organization`, `role` et `can` (`create_drafts`, `submit_bsc`, `issue_dut`, `publish_freight`, `submit_field_request`, `pay`, `view_freight_contacts`, `manage_members`).
+- **E-mail non vérifié** : `/me` et `/auth/*` restent accessibles ; tout le reste de l'espace chargeur répond `403` `auth.unverified`.
+- **`DELETE /devices`** : corps `{ push_token }`. La déconnexion retire aussi l'appareil.
+- **Idempotence** : seules les réponses réussies sont conservées ; après une erreur, la même clé peut resservir. Une réponse rejouée porte l'en-tête `Idempotency-Replayed: true`.
+- **Limite `auth`** : 5 requêtes par minute, par adresse IP et par point d'accès ; à la connexion, 10 par minute et par compte.
+- **`/config`** reste accessible en maintenance et avec une application trop ancienne. Une valeur `null` n'a pas encore été fournie par l'OIC.
+
+| `code` | Statut |
+| --- | --- |
+| `bad_request`, `idempotency.key_required` | 400 |
+| `auth.unauthenticated` | 401 |
+| `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required` | 403 |
+| `not_found` | 404 |
+| `method_not_allowed` | 405 |
+| `{module}.invalid_transition`, `idempotency.in_progress` | 409 |
+| `validation.failed` (avec `errors`), `idempotency.key_reused` | 422 |
+| `app.update_required` (avec `min_version`, `update_url`) | 426 |
+| `rate_limited`, `auth.too_many_codes` | 429 |
+| `server_error` | 500 |
+| `maintenance` (avec `retry_after`) | 503 |

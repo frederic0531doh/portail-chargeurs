@@ -1,0 +1,12 @@
+{
+  "_note": "Correspondance entre les images de la maquette (/_blob/<id>) et les fichiers du projet. Remplacer chaque /_blob/... par asset('images/portail/...').",
+  "/_blob/d19891cd5f99ad31319e034a31cf8b42": "images/portail/logo-oic-blanc.png",
+  "/_blob/0d813b7300951172a297b4546109a93f": "images/portail/port-abidjan-conteneurs.jpg",
+  "/_blob/b7f3c93d24b00eceb9be2636b8764841": "images/portail/corridor-camion.jpg",
+  "/_blob/e93a21b55897f3fcdd7349515d8f4dbc": "images/portail/grues-terminal.jpg",
+  "/_blob/395f3beec9892a66af2ee3e9181d5c8e": "images/portail/afaq-iso-9001.png",
+  "/_blob/94ec16800dbcd4d5f81096d0466fd6d1": "images/portail/afaq-iso-27001.jpg",
+  "/_blob/8c60610beb95752e67b257685b2e115c": "À FOURNIR : motif transports (motif-transports.svg du design system OIC), utilisé en fond à 5 % d'opacité ; à défaut, retirer l'image",
+  "logo couleur (admin, e-mails, PDF)": "images/portail/logo-oic-couleur.jpg",
+  "favicon": "images/portail/favicon-oic.png"
+}
