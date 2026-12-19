@@ -13,19 +13,6 @@ uses(RefreshDatabase::class);
 
 beforeEach(fn () => $this->withoutVite());
 
-/** Agent dont la double authentification est confirmée. */
-function confirmedAgent(StaffRole ...$roles): User
-{
-    $user = User::factory()->staff(...$roles)->create();
-    $user->forceFill([
-        'two_factor_secret' => Fortify::currentEncrypter()->encrypt(app(Google2FA::class)->generateSecretKey()),
-        'two_factor_recovery_codes' => Fortify::currentEncrypter()->encrypt(json_encode(['secours-un', 'secours-deux'])),
-        'two_factor_confirmed_at' => now(),
-    ])->save();
-
-    return $user;
-}
-
 /** Code de l'application ; `$step` = 1 donne le suivant (un code déjà accepté est refusé). */
 function authenticatorCode(User $user, int $step = 0): string
 {

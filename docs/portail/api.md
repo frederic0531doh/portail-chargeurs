@@ -29,7 +29,7 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 
 | Méthode | Chemin | Description |
 | --- | --- | --- |
-| POST | `/auth/register` | Création du compte et de la structure (profil, raison sociale, NCC, RCCM, représentant, téléphone, e-mail, mot de passe). Statut `pending`. |
+| POST | `/auth/register` | Création du compte et de la structure (profil, raison sociale, NCC, RCCM, représentant, téléphone, e-mail, mot de passe, acceptation des conditions d'utilisation). Statut `pending`. |
 | POST | `/auth/login` | `email` ou n° de compte + `password` + `device_name` → `{ token, user, organization }` |
 | POST | `/auth/logout` | Révoque le jeton courant |
 | POST | `/auth/forgot-password` · `/auth/reset-password` | Réinitialisation par code envoyé par e-mail (ou SMS, à confirmer) |
@@ -53,7 +53,7 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 | GET | `/observatory/publications` · `/observatory/indicators` | Publications et indicateurs publics |
 | POST | `/tickets` | Ticket d'assistance (invité : nom, e-mail obligatoires) |
 | GET | `/verify/dut/{token}` · `/verify/card/{token}` | Vérification d'un DUT ou d'une carte du chargeur (QR code) |
-| GET | `/config` | Version minimale de l'application, liens utiles, mode maintenance |
+| GET | `/config` | Version minimale de l'application, liens utiles, version des conditions d'utilisation, inscriptions ouvertes ou fermées, mode maintenance |
 
 ### Espace chargeur (jeton requis)
 
@@ -128,6 +128,9 @@ Envoi via une file d'attente ; un jeton refusé par FCM est supprimé de `device
 Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config`, `/services`, `/services/{slug}`. Les autres arrivent avec leur module.
 
 - **Inscription et connexion** : réponse `{ token, expires_at, user, organization }`, sans enveloppe `data`. `device_name` est obligatoire dans les deux cas. Une connexion avec le même `device_name` remplace le jeton précédent.
+- **Conditions d'utilisation** : `POST /auth/register` exige `terms_accepted` à `true` ; sinon `422` `validation.failed`, erreur sur `terms_accepted`. Le serveur enregistre la date et la version en vigueur. `GET /config` donne la version (`terms_version`) et l'adresse du texte (`links.terms`), toutes deux `null` tant que l'OIC ne les a pas fournies. Champ ajouté à la v1 avant la publication de tout client (2026-12-19).
+- **Inscriptions fermées** : en production, tant que l'OIC n'a pas fourni l'adresse **et** la version des conditions d'utilisation, `POST /auth/register` répond `403` `auth.registration_closed`, avant toute validation des champs. `GET /config` donne `registration_open` (booléen) : à `false`, l'application masque l'inscription ; la connexion reste ouverte. Ajout compatible (2026-12-19).
+- **Mot de passe** : 10 caractères au moins, avec lettres et chiffres.
 - **Identifiant de connexion** : champ `login`, e-mail seulement tant que l'OIC n'a pas défini le numéro de compte chargeur.
 - **Codes à 6 chiffres** : valables 15 minutes, 5 essais, 5 envois par heure. `/auth/reset-password` attend `email`, `code`, `password`, `password_confirmation`. `/auth/email/verify` attend `code`.
 - **`GET /me`** : `organization`, `role` et `can` (`create_drafts`, `submit_bsc`, `issue_dut`, `publish_freight`, `submit_field_request`, `pay`, `view_freight_contacts`, `manage_members`).
@@ -141,7 +144,7 @@ Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config
 | --- | --- |
 | `bad_request`, `idempotency.key_required` | 400 |
 | `auth.unauthenticated` | 401 |
-| `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required` | 403 |
+| `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required`, `auth.registration_closed` | 403 |
 | `not_found` | 404 |
 | `method_not_allowed` | 405 |
 | `{module}.invalid_transition`, `idempotency.in_progress` | 409 |

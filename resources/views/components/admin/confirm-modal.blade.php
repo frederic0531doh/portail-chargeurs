@@ -2,7 +2,7 @@
     Modale de confirmation, avec motif facultatif (champ `reason`). Ouverture : data-dialog-open="<id>".
     Elle se rouvre seule, avec son message, quand le motif envoyé est refusé.
 --}}
-@props(['id', 'title', 'action', 'submit' => 'Confirmer', 'style' => 'primary', 'reason' => false, 'keyName' => null, 'method' => 'post'])
+@props(['id', 'title', 'action', 'submit' => 'Confirmer', 'style' => 'primary', 'reason' => false, 'reasonHint' => 'communiqué au chargeur', 'keyName' => null, 'method' => 'post'])
 @php
     $keyName ??= $id;
     $failed = old('_action') === $keyName && $errors->any();
@@ -20,7 +20,7 @@
             @endif
             @if ($reason)
                 <div class="flex flex-col gap-1">
-                    <label for="{{ $id }}-reason" class="font-medium">Motif <span class="text-sm font-normal">(obligatoire, communiqué au chargeur)</span></label>
+                    <label for="{{ $id }}-reason" class="font-medium">Motif <span class="text-sm font-normal">(obligatoire, {{ $reasonHint }})</span></label>
                     <textarea id="{{ $id }}-reason" name="reason" rows="4" maxlength="2000" required
                         @class(['textarea w-full', 'textarea-error' => $failed && $errors->has('reason')])
                         @if ($failed && $errors->has('reason')) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif>{{ $failed ? old('reason') : '' }}</textarea>
@@ -29,7 +29,7 @@
                     @endif
                 </div>
             @endif
-            <div class="modal-action">
+            <div class="modal-action flex-wrap">
                 <button type="button" class="btn btn-ghost" data-dialog-close>Annuler</button>
                 <button class="btn {{ $styles[$style] ?? 'btn-primary' }}">{{ $submit }}</button>
             </div>

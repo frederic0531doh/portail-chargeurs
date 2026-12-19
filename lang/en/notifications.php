@@ -23,6 +23,20 @@ return [
         'ignore' => 'If you did not make this request, ignore this e-mail.',
     ],
 
+    'staff_password_reset' => [
+        'subject' => 'Choose a new password',
+        'intro' => 'A super administrator asks you to choose a new password for the Shippers’ Portal administration. Your sessions have been closed.',
+        'ignore' => 'If you were not expecting this e-mail, contact a super administrator.',
+    ],
+
+    'staff_two_factor_reset' => [
+        'subject' => 'Your two-factor authentication has been removed',
+        'intro' => 'A super administrator has removed two-factor authentication from your account. Your sessions have been closed.',
+        'next' => 'Sign in as soon as possible to enable it again: it is required to access the administration.',
+        'action' => 'Sign in',
+        'ignore' => 'If you were not expecting this e-mail, contact a super administrator immediately.',
+    ],
+
     'organization' => [
         'verified' => [
             'title' => 'Your company is verified',

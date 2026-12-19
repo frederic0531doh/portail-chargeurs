@@ -35,13 +35,10 @@ class StaffSeeder extends Seeder
         }
 
         if (Validator::make(['password' => $password], ['password' => Password::default()])->fails()) {
-            if (app()->isProduction()) {
-                $this->command?->error('Super administrateur non créé : PORTAIL_ADMIN_PASSWORD ne respecte pas la règle des mots de passe.');
+            $this->command?->error('Super administrateur non créé : PORTAIL_ADMIN_PASSWORD doit avoir au moins '
+                .config('portail.auth.password_min_length').' caractères, avec des lettres et des chiffres.');
 
-                return;
-            }
-
-            $this->command?->warn('PORTAIL_ADMIN_PASSWORD ne respecte pas la règle des mots de passe : refusé en production.');
+            return;
         }
 
         $admin = new User(['name' => 'Super administrateur', 'email' => $email, 'password' => $password]);

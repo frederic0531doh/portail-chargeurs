@@ -101,6 +101,13 @@ test('la documentation de l’API est réservée au super administrateur', funct
     $this->get('/docs/api')->assertForbidden();
     $this->actingAs(User::factory()->inOrganization()->create())->get('/docs/api')->assertForbidden();
     $this->actingAs(User::factory()->staff(StaffRole::Support)->create())->get('/docs/api.json')->assertForbidden();
-    $this->actingAs(User::factory()->staff(StaffRole::SuperAdmin)->create())->get('/docs/api.json')->assertOk()
+
+    $admin = User::factory()->staff(StaffRole::SuperAdmin)->create();
+    $this->actingAs($admin)->get('/docs/api')->assertForbidden(); // double authentification non confirmée
+    $this->actingAs($admin)->get('/docs/api.json')->assertForbidden();
+
+    $admin->forceFill(['two_factor_secret' => encrypt('x'), 'two_factor_confirmed_at' => now()])->save();
+    $this->actingAs($admin)->get('/docs/api')->assertOk();
+    $this->actingAs($admin)->get('/docs/api.json')->assertOk()
         ->assertJsonPath('paths./auth/login.post.tags.0', 'Auth');
 });

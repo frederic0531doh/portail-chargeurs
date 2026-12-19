@@ -22,7 +22,6 @@ class LocaleController extends Controller
         $root = $request->attributes->get('portail.root', $request->root());
         $prefix = $locale === LocalizePortail::PREFIXED_LOCALE ? '/'.$locale : '';
 
-        // TODO portail-api : enregistrer aussi le choix dans users.locale (notifications, e-mails).
         return redirect()->to($root.$prefix.$back);
     }
 }

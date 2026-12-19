@@ -202,6 +202,7 @@ return [
         'ncc' => 'taxpayer account number (NCC)',
         'rccm' => 'RCCM',
         'push_token' => 'notification token',
+        'terms_accepted' => 'terms of use',
     ],
 
 ];

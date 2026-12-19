@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Portail\AccessController;
 use App\Http\Controllers\Portail\App\BscController;
 use App\Http\Controllers\Portail\App\CardController;
 use App\Http\Controllers\Portail\App\ConvoyController;
@@ -28,13 +29,14 @@ Route::get('/verifier/dut/{token}', [VerificationController::class, 'dut'])->nam
 Route::get('/verifier/carte/{token}', [VerificationController::class, 'card'])->name('verify.card');
 Route::get('/langue/{locale}', LocaleController::class)->whereIn('locale', ['fr', 'en'])->name('locale.switch');
 
-// Accès : vues seulement. TODO portail-api : traitement (Fortify, avec 'views' => false)
+// Accès : pages seulement, les envois sont traités par Fortify (config/fortify.php)
 Route::middleware('guest')->group(function () {
     Route::view('/connexion', 'portail.auth.login')->name('login');
-    Route::view('/inscription', 'portail.auth.register')->name('register');
+    Route::get('/inscription', [AccessController::class, 'register'])->name('register');
     Route::view('/mot-de-passe-oublie', 'portail.auth.forgot-password')->name('password.request');
+    Route::get('/reinitialiser-mot-de-passe/{token}', [AccessController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.reset');
 });
-Route::view('/verification-email', 'portail.auth.verify-email')->middleware('auth')->name('verification.notice');
+Route::get('/verification-email', [AccessController::class, 'verificationNotice'])->middleware('auth')->name('verification.notice');
 
 // Espace chargeur : type « shipper » et structure rattachée
 Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.')->group(function () {

@@ -177,5 +177,6 @@ return [
         'push_token' => 'jeton de notification',
         'app_version' => 'version de l’application',
         'reason' => 'motif',
+        'terms_accepted' => 'conditions d’utilisation',
     ],
 ];

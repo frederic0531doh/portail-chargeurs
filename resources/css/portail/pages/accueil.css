@@ -30,7 +30,7 @@
 .tk-wrap:focus-visible{outline:3px solid #F27E2F;outline-offset:-3px}
 .tk{display:flex;width:max-content;animation:tk 40s linear infinite}
 .tk-wrap:hover .tk,.tk-wrap:focus .tk{animation-play-state:paused}
-.tk-set{display:flex;flex:none}
+.tk-set{display:flex;flex:none;justify-content:space-around;min-width:100vw}
 .tk-item{display:inline-flex;align-items:center;gap:18px;padding:18px 26px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:20px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .tk-item i{width:8px;height:8px;border-radius:2px;background:#F27E2F;transform:rotate(45deg)}
 @keyframes tk{to{transform:translateX(-50%)}}
@@ -72,6 +72,13 @@
 @media (max-width:900px){
   .hm-aside{display:none}
   .hm-h1{font-size:42px;line-height:46px}
+}
+/* Sur mobile, la date (plus longue que « [Date] » dans la maquette) passe sous le texte. */
+@media (max-width:720px){
+  .hm-notice .ep-row{flex-wrap:wrap;gap:8px 18px}
+  .hm-notice-text{flex:1 1 100%;min-width:0}
+  .hm-notice-text > :last-child{min-width:0;overflow-wrap:anywhere}
+  .hm-notice summary .ep-xs{margin-left:0}
 }
 /* Mouvement réduit : plus de défilement automatique, la liste se parcourt à la main. */
 @media (prefers-reduced-motion:reduce){

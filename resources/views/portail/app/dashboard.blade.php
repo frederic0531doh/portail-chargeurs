@@ -5,6 +5,12 @@
     <x-portail.page-title demo :title="__('portail.app.hello', ['name' => Str::before(auth()->user()->name, ' ')])" :text="__('portail.app.dashboard_text')">
         <x-portail.pill :href="route('app.bsc.create')" icon="plus">{{ __('portail.app.new_bsc') }}</x-portail.pill>
     </x-portail.page-title>
+    @if (request()->boolean('verified'))
+        <p class="flash flash--ok" role="status">{{ __('portail.auth.verified') }}</p>
+    @endif
+    @if (auth()->user()->currentOrganization()?->verification_status === \App\Enums\VerificationStatus::Pending)
+        <p class="flash flash--wait" role="status">{{ __('portail.auth.organization_pending') }}</p>
+    @endif
     <x-portail.draft-notice />
 
     <div class="ep-grid ep-g4">

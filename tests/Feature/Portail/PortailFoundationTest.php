@@ -75,12 +75,8 @@ test('un utilisateur connecté ne revoit pas la connexion', function () {
 
 test('la page de vérification de l’e-mail demande une connexion', function () {
     $this->get('/verification-email')->assertRedirect(route('login'));
-    $this->actingAs($this->shipper)->get('/verification-email')->assertOk();
+    $this->actingAs(User::factory()->unverified()->inOrganization()->create())->get('/verification-email')->assertOk();
 });
-
-test('les formulaires d’accès ne peuvent pas être envoyés', function (string $url) {
-    $this->get($url)->assertOk()->assertSee('<fieldset class="plain" disabled>', false)->assertDontSee('method="post"', false);
-})->with(['/connexion', '/inscription', '/mot-de-passe-oublie']);
 
 test('la bascule FR | EN garde la page et ses paramètres', function () {
     $back = urlencode('/espace/fret?onglet=camions');

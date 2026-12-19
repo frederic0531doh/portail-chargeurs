@@ -1,8 +1,9 @@
 {{--
     Champ de formulaire : libellé, champ, aide, erreur reliée par aria-describedby, valeur old() conservée.
+    Après un envoi refusé, le premier champ en erreur reçoit le focus. `mark` : faux pour ne pas afficher l'astérisque.
     type : text, email, tel, date, number, password, file, select (avec `options` [valeur => libellé]) ou textarea.
 --}}
-@props(['name', 'label', 'type' => 'text', 'id' => null, 'value' => null, 'options' => [], 'help' => null, 'required' => false, 'full' => false])
+@props(['name', 'label', 'type' => 'text', 'id' => null, 'value' => null, 'options' => [], 'help' => null, 'required' => false, 'full' => false, 'mark' => true])
 @php
     $id ??= 'f-'.\Illuminate\Support\Str::slug($name);
     $key = trim(str_replace(['[', ']'], ['.', ''], $name), '.');
@@ -14,12 +15,13 @@
         'name' => $name,
         'class' => 'ep-in',
         'required' => $required,
+        'autofocus' => $error && $errors->keys()[0] === $key,
         'aria-invalid' => $error ? 'true' : null,
         'aria-describedby' => trim(($help ? "$id-aide " : '').($error ? "$id-erreur" : '')) ?: null,
     ]);
 @endphp
 <div @class(['ep-field', 'full' => $full])>
-    <label for="{{ $id }}">{{ $label }}@if ($required) <span class="req" aria-hidden="true">*</span><span class="sr-only"> ({{ __('portail.required') }})</span>@endif</label>
+    <label for="{{ $id }}">{{ $label }}@if ($required && $mark) <span class="req" aria-hidden="true">*</span><span class="sr-only"> ({{ __('portail.required') }})</span>@endif</label>
     @if ($type === 'select')
         <select {{ $control }}>
             @foreach ($options as $optionValue => $optionLabel)

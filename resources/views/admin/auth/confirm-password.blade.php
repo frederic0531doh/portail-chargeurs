@@ -1,4 +1,4 @@
-@extends('admin.auth.layout', ['title' => 'Confirmez votre mot de passe', 'text' => 'Cette étape protège les réglages de sécurité de votre compte.'])
+@extends('admin.auth.layout', ['title' => 'Confirmez votre mot de passe', 'text' => 'Cette étape protège les réglages de sécurité des comptes.'])
 
 @section('form')
     <form method="post" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-4" data-once>

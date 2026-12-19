@@ -30,16 +30,19 @@ class ResetPasswordLink extends Notification implements ShouldBeEncrypted, Shoul
 
     public function toMail(User $notifiable): MailMessage
     {
-        $url = PortailUrl::to(self::PATH.'/'.$this->token, app()->getLocale())
-            .'?'.http_build_query(['email' => $notifiable->getEmailForPasswordReset()]);
-
         return (new MailMessage)
             ->subject(__('notifications.password_reset.subject'))
             ->greeting(__('notifications.greeting', ['name' => $notifiable->name]))
             ->line(__('notifications.password_reset.intro'))
-            ->action(__('notifications.password_reset.action'), $url)
+            ->action(__('notifications.password_reset.action'), $this->url($notifiable))
             ->line(__('notifications.password_reset.expires', ['minutes' => config('auth.passwords.users.expire')]))
             ->line(__('notifications.password_reset.ignore'))
             ->salutation(__('notifications.salutation'));
+    }
+
+    protected function url(User $user): string
+    {
+        return PortailUrl::to(self::PATH.'/'.$this->token, app()->getLocale())
+            .'?'.http_build_query(['email' => $user->getEmailForPasswordReset()]);
     }
 }

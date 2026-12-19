@@ -23,6 +23,20 @@ return [
         'ignore' => 'Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.',
     ],
 
+    'staff_password_reset' => [
+        'subject' => 'Choisissez un nouveau mot de passe',
+        'intro' => 'Un super administrateur vous demande de choisir un nouveau mot de passe pour l’administration du Portail des Chargeurs. Vos sessions ont été fermées.',
+        'ignore' => 'Si vous n’attendiez pas cet e-mail, prévenez un super administrateur.',
+    ],
+
+    'staff_two_factor_reset' => [
+        'subject' => 'Votre double authentification a été retirée',
+        'intro' => 'Un super administrateur a retiré la double authentification de votre compte. Vos sessions ont été fermées.',
+        'next' => 'Connectez-vous dès que possible pour la réactiver : elle est obligatoire pour accéder à l’administration.',
+        'action' => 'Me connecter',
+        'ignore' => 'Si vous n’attendiez pas cet e-mail, prévenez aussitôt un super administrateur.',
+    ],
+
     'organization' => [
         'verified' => [
             'title' => 'Votre structure est vérifiée',

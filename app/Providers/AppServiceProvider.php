@@ -76,7 +76,9 @@ class AppServiceProvider extends ServiceProvider
     private function configureGates(): void
     {
         Gate::define('access-admin', fn (Models\User $user) => $user->hasStaffRole(...StaffRole::cases()));
-        Gate::define('viewApiDocs', fn (Models\User $user) => $user->hasStaffRole(StaffRole::SuperAdmin));
+        // /docs/api et /docs/api.json, hors environnement local (RestrictedDocsAccess).
+        Gate::define('viewApiDocs', fn (Models\User $user) => $user->hasStaffRole(StaffRole::SuperAdmin)
+            && $user->hasEnabledTwoFactorAuthentication());
     }
 
     private function configureApi(): void

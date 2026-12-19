@@ -15,6 +15,14 @@ class RegisterRequest extends FormRequest
         }
     }
 
+    /** Exécuté avant la validation des champs. */
+    public function authorize(): bool
+    {
+        RegisterShipper::ensureOpen();
+
+        return true;
+    }
+
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
     {

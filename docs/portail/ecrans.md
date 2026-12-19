@@ -10,7 +10,7 @@ Source : `docs/portail/maquette/*.dc.html` (canevas « Maquette Portail des Char
 | Fiche service (modèle, exemple BSC) | `Invite-Service.dc.html` | `/services/{service:slug}` | `services.show` | `portail/services/show.blade.php` | `Service` + `ServiceStep`, `ServiceRequirement`, `Faq`, `Document` |
 | Liste des services | (section `#services` de l'accueil) | `/services` | `services.index` | redirection vers `home#services` ou page dédiée | `Service` |
 | Connexion / création de compte | `Invite-Connexion.dc.html` | `/connexion`, `/inscription` | `login`, `register` | `portail/auth/login.blade.php`, `register.blade.php` (onglets) | — |
-| Mot de passe oublié, vérification e-mail | (même habillage que la connexion) | `/mot-de-passe-oublie`, `/verification-email` | `password.request`, `verification.notice` | `portail/auth/*` | — |
+| Mot de passe oublié, nouveau mot de passe (chargeurs et agents), vérification e-mail | (même habillage que la connexion) | `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe/{token}`, `/verification-email` | `password.request`, `password.reset`, `verification.notice` | `portail/auth/*` | — |
 | Aide / ticket invité | ancre `#aide` de l'accueil | `/aide` | `help` | `portail/help.blade.php` | `Ticket` |
 | Vérification DUT / carte (QR) | — | `/verifier/dut/{token}`, `/verifier/carte/{token}` | `verify.dut`, `verify.card` | `portail/verify.blade.php` | `DutDocument`, `ShipperCard` |
 

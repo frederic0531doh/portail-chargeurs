@@ -1,6 +1,10 @@
 <?php
 
+use App\Enums\StaffRole;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Fortify\Fortify;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 /*
@@ -47,4 +51,17 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/** Agent dont la double authentification est confirmée. */
+function confirmedAgent(StaffRole ...$roles): User
+{
+    $user = User::factory()->staff(...$roles)->create();
+    $user->forceFill([
+        'two_factor_secret' => Fortify::currentEncrypter()->encrypt(app(Google2FA::class)->generateSecretKey()),
+        'two_factor_recovery_codes' => Fortify::currentEncrypter()->encrypt(json_encode(['secours-un', 'secours-deux'])),
+        'two_factor_confirmed_at' => now(),
+    ])->save();
+
+    return $user;
 }

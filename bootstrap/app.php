@@ -3,6 +3,7 @@
 use App\Exceptions\ApiErrorRenderer;
 use App\Exceptions\InvalidTransition;
 use App\Exceptions\PortailException;
+use App\Exceptions\RegistrationClosed;
 use App\Http\Middleware\Api\CheckAppVersion;
 use App\Http\Middleware\Api\CheckMaintenance;
 use App\Http\Middleware\Api\EnsureEmailIsVerified;
@@ -57,6 +58,11 @@ return Application::configure(basePath: dirname(__DIR__))
             // Portail et administration : retour à la page précédente avec un message.
             if ($e instanceof InvalidTransition && ! $request->expectsJson()) {
                 return back()->with('error', $e->getMessage());
+            }
+
+            if ($e instanceof RegistrationClosed && ! $request->expectsJson()) {
+                return to_route('register')->with('error', $e->getMessage())
+                    ->withInput($request->except(['password', 'password_confirmation']));
             }
 
             return null;

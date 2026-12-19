@@ -37,11 +37,6 @@
     @endforeach
     <div class="sb-grp" style="padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12)">
         <a href="{{ route('app.tickets.index') }}" @class(['sb-a', 'on' => $active === 'tickets']) @if ($active === 'tickets') aria-current="page" @endif><x-portail.icon name="ticket" />{{ __('portail.sidebar.support') }}</a>
-        {{-- TODO portail-api : route « logout » (POST, Fortify). Le bouton s'active dès qu'elle existe. --}}
-        @if (Route::has('logout'))
-            <form method="post" action="{{ route('logout') }}" style="margin: 0">@csrf<button type="submit" class="sb-a"><x-portail.icon name="login" />{{ __('portail.sidebar.logout') }}</button></form>
-        @else
-            <button type="button" class="sb-a" disabled title="{{ __('portail.sidebar.logout_soon') }}"><x-portail.icon name="login" />{{ __('portail.sidebar.logout') }}</button>
-        @endif
+        <form method="post" action="{{ route('logout') }}" style="margin: 0">@csrf<button type="submit" class="sb-a"><x-portail.icon name="login" />{{ __('portail.sidebar.logout') }}</button></form>
     </div>
 </nav>

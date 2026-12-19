@@ -25,6 +25,7 @@ beforeEach(function () {
 $form = [
     'legal_name' => 'Structure Web', 'profile' => 'exporter', 'ncc' => 'WEB-1', 'rccm' => 'R1',
     'name' => 'Koffi Web', 'phone' => '+225 00 00 00 00 00', 'email' => 'web@example.com', 'password' => 'motdepasse2026',
+    'terms_accepted' => '1',
 ];
 
 test('l’inscription web crée le compte et la structure, puis demande la vérification', function () use ($form) {
@@ -180,7 +181,7 @@ test('le middleware staff n’admet que les agents actifs ayant un rôle', funct
     $this->actingAs(User::factory()->inOrganization()->create())->get('/admin/_test')->assertForbidden();
     $this->actingAs(User::factory()->staff()->create())->get('/admin/_test')->assertForbidden();
     $this->actingAs(User::factory()->staff(StaffRole::Finance)->create())->get('/admin/_test')->assertOk();
-    $this->actingAs(User::factory()->staff(StaffRole::Finance)->create(['is_active' => false]))->get('/admin/_test')->assertRedirect(route('login'));
+    $this->actingAs(User::factory()->staff(StaffRole::Finance)->create(['is_active' => false]))->get('/admin/_test')->assertRedirect(route('admin.login'));
 });
 
 test('les passkeys ne sont pas activées', function () {

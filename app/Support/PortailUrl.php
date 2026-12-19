@@ -29,6 +29,12 @@ final class PortailUrl
         return $url->temporarySignedRoute($name, $expiration, $parameters);
     }
 
+    /** Adresse de l'administration pendant une requête : jamais de préfixe /en, même depuis une page anglaise. */
+    public static function admin(Request $request, string $path = ''): string
+    {
+        return rtrim($request->attributes->get('portail.root', $request->root()).'/admin/'.$path, '/');
+    }
+
     private static function root(string $locale): string
     {
         return rtrim((string) config('app.url'), '/').($locale === LocalizePortail::PREFIXED_LOCALE ? '/'.$locale : '');

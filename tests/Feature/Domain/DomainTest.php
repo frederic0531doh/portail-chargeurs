@@ -135,12 +135,14 @@ test('les données de démonstration sont refusées en production', function () 
     expect(User::query()->count())->toBe(0)->and(Organization::query()->count())->toBe(0);
 });
 
-test('StaffSeeder ne crée rien sans configuration, ni avec un mot de passe faible en production', function () {
+test('StaffSeeder ne crée rien sans configuration, ni avec un mot de passe faible', function () {
     config(['portail.admin.email' => null, 'portail.admin.password' => null]);
     (new StaffSeeder)->run();
 
-    $this->app->detectEnvironment(fn () => 'production');
     config(['portail.admin.email' => 'admin@example.com', 'portail.admin.password' => 'court']);
+    (new StaffSeeder)->run();
+
+    $this->app->detectEnvironment(fn () => 'production');
     (new StaffSeeder)->run();
 
     expect(User::query()->count())->toBe(0);

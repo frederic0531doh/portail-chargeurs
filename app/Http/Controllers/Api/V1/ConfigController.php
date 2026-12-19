@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Account\RegisterShipper;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
@@ -9,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 class ConfigController extends Controller
 {
     /**
-     * Version minimale, liens utiles, maintenance. Toujours accessible. `null` : valeur pas encore fournie par l'OIC.
+     * Version minimale, liens utiles, version des conditions d'utilisation, inscriptions ouvertes ou non, maintenance. Toujours accessible. `null` : valeur pas encore fournie par l'OIC.
      *
      * @unauthenticated
      */
@@ -29,6 +30,8 @@ class ConfigController extends Controller
             ],
             'contact' => Setting::get('contact'),
             'links' => Setting::get('links'),
+            'terms_version' => Setting::get('terms_version'),
+            'registration_open' => RegisterShipper::isOpen(),
             'locales' => config('portail.locales'),
             'timezone' => config('portail.timezone'),
         ]]);

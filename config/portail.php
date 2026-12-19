@@ -28,6 +28,7 @@ return [
             'privacy' => null, // [à fournir]
             'terms' => null, // [à fournir]
         ],
+        'terms_version' => null, // [à fournir] version des conditions d'utilisation (texte : links.terms), 50 caractères
         'mobile_min_version' => null, // aucune version bloquée tant que la valeur est absente
         'mobile_update_urls' => ['ios' => null, 'android' => null], // [à fournir]
         'maintenance' => ['enabled' => false, 'message_fr' => null, 'message_en' => null, 'retry_after' => 600],
@@ -36,7 +37,7 @@ return [
     ],
 
     'auth' => [
-        'password_min_length' => 10, // à confirmer par l'OIC
+        'password_min_length' => 10, // avec lettres et chiffres, pour tous les comptes
         'token_ttl_days' => 90, // glissants, à confirmer par l'OIC
         'code_ttl_minutes' => 15,
         'code_max_attempts' => 5,

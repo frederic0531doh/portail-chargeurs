@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 /** Paramètres modifiables dans l'administration. Valeurs par défaut : config/portail.php (`settings`). */
 #[Fillable(['key', 'value'])]
@@ -37,6 +38,14 @@ class Setting extends Model
         }
 
         return $rest === null ? $value : data_get($value, $rest);
+    }
+
+    /** Faux si la valeur est absente, vide ou encore notée « [à fournir] ». */
+    public static function isProvided(string $path): bool
+    {
+        $value = self::get($path);
+
+        return is_string($value) && ! in_array(Str::lower(Str::trim($value)), ['', '[à fournir]'], true);
     }
 
     public static function put(string $key, mixed $value): self

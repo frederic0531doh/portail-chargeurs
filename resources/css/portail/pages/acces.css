@@ -1,0 +1,55 @@
+/* Connexion, inscription, mots de passe, vérification de l'e-mail (Invite-Connexion.dc.html). */
+.ac{position:relative;overflow:hidden;isolation:isolate;min-height:max(1100px,100vh);background:#061A33;color:#1F2A37}
+.ac-glow{position:absolute;inset:0;z-index:-1;background:radial-gradient(800px 420px at 15% 20%,rgba(6,84,149,.55),transparent 70%),radial-gradient(500px 300px at 90% 100%,rgba(242,126,47,.14),transparent 70%)}
+.ac-routes{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.4}
+.ac-bar{padding:24px 24px 20px}
+.ac-cols{display:flex;flex-wrap:wrap;gap:16px;padding-bottom:32px}
+
+/* Volet illustré */
+.ac-side{flex:1 1 480px;min-height:880px;position:relative;border-radius:28px;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;padding:44px;color:#FFFFFF;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.ac-side-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.ac-side-veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(13,27,46,.92),rgba(13,27,46,.1) 65%)}
+.ac-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.ac-badge .mx-eyebrow{color:#FFFFFF;font-size:14px}
+.ac-claim{margin:16px 0 24px;font-family:Jost,sans-serif;font-weight:700;font-size:44px;line-height:48px;letter-spacing:-0.02em}
+.ac-claim span{color:#F27E2F}
+.ac-points{display:flex;flex-direction:column;gap:10px}
+.ac-points > span{display:flex;gap:10px;align-items:center;font-size:15px}
+.ac-points .mx-glass{min-width:92px;justify-content:center;display:inline-flex;padding:4px 10px;border-radius:999px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;letter-spacing:.06em}
+
+/* Carte du formulaire */
+.ac-card{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:24px;padding:44px;border-radius:28px;background:#FFFFFF;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.ac-card:focus{outline:none}
+.ac-form{display:flex;flex-direction:column;gap:22px;margin:0}
+.ac-form--register{gap:20px}
+.ac-head{display:flex;flex-direction:column;gap:8px}
+.ac-head .ep-h2{font-size:40px;line-height:46px}
+.ac-line{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.ac-line a{font-size:14px;font-weight:500}
+.ep-pill.ac-submit{justify-content:space-between;min-height:54px}
+.ac-submit .ep-dot svg{width:15px;height:15px}
+.ep-panel.ac-panel{padding:20px 22px;gap:6px;border-radius:20px}
+.ac-break,.ac-panel .ep-sm{overflow-wrap:anywhere}
+.ac .ep-in[readonly]{background:#F5F8FC}
+.ep-field .ep-check label{font-size:14px;font-weight:400;color:#4A4C4E}
+
+/* Profil : boutons radio présentés en puces */
+.ac-profiles{min-width:0;margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:10px}
+.ac-profiles legend{padding:0;margin-bottom:10px}
+.pf-opt{position:relative;display:inline-flex;max-width:100%}
+.pf{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid #C9D3DF;background:#FFFFFF;font:500 14px Montserrat,sans-serif;color:#0D1B2E;cursor:pointer}
+input:checked + .pf{background:#065495;border-color:#065495;color:#FFFFFF}
+input:focus-visible + .pf{outline:3px solid #F27E2F;outline-offset:3px}
+
+@media (max-width:900px){
+  .ac{min-height:100vh}
+  .ac-side{display:none}
+}
+/* Sur mobile, les marges de la maquette (44 px, onglets de 20 px) couperaient les onglets et l'en-tête en deux lignes. */
+@media (max-width:720px){
+  .ac-bar .ep-pill{padding:0 14px}
+  .ac-card .ep-tabs{border-radius:27px}
+  .ac-card .ep-tab{padding:0 14px}
+  .ac-card{padding:28px 22px}
+  .ac-head .ep-h2{font-size:34px;line-height:40px}
+}

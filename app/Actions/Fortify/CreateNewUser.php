@@ -14,6 +14,8 @@ class CreateNewUser implements CreatesNewUsers
     /** @param  array<string, mixed>  $input */
     public function create(array $input): User
     {
+        RegisterShipper::ensureOpen();
+
         return $this->register->handle(Validator::make($input, RegisterShipper::rules())->validate(), app()->getLocale());
     }
 }

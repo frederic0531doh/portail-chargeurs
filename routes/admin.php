@@ -8,7 +8,9 @@ use App\Http\Controllers\Admin\ComponentDemoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\SearchController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Middleware\Admin\EnsureTwoFactorConfirmed;
+use App\Http\Middleware\Admin\ReturnToAgentAfterPassword;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 use Laravel\Fortify\Http\Controllers\TwoFactorAuthenticatedSessionController;
@@ -40,6 +42,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/pieces/{type}/{uuid}', [AttachmentController::class, 'show'])
                 ->whereIn('type', array_keys(AttachmentController::TYPES))->whereUuid('uuid')
                 ->middleware('signed')->name('attachments.show');
+
+            // Agents : consultation et réinitialisation des accès
+            Route::prefix('agents')->name('staff.')->middleware('can:admin.staff')->group(function () {
+                Route::get('/', [StaffController::class, 'index'])->name('index');
+                Route::get('/{agent}', [StaffController::class, 'show'])->whereUuid('agent')->name('show');
+
+                Route::middleware([ReturnToAgentAfterPassword::class, 'password.confirm'])->group(function () {
+                    Route::post('/{agent}/mot-de-passe', [StaffController::class, 'sendPasswordReset'])->whereUuid('agent')->name('password-reset');
+                    Route::post('/{agent}/double-authentification', [StaffController::class, 'resetTwoFactor'])->whereUuid('agent')->name('two-factor-reset');
+                });
+            });
 
             // Démonstration des composants : 404 hors environnement local
             Route::get('/_composants', [ComponentDemoController::class, 'show'])->name('components');

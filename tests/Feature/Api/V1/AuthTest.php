@@ -31,6 +31,7 @@ function registration(array $override = []): array
         'phone' => '+225 00 00 00 00 00',
         'email' => 'Awa@Example.com',
         'password' => 'motdepasse2026',
+        'terms_accepted' => true,
         'device_name' => 'Téléphone de test',
         ...$override,
     ];
@@ -84,6 +85,8 @@ test('l’inscription valide les données', function (array $override, string $f
     'profil inconnu' => [['profile' => 'autre'], 'profile'],
     'mot de passe faible' => [['password' => 'court1'], 'password'],
     'téléphone invalide' => [['phone' => 'abc'], 'phone'],
+    'conditions refusées' => [['terms_accepted' => false], 'terms_accepted'],
+    'conditions absentes' => [['terms_accepted' => null], 'terms_accepted'],
     'sans appareil' => [['device_name' => null], 'device_name'],
     'type incorrect' => [['ncc' => ['a']], 'ncc'],
 ]);

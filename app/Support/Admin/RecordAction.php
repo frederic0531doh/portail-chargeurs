@@ -20,6 +20,7 @@ final readonly class RecordAction
         public bool $needsReason,
         public ?string $confirm,
         public bool $available,
+        public string $reasonHint = 'communiqué au chargeur',
     ) {}
 
     /**
@@ -51,7 +52,11 @@ final readonly class RecordAction
         return new self($key, $label, $url, $style, $reason, $confirm, $available);
     }
 
-    /** Action sans changement de statut (assignation, note interne…). */
+    /**
+     * Action sans changement de statut (assignation, note interne…).
+     *
+     * @param  string  $reasonHint  destinataire du motif, affiché à côté du champ
+     */
     public static function permitted(
         string $key,
         string $label,
@@ -61,8 +66,9 @@ final readonly class RecordAction
         string $style = 'neutral',
         bool $reason = false,
         ?string $confirm = null,
+        string $reasonHint = 'communiqué au chargeur',
     ): self {
-        return new self($key, $label, $url, $style, $reason, $confirm, Gate::allows($ability, $record));
+        return new self($key, $label, $url, $style, $reason, $confirm, Gate::allows($ability, $record), $reasonHint);
     }
 
     public function needsDialog(): bool

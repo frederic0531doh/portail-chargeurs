@@ -4,13 +4,14 @@ namespace App\Http\Middleware\Concerns;
 
 use App\Exceptions\PortailException;
 use App\Models\User;
+use App\Support\PortailUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 trait RejectsDisabledAccounts
 {
-    /** Un compte désactivé perd aussitôt sa session web. (Ses jetons d'API sont déjà refusés par Sanctum.) */
+    /** Un compte désactivé perd aussitôt sa session web et revient à sa page de connexion. (Ses jetons d'API sont déjà refusés par Sanctum.) */
     private function rejectDisabled(Request $request, User $user): ?Response
     {
         if ($user->is_active) {
@@ -25,6 +26,6 @@ trait RejectsDisabledAccounts
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('error', __('domain.account_disabled'));
+        return redirect($user->isStaff() ? PortailUrl::admin($request, 'connexion') : route('login'))->with('error', __('domain.account_disabled'));
     }
 }

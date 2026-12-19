@@ -6,11 +6,11 @@
 @endphp
 @foreach ($actions as $action)
     @continue(! $action->available)
-    @php($class = 'btn '.($styles[$action->style] ?? 'btn-primary').' '.($sizes[$size] ?? ''))
+    @php($class = 'btn h-auto min-h-(--size) py-2 '.($styles[$action->style] ?? 'btn-primary').' '.($sizes[$size] ?? ''))
     @if ($action->needsDialog())
         <button type="button" class="{{ $class }}" data-dialog-open="action-{{ $action->key }}" aria-haspopup="dialog">{{ $action->label }}</button>
         <x-admin.confirm-modal :id="'action-'.$action->key" :title="$action->label" :action="$action->url" :style="$action->style"
-            :submit="$action->label" :reason="$action->needsReason" :key-name="$action->key">{{ $action->confirm }}</x-admin.confirm-modal>
+            :submit="$action->label" :reason="$action->needsReason" :reason-hint="$action->reasonHint" :key-name="$action->key">{{ $action->confirm }}</x-admin.confirm-modal>
     @else
         <form method="post" action="{{ $action->url }}" data-once>
             @csrf
