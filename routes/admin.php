@@ -43,12 +43,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->whereIn('type', array_keys(AttachmentController::TYPES))->whereUuid('uuid')
                 ->middleware('signed')->name('attachments.show');
 
-            // Agents : consultation et réinitialisation des accès
+            // Agents
             Route::prefix('agents')->name('staff.')->middleware('can:admin.staff')->group(function () {
                 Route::get('/', [StaffController::class, 'index'])->name('index');
                 Route::get('/{agent}', [StaffController::class, 'show'])->whereUuid('agent')->name('show');
 
+                // Mot de passe demandé avant la saisie, plutôt qu'à l'envoi.
+                Route::middleware('password.confirm')->group(function () {
+                    Route::get('/nouveau', [StaffController::class, 'create'])->name('create');
+                    Route::get('/{agent}/modifier', [StaffController::class, 'edit'])->whereUuid('agent')->name('edit');
+                });
+
                 Route::middleware([ReturnToAgentAfterPassword::class, 'password.confirm'])->group(function () {
+                    Route::post('/', [StaffController::class, 'store'])->name('store');
+                    Route::put('/{agent}', [StaffController::class, 'update'])->whereUuid('agent')->name('update');
+                    Route::post('/{agent}/lien-activation', [StaffController::class, 'sendActivationLink'])->whereUuid('agent')->name('activation-link');
+                    Route::post('/{agent}/desactivation', [StaffController::class, 'deactivate'])->whereUuid('agent')->name('deactivate');
+                    Route::post('/{agent}/reactivation', [StaffController::class, 'reactivate'])->whereUuid('agent')->name('reactivate');
                     Route::post('/{agent}/mot-de-passe', [StaffController::class, 'sendPasswordReset'])->whereUuid('agent')->name('password-reset');
                     Route::post('/{agent}/double-authentification', [StaffController::class, 'resetTwoFactor'])->whereUuid('agent')->name('two-factor-reset');
                 });

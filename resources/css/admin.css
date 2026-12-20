@@ -1,3 +1,4 @@
+@import "./fonts.css"; /* polices hébergées, partagées avec le portail ; Barlow Condensed : 600 et 800 seulement */
 /*
  * Espace d'administration du Portail des Chargeurs — Tailwind CSS v4 + DaisyUI v5
  * Entrée Vite séparée, chargée uniquement par resources/views/layouts/admin.blade.php.

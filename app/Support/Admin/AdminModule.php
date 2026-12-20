@@ -128,6 +128,14 @@ enum AdminModule: string
         };
     }
 
+    /** Modules ouverts par un rôle, pour aider à le choisir. */
+    public static function summaryFor(StaffRole $role): string
+    {
+        return $role === StaffRole::SuperAdmin
+            ? 'Tous les modules, y compris les comptes des agents'
+            : collect(self::cases())->filter(fn (self $module) => in_array($role, $module->roles(), true))->map->label()->join(', ');
+    }
+
     public function ability(): string
     {
         return 'admin.'.$this->value;

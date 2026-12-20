@@ -62,6 +62,7 @@ test('la liste se filtre', function (string $query, array $expected) {
     'caractère spécial pris à la lettre' => ['q=_t%40', ['Awa Test']],
     'pourcentage pris à la lettre' => ['q=%25', []],
     'rôle' => ['role=finance', ['Koffi Test']],
+    'compte actif' => ['compte=actif', ['Awa Test']],
     'compte désactivé' => ['compte=inactif', ['Koffi Test']],
     'sans double authentification' => ['double=none', ['Awa Test']],
     'avec double authentification' => ['double=active', ['Koffi Test']],
@@ -220,7 +221,7 @@ test('la fiche liste les événements d’accès de cet agent, sans secret', fun
     $other->logActivity('staff.password_reset_sent', ['reason' => 'Motif d’un autre agent'], $other);
 
     $this->get(route('admin.staff.show', $agent))->assertOk()
-        ->assertSeeInOrder(['Journal des accès', 'Double authentification réinitialisée', 'une commande sur le serveur', 'Motif du serveur',
+        ->assertSeeInOrder(['Historique', 'Double authentification réinitialisée', 'une commande sur le serveur', 'Motif du serveur',
             'Code de secours utilisé', 'Codes de secours renouvelés', 'Double authentification activée', 'Par '.$agent->name])
         ->assertDontSee('hors liste')->assertDontSee('Motif d’un autre agent')->assertDontSee('valeur-cachee')
         ->assertDontSee($secret)->assertDontSee('secours-un')->assertDontSee($agent->two_factor_secret)->assertDontSee($agent->password)
