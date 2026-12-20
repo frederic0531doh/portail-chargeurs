@@ -164,8 +164,6 @@ test('l’adresse reste privée : ni autre site, ni cache, ni ressource externe,
 
     Route::middleware(['web', KeepAddressPrivate::class])->post('/_test/jeton', fn () => throw new TokenMismatchException);
     $check($this->post('http://localhost/_test/jeton')->assertStatus(419));
-    // Les autres pages gardent les polices de la maquette.
-    expect($this->get('http://localhost/aide')->getContent())->toContain('fonts.googleapis.com');
 });
 
 test('les envois sont limités', function () {

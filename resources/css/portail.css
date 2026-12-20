@@ -1,4 +1,5 @@
 /* Entrée Vite du Portail des Chargeurs (sans Tailwind) — styles repris de la maquette « version moderne » */
+@import "./fonts.css";
 @import "./portail/tokens.css";
 @import "./portail/portail.css";
 @import "./portail/pages/commun.css";

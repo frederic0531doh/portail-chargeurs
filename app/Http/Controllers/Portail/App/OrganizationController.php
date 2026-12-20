@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portail\App;
 use App\Actions\Organization\ChangeOrganizationIdentity;
 use App\Actions\Organization\LeaveOrganization;
 use App\Actions\Organization\ResubmitOrganization;
+use App\Actions\Organization\SwitchOrganization;
 use App\Actions\Organization\UpdateOrganizationContact;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portail\Support\UploadLimit;
@@ -68,6 +69,14 @@ class OrganizationController extends Controller
         $resubmit->handle($organization, $request->user(), $request->validated());
 
         return to_route('app.organization')->with('success', __('portail.organization.flash.resubmitted'));
+    }
+
+    /** Toujours vers le tableau de bord : jamais sur un dossier de l'ancienne structure. */
+    public function activate(Request $request, Organization $organization, SwitchOrganization $switch): RedirectResponse
+    {
+        $switch->handle($request->user(), $organization);
+
+        return to_route('app.dashboard')->with('success', __('portail.organization.flash.switched', ['organization' => $organization->legal_name]));
     }
 
     public function leave(Request $request, Organization $organization, LeaveOrganization $leave): RedirectResponse

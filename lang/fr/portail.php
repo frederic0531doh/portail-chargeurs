@@ -690,7 +690,21 @@ return [
             'suspended' => 'L’OIC a suspendu votre structure. Vos dossiers restent consultables, mais rien ne peut être modifié, envoyé ni payé.',
         ],
         'verified_at' => 'Vérifiée le :date.',
-        'others' => 'Vous êtes aussi membre de : :names. Votre espace affiche seulement :current, la première structure rejointe : le choix de la structure n’est pas encore disponible.',
+        'others' => 'Vous êtes membre de plusieurs structures. Votre espace affiche :current. Choisissez-en une autre pour voir ses dossiers.',
+        'shown_missing' => 'La structure de ce formulaire n’était pas indiquée. Rien n’a été enregistré. Vérifiez la structure affichée en haut de la page, puis recommencez.',
+        'switch' => [
+            'current' => 'Structure active',
+            'title' => 'Changer de structure',
+            'show' => 'Afficher',
+            'active' => 'active',
+            'note' => 'Ce choix vaut pour votre compte, sur le portail et dans l’application mobile.',
+        ],
+        // Dossier ouvert alors qu’une autre structure est active
+        'elsewhere' => [
+            'title' => 'Ce dossier appartient à :organization',
+            'text' => 'Votre structure active est :current : les menus, les compteurs et les listes montrent ses dossiers, pas celui-ci.',
+            'open' => 'Passer à cette structure',
+        ],
         'fix' => 'Corriger et renvoyer',
         'add_documents' => 'Voir ou ajouter des pièces',
         'help_text' => 'Pour toute question sur la vérification de votre structure, contactez l’OIC.',
@@ -786,6 +800,7 @@ return [
             'invited' => 'L’invitation est envoyée à :email. Elle est valable jusqu’au :date.',
             'resent' => 'Un nouveau lien est envoyé à :email, valable jusqu’au :date. Le précédent ne fonctionne plus.',
             'invitation_cancelled' => 'L’invitation est annulée.',
+            'switched' => 'Votre espace affiche maintenant :organization.',
             'left' => 'Vous avez quitté la structure :organization. Votre espace affiche maintenant :current.',
             'left_last' => 'Vous avez quitté la structure :organization. Votre compte n’est plus rattaché à aucune structure : vous avez été déconnecté.',
         ],
@@ -807,7 +822,7 @@ return [
         'verify_text' => 'Vérifiez d’abord l’adresse e-mail de votre compte. Vous reviendrez ensuite ici pour accepter l’invitation.',
         'accept_text' => 'Vous êtes connecté avec :email. Acceptez pour rejoindre la structure.',
         'accept' => 'Accepter l’invitation',
-        'second' => 'Vous êtes déjà membre de :current. Si vous acceptez, vous serez aussi membre de :organization, mais votre espace continuera d’afficher seulement :current : le choix de la structure n’est pas encore disponible.',
+        'second' => 'Vous êtes déjà membre de :current. Si vous acceptez, votre espace affichera aussitôt :organization. Vous pourrez revenir à :current à tout moment, depuis le choix de la structure en haut de votre espace.',
         'other' => 'Vous êtes connecté avec :email, mais cette invitation a été envoyée à :invited. Pour l’accepter, changez de compte.',
         'switch' => 'Changer de compte',
         'staff' => 'Vous êtes connecté avec un compte de l’OIC (:email). Une invitation ne peut être acceptée qu’avec un compte chargeur.',
@@ -815,7 +830,6 @@ return [
         'flash' => [
             'joined' => 'Vous avez rejoint :organization, avec le rôle : :role.',
             'registered' => 'Votre compte est créé. Vous avez rejoint :organization, avec le rôle : :role.',
-            'joined_other' => 'Votre accès à :organization est enregistré, avec le rôle : :role. Votre espace continue d’afficher seulement :current : le choix de la structure n’est pas encore disponible.',
         ],
     ],
 

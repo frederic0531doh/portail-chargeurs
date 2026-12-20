@@ -21,6 +21,8 @@ class ShipperComposer
             'counters' => $counters?->menu() ?? [],
             'unread' => $counters?->notifications() ?? 0,
             'organization' => $organization,
+            'organizations' => $user?->organizations ?? collect(),
+            'role' => $user?->organizationRole(),
             'userName' => $name,
             'userInitials' => Str::of($name)->explode(' ')->filter()->take(2)
                 ->map(fn (string $part) => Str::upper(Str::substr($part, 0, 1)))->implode(''),

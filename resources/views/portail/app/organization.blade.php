@@ -35,9 +35,6 @@
             @endif
             <p class="ep-txt">{{ __('portail.organization.next.'.$next) }}</p>
             @if ($status === VerificationStatus::Verified && $organization->verified_at)<p class="ep-sm">{{ __('portail.organization.verified_at', ['date' => DisplayDate::format($organization->verified_at)]) }}</p>@endif
-            @if ($others->isNotEmpty())
-                <p class="dc-blocked">{{ __('portail.organization.others', ['names' => $others->pluck('legal_name')->join(', '), 'current' => $organization->legal_name]) }}</p>
-            @endif
         </div>
         <div class="dc-actions">
             @if ($can['can_resubmit'])<x-portail.pill href="#informations" icon="arrow">{{ __('portail.organization.fix') }}</x-portail.pill>@endif
@@ -45,6 +42,14 @@
             @if (in_array($status, [VerificationStatus::Rejected, VerificationStatus::Suspended], true))<x-portail.pill variant="line" :href="route('help')">{{ __('portail.help.contact') }}</x-portail.pill>@endif
         </div>
     </section>
+
+    @if ($others->isNotEmpty())
+        <section class="ep-card og-section" id="structures" aria-labelledby="titre-structures">
+            <h2 class="ep-h3" id="titre-structures">{{ __('portail.organization.switch.title') }}</h2>
+            <p class="ep-sm og-break">{{ __('portail.organization.others', ['current' => $organization->legal_name]) }} {{ __('portail.organization.switch.note') }}</p>
+            <x-portail.organization-choices :organizations="$user->organizations" :current="$organization" class="os-list--wide" />
+        </section>
+    @endif
 
     <div class="dc-columns">
         <div class="dc-main dc-stack">

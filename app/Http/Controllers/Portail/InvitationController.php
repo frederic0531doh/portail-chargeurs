@@ -91,15 +91,14 @@ class InvitationController extends Controller
         return to_route('invitation.show', $token);
     }
 
-    /** La structure active reste la première rejointe : le message ne laisse pas croire que l'espace a changé. */
+    /** La structure rejointe est déjà la structure active (JoinsOrganization). */
     private function joined(Request $request, User $user, Organization $organization, string $message): RedirectResponse
     {
         $request->session()->forget('url.intended');
-        $current = $user->currentOrganization();
-        $names = ['organization' => $organization->legal_name, 'role' => $user->organizationRole($organization)->label(), 'current' => $current->legal_name];
 
-        return $current->is($organization)
-            ? to_route('app.dashboard')->with('success', __('portail.invitation.flash.'.$message, $names))
-            : to_route('app.dashboard')->with('info', __('portail.invitation.flash.joined_other', $names));
+        return to_route('app.dashboard')->with('success', __('portail.invitation.flash.'.$message, [
+            'organization' => $organization->legal_name,
+            'role' => $user->organizationRole($organization)->label(),
+        ]));
     }
 }

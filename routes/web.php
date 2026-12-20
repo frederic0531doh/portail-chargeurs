@@ -20,6 +20,7 @@ use App\Http\Controllers\Portail\InvitationController;
 use App\Http\Controllers\Portail\LocaleController;
 use App\Http\Controllers\Portail\ServiceController;
 use App\Http\Controllers\Portail\VerificationController;
+use App\Http\Middleware\CheckShownOrganization;
 use App\Http\Middleware\KeepAddressPrivate;
 use Illuminate\Support\Facades\Route;
 
@@ -63,7 +64,7 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
     Route::controller(BscController::class)->prefix('bsc')->name('bsc.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/nouveau', 'create')->name('create');
-        Route::post('/nouveau', 'store')->name('store');
+        Route::post('/nouveau', 'store')->middleware(CheckShownOrganization::class)->name('store');
 
         // Un dossier : 404 hors de la structure (BscRequestPolicy::view) ; pièces et paiements cherchés dans ce dossier
         Route::prefix('{bsc}')->whereUuid('bsc')->middleware('can:view,bsc')->scopeBindings()->group(function () {
@@ -109,6 +110,7 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
             Route::put('/coordonnees', 'contact')->middleware('can:updateContact,organization')->name('contact');
             Route::put('/informations', 'identity')->middleware('can:changeIdentity,organization')->name('identity');
             Route::post('/renvoi', 'resubmit')->middleware('can:resubmit,organization')->name('resubmit');
+            Route::post('/activation', 'activate')->middleware('can:activate,organization')->name('activate');
             Route::post('/depart', 'leave')->middleware('can:leave,organization')->name('leave');
         });
 

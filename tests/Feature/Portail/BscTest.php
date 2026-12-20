@@ -41,6 +41,8 @@ beforeEach(function () {
     /** Saisie telle que l'envoie le formulaire. */
     $this->form = fn (int $step, array $data = []) => [...collect(bscInput(['container_numbers' => "mscu 482193-0\r\n\r\nMSCU 482207-4", 'gross_weight_kg' => "38\u{00A0}400,5", 'fob_value' => '96 500']))
         ->only(BscFields::STEPS[$step])->all(), ...$data];
+    /** Formulaire d'une nouvelle demande, avec la structure affichée. */
+    $this->new = fn (array $data = []) => ($this->form)(1, ['organization' => $this->organization->uuid, ...$data]);
     /** Adresse d'un lien de la page, d'après son début. */
     $this->link = function (string $page, string $start) {
         preg_match('~href="('.preg_quote($start, '~').'[^"]*)"~', $this->get($page)->assertOk()->getContent(), $found);
@@ -53,7 +55,7 @@ test('parcours complet : saisie, pièces, vérification et envoi', function (str
     $this->get($base.'/nouveau')->assertOk()->assertDontSee('portail.');
     $this->assertDatabaseCount('bsc_requests', 0);
 
-    $this->post($base.'/nouveau', [...($this->form)(1), 'cle' => (string) Str::uuid(), 'suite' => 'continuer'])
+    $this->post($base.'/nouveau', [...($this->new)(), 'cle' => (string) Str::uuid(), 'suite' => 'continuer'])
         ->assertRedirect($base.'/'.($bsc = BscRequest::sole())->uuid.'/etape/2');
     expect($bsc)->status->toBe(BscStatus::Draft)->vessel_name->toBe('Navire de test')->organization_id->toBe($this->organization->id)->created_by->toBe($this->user->id);
 
@@ -77,7 +79,7 @@ test('parcours complet : saisie, pièces, vérification et envoi', function (str
 })->with(['français' => BSC_URL, 'anglais' => BSC_URL_EN]);
 
 test('un brouillon incomplet s’enregistre et se reprend à la première étape incomplète', function () {
-    $this->post(BSC_URL.'/nouveau', ['vessel_name' => 'Aurore', 'suite' => 'brouillon'])
+    $this->post(BSC_URL.'/nouveau', ['organization' => $this->organization->uuid, 'vessel_name' => 'Aurore', 'suite' => 'brouillon'])
         ->assertRedirect(BSC_URL.'/'.($bsc = BscRequest::sole())->uuid.'/etape/1')->assertSessionHas('success');
     $this->get(BSC_URL."/{$bsc->uuid}/etape/1")->assertSee('value="Aurore"', false)->assertSee("Brouillon enregistré à 10\u{00A0}h\u{00A0}42");
     $this->get(BSC_URL)->assertSee('Reprendre')->assertSee("/{$bsc->uuid}/etape/1\"", false);
@@ -92,7 +94,7 @@ test('un brouillon incomplet s’enregistre et se reprend à la première étape
 });
 
 test('le même formulaire envoyé deux fois ne crée qu’un brouillon, mis à jour', function () {
-    $data = [...($this->form)(1), 'cle' => (string) Str::uuid(), 'suite' => 'continuer'];
+    $data = [...($this->new)(), 'cle' => (string) Str::uuid(), 'suite' => 'continuer'];
 
     $this->post(BSC_URL.'/nouveau', $data);
     $this->post(BSC_URL.'/nouveau', [...$data, 'vessel_name' => 'Boréal'])->assertRedirect(BSC_URL.'/'.BscRequest::sole()->uuid.'/etape/2');
@@ -211,7 +213,7 @@ test('une structure non vérifiée prépare sans envoyer ; suspendue, elle consu
     $this->get(BSC_URL.'/nouveau')->assertRedirect(BSC_URL);
     $this->get(BSC_URL."/{$bsc->uuid}/etape/1")->assertRedirect(BSC_URL."/{$bsc->uuid}");
     $this->get(BSC_URL."/{$bsc->uuid}")->assertOk()->assertSee('ne peut être ni modifié')->assertDontSee('/etape/')->assertDontSee('/annulation"', false);
-    $this->post(BSC_URL.'/nouveau', ($this->form)(1))->assertForbidden();
+    $this->post(BSC_URL.'/nouveau', ($this->new)())->assertForbidden();
 });
 
 test('la fiche explique chaque statut et n’offre que les actions possibles', function (BscStatus $status, array $data, array $seen, array $unseen) {

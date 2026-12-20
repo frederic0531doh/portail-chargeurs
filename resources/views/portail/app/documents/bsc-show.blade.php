@@ -20,6 +20,7 @@
     <x-portail.page-title :eyebrow="__('portail.services.bsc')" :title="$bsc->reference" :text="BscScreen::route($bsc)">
         <a href="{{ route('app.bsc.index') }}" class="ep-go">{{ __('portail.actions.back') }}</a>
     </x-portail.page-title>
+    <x-portail.other-organization :organization="$bsc->organization" />
 
     @if ($errors->any())
         <div class="flash flash--error" role="alert"><ul class="dc-errors">@foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>
@@ -38,7 +39,7 @@
             @endif
             @if ($status === BscStatus::Validated && ! $pdfReady)<p class="ep-txt">{{ __('portail.bsc.pdf_pending') }}</p>@endif
             @foreach ($blockers as $text)<p class="dc-blocked">{{ $text }}</p>@endforeach
-            @if ($blockers && ! $bsc->organization->isVerified())<p class="ep-sm"><a href="{{ route('app.organization') }}#statut">{{ __('portail.organization.open') }}</a></p>@endif
+            @if ($blockers && ! $bsc->organization->isVerified() && $bsc->organization->is(auth()->user()->currentOrganization()))<p class="ep-sm"><a href="{{ route('app.organization') }}#statut">{{ __('portail.organization.open') }}</a></p>@endif
         </div>
 
         <div class="dc-actions">

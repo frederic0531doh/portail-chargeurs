@@ -22,6 +22,8 @@
 @section('content')
     <x-portail.page-title :eyebrow="__('portail.footer.online')" :title="__('portail.app.documents')">@include('portail.app.documents.tabs', ['doc' => 'bsc'])</x-portail.page-title>
 
+    @unless ($isNew)<x-portail.other-organization :organization="$bsc->organization" />@endunless
+
     <x-portail.steps :steps="$steps" :current="$step" :done="$done" :links="$links" :label="__('portail.app.bsc_steps')" />
 
     @if ($isComplement && filled($bsc->complement_reason))
@@ -48,8 +50,7 @@
                 <form method="post" action="{{ $isNew ? route('app.bsc.store') : route('app.bsc.update', [$bsc, $step]) }}" class="dc-form" novalidate data-once>
                     @csrf
                     @if ($isNew)
-                        {{-- Reconnaît un formulaire envoyé deux fois : un seul brouillon est créé. --}}
-                        <input type="hidden" name="cle" value="{{ old('cle', (string) Str::uuid()) }}" autocomplete="off">
+                        <x-portail.creation-fields />
                     @else
                         @method('put')
                     @endif

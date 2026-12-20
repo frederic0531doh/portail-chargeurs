@@ -17,6 +17,7 @@
         'dash' => 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
         'arrow' => 'M5 12h14M13 6l6 6-6 6',
         'external' => 'M7 17L17 7M9 7h8v8',
+        'chevron' => 'M6 9l6 6 6-6',
         'plus' => 'M12 5v14M5 12h14',
         'login' => 'M10 4H4v16h6M14 8l4 4-4 4M18 12H9',
         'search' => 'M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4',

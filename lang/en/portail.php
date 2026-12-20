@@ -689,7 +689,21 @@ return [
             'suspended' => 'The OIC has suspended your organisation. You can still view your files, but nothing can be changed, submitted or paid.',
         ],
         'verified_at' => 'Verified on :date.',
-        'others' => 'You are also a member of: :names. Your space only shows :current, the first organisation you joined: choosing the organisation is not available yet.',
+        'others' => 'You are a member of several organisations. Your space shows :current. Choose another one to see its files.',
+        'shown_missing' => 'The organisation for this form was missing. Nothing was saved. Check the organisation shown at the top of the page, then try again.',
+        'switch' => [
+            'current' => 'Active organisation',
+            'title' => 'Change organisation',
+            'show' => 'Show',
+            'active' => 'active',
+            'note' => 'This choice applies to your account, on the portal and in the mobile app.',
+        ],
+        // Dossier ouvert alors qu’une autre structure est active
+        'elsewhere' => [
+            'title' => 'This file belongs to :organization',
+            'text' => 'Your active organisation is :current: menus, counters and lists show its files, not this one.',
+            'open' => 'Switch to this organisation',
+        ],
         'fix' => 'Correct and submit again',
         'add_documents' => 'View or add documents',
         'help_text' => 'For any question about the verification of your organisation, contact the OIC.',
@@ -785,6 +799,7 @@ return [
             'invited' => 'The invitation has been sent to :email. It is valid until :date.',
             'resent' => 'A new link has been sent to :email, valid until :date. The previous one no longer works.',
             'invitation_cancelled' => 'The invitation is cancelled.',
+            'switched' => 'Your space now shows :organization.',
             'left' => 'You have left :organization. Your space now shows :current.',
             'left_last' => 'You have left :organization. Your account is no longer linked to any organisation: you have been logged out.',
         ],
@@ -806,7 +821,7 @@ return [
         'verify_text' => 'First verify the e-mail address of your account. You will then come back here to accept the invitation.',
         'accept_text' => 'You are logged in as :email. Accept to join the organisation.',
         'accept' => 'Accept the invitation',
-        'second' => 'You are already a member of :current. If you accept, you will also be a member of :organization, but your space will still only show :current: choosing the organisation is not available yet.',
+        'second' => 'You are already a member of :current. If you accept, your space will immediately show :organization. You can go back to :current at any time, using the organisation menu at the top of your space.',
         'other' => 'You are logged in as :email, but this invitation was sent to :invited. To accept it, change account.',
         'switch' => 'Change account',
         'staff' => 'You are logged in with an OIC account (:email). An invitation can only be accepted with a shipper account.',
@@ -814,7 +829,6 @@ return [
         'flash' => [
             'joined' => 'You have joined :organization. Your role: :role.',
             'registered' => 'Your account is created. You have joined :organization. Your role: :role.',
-            'joined_other' => 'Your access to :organization is saved. Your role: :role. Your space still only shows :current: choosing the organisation is not available yet.',
         ],
     ],
 

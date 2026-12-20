@@ -71,9 +71,13 @@ class BscController extends Controller
     /** Page seule : le brouillon naît au premier enregistrement. */
     public function create(Request $request): View|RedirectResponse
     {
-        return $request->user()->can('draft', $request->user()->currentOrganization())
-            ? $this->form($request, new BscRequest, 1)
-            : to_route('app.bsc.index'); // la liste explique pourquoi
+        if ($request->user()->can('draft', $request->user()->currentOrganization())) {
+            return $this->form($request, new BscRequest, 1);
+        }
+
+        $request->session()->reflash(); // refus de CheckShownOrganization
+
+        return to_route('app.bsc.index'); // la liste explique pourquoi
     }
 
     /** Un même formulaire renvoyé (double clic, retour arrière) met à jour le brouillon déjà créé. */
