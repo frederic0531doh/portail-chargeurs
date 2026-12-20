@@ -20,6 +20,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 /**
  * « Ma structure ». La page montre la structure active ; chaque envoi porte l'identifiant de la structure affichée, pour
@@ -71,12 +72,16 @@ class OrganizationController extends Controller
         return to_route('app.organization')->with('success', __('portail.organization.flash.resubmitted'));
     }
 
-    /** Toujours vers le tableau de bord : jamais sur un dossier de l'ancienne structure. */
+    /**
+     * Vers le tableau de bord, ou vers le dossier d'où vient la demande (<x-portail.other-organization>). Le formulaire
+     * n'envoie que l'identifiant de ce dossier, cherché dans la structure choisie : jamais une adresse de retour.
+     */
     public function activate(Request $request, Organization $organization, SwitchOrganization $switch): RedirectResponse
     {
         $switch->handle($request->user(), $organization);
 
-        return to_route('app.dashboard')->with('success', __('portail.organization.flash.switched', ['organization' => $organization->legal_name]));
+        return redirect($this->fileUrl($request, $organization) ?? route('app.dashboard'))
+            ->with('success', __('portail.organization.flash.switched', ['organization' => $organization->legal_name]));
     }
 
     public function leave(Request $request, Organization $organization, LeaveOrganization $leave): RedirectResponse
@@ -96,5 +101,18 @@ class OrganizationController extends Controller
         $request->session()->regenerateToken();
 
         return to_route('login')->with('success', __('portail.organization.flash.left_last', $names));
+    }
+
+    private function fileUrl(Request $request, Organization $organization): ?string
+    {
+        foreach (['bsc' => $organization->bscRequests(), 'dut' => $organization->dutDocuments()] as $type => $files) {
+            $uuid = $request->input($type);
+
+            if (Str::isUuid($uuid) && $file = $files->where('uuid', strtolower($uuid))->first()) {
+                return route("app.{$type}.show", $file);
+            }
+        }
+
+        return null;
     }
 }

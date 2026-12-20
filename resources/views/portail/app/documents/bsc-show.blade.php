@@ -20,7 +20,7 @@
     <x-portail.page-title :eyebrow="__('portail.services.bsc')" :title="$bsc->reference" :text="BscScreen::route($bsc)">
         <a href="{{ route('app.bsc.index') }}" class="ep-go">{{ __('portail.actions.back') }}</a>
     </x-portail.page-title>
-    <x-portail.other-organization :organization="$bsc->organization" />
+    <x-portail.other-organization :file="$bsc" />
 
     @if ($errors->any())
         <div class="flash flash--error" role="alert"><ul class="dc-errors">@foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>

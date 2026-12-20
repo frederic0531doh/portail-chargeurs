@@ -1,6 +1,10 @@
-{{-- Dossier d'une autre structure de la personne (lien d'un e-mail) : consultable, mais le reste de l'espace montre la structure active. --}}
-@props(['organization'])
+{{--
+    Dossier (BSC ou DUT) d'une autre structure de la personne (lien d'un e-mail) : consultable, mais le reste de l'espace
+    montre la structure active. Le bouton change de structure et garde la personne sur ce dossier.
+--}}
+@props(['file'])
 @php
+    $organization = $file->organization;
     $active = auth()->user()->currentOrganization();
 @endphp
 @unless ($organization->is($active))
@@ -9,6 +13,7 @@
         <p class="og-break">{{ __('portail.organization.elsewhere.text', ['current' => $active->legal_name]) }}</p>
         <form method="post" action="{{ route('app.organization.activate', $organization) }}" data-once>
             @csrf
+            <input type="hidden" name="{{ \App\Support\Shipper\Files::type($file) }}" value="{{ $file->uuid }}">
             <x-portail.pill type="submit" variant="line" small>{{ __('portail.organization.elsewhere.open') }}</x-portail.pill>
         </form>
     </div>

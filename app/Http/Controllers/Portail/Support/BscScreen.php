@@ -6,11 +6,10 @@ use App\Enums\BscDocumentKind;
 use App\Enums\BscFeeDecision;
 use App\Enums\BscStatus;
 use App\Enums\OrganizationRole;
-use App\Enums\UserType;
 use App\Enums\VerificationStatus;
 use App\Models\BscRequest;
+use App\Models\DutDocument;
 use App\Models\Payment;
-use App\Models\StatusHistory;
 use App\Models\User;
 use App\Support\Bsc\BscAbilities;
 use App\Support\Bsc\BscFields;
@@ -140,36 +139,18 @@ class BscScreen
         };
     }
 
-    /**
-     * Du plus récent au plus ancien, création comprise. Seule l'origine est donnée, jamais le nom d'un agent.
-     *
-     * @return Collection<int, array{label: string, by: string, date: string, comment: ?string}>
-     */
+    /** @return Collection<int, array{label: string, by: string, date: string, comment: ?string}> */
     public function history(BscRequest $bsc): Collection
     {
-        return $bsc->statusHistories->toBase()->map(fn (StatusHistory $history) => [
-            'label' => BscStatus::from($history->to)->label(),
-            'by' => __('portail.bsc.history.'.match ($history->user?->type) {
-                UserType::Staff => 'oic',
-                UserType::Shipper => 'shipper',
-                null => 'system',
-            }),
-            'date' => self::moment($history->created_at),
-            'comment' => $history->comment,
-        ])->push([
-            'label' => __('portail.bsc.history.created'),
-            'by' => __('portail.bsc.history.shipper'),
-            'date' => self::moment($bsc->created_at),
-            'comment' => null,
-        ]);
+        return FileHistory::of($bsc, __('portail.bsc.history.created'));
     }
 
     /** « Brouillon enregistré à 10 h 42 », avec la date si ce n'est pas aujourd'hui. */
-    public static function saved(BscRequest $bsc): string
+    public static function saved(BscRequest|DutDocument $file): string
     {
-        return DisplayDate::format($bsc->updated_at) === DisplayDate::format(now())
-            ? __('portail.bsc.saved_at', ['time' => self::time($bsc->updated_at)])
-            : __('portail.bsc.saved_on', ['date' => self::moment($bsc->updated_at)]);
+        return DisplayDate::format($file->updated_at) === DisplayDate::format(now())
+            ? __('portail.bsc.saved_at', ['time' => self::time($file->updated_at)])
+            : __('portail.bsc.saved_on', ['date' => self::moment($file->updated_at)]);
     }
 
     /** « 16 déc. 2026 à 10 h 42 » */

@@ -1,0 +1,30 @@
+/* Contrôle d'un DUT par son QR code : lisible en plein soleil sur un téléphone. Aucune maquette : fond des pages d'accès. */
+.vd{min-height:100vh;padding:0 16px 32px;background:#061A33;color:#1F2A37}
+.vd-bar{max-width:680px;min-height:0;padding:16px 0;flex-wrap:nowrap;gap:12px}
+.vd-bar .pt-brand{min-width:0;gap:10px}
+.vd-bar .pt-brand img{height:40px}
+.vd-card{max-width:680px;margin:0 auto;border-radius:24px;overflow:hidden;background:#FFFFFF}
+.vd-card:focus{outline:none}
+.vd-verdict{display:flex;gap:16px;align-items:center;padding:24px;color:#FFFFFF}
+.vd-verdict--valid{background:#2F7A34}
+.vd-verdict--invalid,.vd-verdict--unknown{background:#B42318}
+.vd-ic{flex:none;width:60px;height:60px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#FFFFFF}
+.vd-verdict--valid .vd-ic{color:#2F7A34}
+.vd-verdict--invalid .vd-ic,.vd-verdict--unknown .vd-ic{color:#B42318}
+.vd-verdict h1{margin:0;font:700 32px/36px Jost,sans-serif;color:#FFFFFF}
+.vd-verdict p{margin:6px 0 0;font-size:16px;line-height:23px;font-weight:500}
+.vd-body{display:flex;flex-direction:column;gap:18px;align-items:flex-start;padding:24px}
+.vd-body p,.vd-body h2{margin:0;overflow-wrap:anywhere}
+.vd-body .dc-list{font-size:16px;color:#1F2A37}
+.vd-compare{font-size:15px;line-height:22px;font-weight:600}
+.vd-dl{width:100%;margin:0;border-top:1px solid #DCE5EF}
+.vd-dl > div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:12px 0;border-bottom:1px solid #DCE5EF;font-size:16px;line-height:22px}
+.vd-dl dt{color:#4A4C4E}
+.vd-dl dd{margin:0;font-weight:600;color:#061A33;overflow-wrap:anywhere}
+.vd-dl dd.vd-none{font-weight:400;color:#4A4C4E}
+@media (max-width:420px){
+  .vd-bar .sep,.vd-bar .nm span{display:none}
+  .vd-verdict{padding:20px 16px;gap:14px}
+  .vd-verdict h1{font-size:28px;line-height:32px}
+  .vd-body{padding:20px 16px}
+}

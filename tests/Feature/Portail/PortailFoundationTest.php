@@ -20,18 +20,19 @@ beforeEach(function () {
     $this->seed(CatalogSeeder::class);
     $this->shipper = User::factory()->inOrganization()->create(['name' => 'Aminata Koné']);
     BscRequest::factory()->for($this->shipper->currentOrganization())->create(['uuid' => BSC]);
+    DutDocument::factory()->for($this->shipper->currentOrganization())->create(['uuid' => DUT]);
 });
 
 dataset('pages publiques', [
     '/', '/aide', '/connexion', '/inscription', '/mot-de-passe-oublie',
-    '/verifier/dut/apercu', '/verifier/carte/apercu',
+    '/verifier/carte/apercu',
     '/services/bsc', '/services/dut', '/services/fret', '/services/geolocalisation', '/services/parcs', '/services/entrepot-sous-douane',
     '/services/transit', '/services/escorte', '/services/carte-chargeur', '/services/sysanev', '/services/seminaires', '/services/observatoire',
 ]);
 
 dataset('pages de l’espace', [
     '/espace', '/espace/bsc', '/espace/bsc/nouveau', '/espace/bsc/'.BSC, '/espace/bsc/'.BSC.'/etape/1', '/espace/bsc/'.BSC.'/etape/5',
-    '/espace/dut', '/espace/dut/nouveau', '/espace/dut/'.DUT,
+    '/espace/dut', '/espace/dut/nouveau', '/espace/dut/'.DUT, '/espace/dut/'.DUT.'/modification', '/espace/dut/'.DUT.'/verification',
     '/espace/convois', '/espace/convois/'.CONVOY,
     '/espace/fret', '/espace/fret?onglet=camions', '/espace/fret?onglet=publications',
     '/espace/terrain', '/espace/terrain/parcs', '/espace/terrain/entrepot', '/espace/terrain/transit', '/espace/terrain/escorte',
@@ -66,7 +67,7 @@ test('un identifiant inconnu donne une page introuvable', function (string $url)
 test('l’aperçu de vérification QR est refusé en production', function () {
     $this->app->detectEnvironment(fn () => 'production');
 
-    $this->get('/verifier/dut/apercu')->assertNotFound();
+    $this->get('/verifier/carte/apercu')->assertNotFound();
 });
 
 test('les listes sans page propre redirigent vers leur section', function () {

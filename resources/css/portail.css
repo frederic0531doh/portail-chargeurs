@@ -11,4 +11,5 @@
 @import "./portail/pages/tableau-de-bord.css";
 @import "./portail/pages/documents.css";
 @import "./portail/pages/structure.css";
+@import "./portail/pages/verification.css";
 /* … une feuille par écran pour les styles propres à la page */

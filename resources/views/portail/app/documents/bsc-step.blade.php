@@ -22,7 +22,7 @@
 @section('content')
     <x-portail.page-title :eyebrow="__('portail.footer.online')" :title="__('portail.app.documents')">@include('portail.app.documents.tabs', ['doc' => 'bsc'])</x-portail.page-title>
 
-    @unless ($isNew)<x-portail.other-organization :organization="$bsc->organization" />@endunless
+    @unless ($isNew)<x-portail.other-organization :file="$bsc" />@endunless
 
     <x-portail.steps :steps="$steps" :current="$step" :done="$done" :links="$links" :label="__('portail.app.bsc_steps')" />
 

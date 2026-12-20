@@ -35,7 +35,8 @@ Route::get('/services', [ServiceController::class, 'index'])->name('services.ind
 Route::get('/services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/services/{service:slug}/documents/{document:uuid}', [ServiceController::class, 'document'])->whereUuid('document')->name('services.document');
 Route::get('/aide', HelpController::class)->name('help');
-Route::get('/verifier/dut/{token}', [VerificationController::class, 'dut'])->name('verify.dut');
+// QR code d'un DUT : jamais en cache, car un DUT peut être annulé. Limite large : un réseau mobile partage ses adresses IP.
+Route::get('/verifier/dut/{token}', [VerificationController::class, 'dut'])->middleware([KeepAddressPrivate::class, 'throttle:60,1,verify-dut'])->name('verify.dut');
 Route::get('/verifier/carte/{token}', [VerificationController::class, 'card'])->name('verify.card');
 Route::get('/langue/{locale}', LocaleController::class)->whereIn('locale', ['fr', 'en'])->name('locale.switch');
 
@@ -90,7 +91,20 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
     Route::controller(DutController::class)->prefix('dut')->name('dut.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/nouveau', 'create')->name('create');
-        Route::get('/{dut}', 'show')->whereUuid('dut')->name('show'); // TODO portail-api : {dut:uuid}
+        Route::post('/nouveau', 'store')->middleware(CheckShownOrganization::class)->name('store');
+
+        // Un dossier : 404 hors de la structure (DutDocumentPolicy::view)
+        Route::prefix('{dut}')->whereUuid('dut')->middleware('can:view,dut')->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::get('/modification', 'edit')->name('edit');
+            Route::put('/modification', 'update')->name('update');
+            Route::get('/verification', 'review')->name('review');
+            Route::post('/emission', 'issue')->name('issue');
+            Route::post('/depart', 'depart')->name('depart');
+            Route::post('/arrivee', 'deliver')->name('deliver');
+            Route::post('/annulation', 'cancel')->name('cancel');
+            Route::get('/pdf', 'pdf')->name('pdf'); // adresse signée, créée par DutScreen::pdfUrl()
+        });
     });
 
     Route::get('/convois', [ConvoyController::class, 'index'])->name('convoys.index');

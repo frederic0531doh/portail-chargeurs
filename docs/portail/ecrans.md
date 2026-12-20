@@ -12,7 +12,7 @@ Source : `docs/portail/maquette/*.dc.html` (canevas « Maquette Portail des Char
 | Connexion / création de compte | `Invite-Connexion.dc.html` | `/connexion`, `/inscription` | `login`, `register` | `portail/auth/login.blade.php`, `register.blade.php` (onglets) | — |
 | Mot de passe oublié, nouveau mot de passe (chargeurs et agents), vérification e-mail | (même habillage que la connexion) | `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe/{token}`, `/verification-email` | `password.request`, `password.reset`, `verification.notice` | `portail/auth/*` | — |
 | Aide / ticket invité | sans maquette (l'ancre `#aide` de l'accueil y renvoie) | `/aide` | `help` | `portail/help.blade.php` | `Setting` (`contact`), `Faq`, `Service` ; `Ticket` à venir |
-| Vérification DUT / carte (QR) | — | `/verifier/dut/{token}`, `/verifier/carte/{token}` | `verify.dut`, `verify.card` | `portail/verify.blade.php` | `DutDocument`, `ShipperCard` |
+| Vérification DUT / carte (QR) | — | `/verifier/dut/{token}`, `/verifier/carte/{token}` | `verify.dut`, `verify.card` | `portail/verify-dut.blade.php`, `portail/verify.blade.php` (aperçu de la carte) | `DutVerification`, `ShipperCard` |
 
 ## Espace chargeur (connecté, middleware `auth`, `verified`, `shipper`)
 
@@ -23,6 +23,7 @@ Préfixe `/espace`, layout `layouts/portail-app` (menu latéral `AppSidebar` + b
 | Tableau de bord | `App-TableauDeBord.dc.html` | `/espace` | `app.dashboard` | `portail/app/dashboard.blade.php` | compteurs, dossiers récents, convois actifs, carte |
 | BSC et DUT en ligne (onglets) | `App-Documents.dc.html` | `/espace/bsc`, `/espace/bsc/nouveau`, `/espace/bsc/{bsc:uuid}` ; `/espace/dut…` | `app.bsc.*`, `app.dut.*` | `portail/app/documents/*` | `BscRequest`, `DutDocument` |
 | Demande de BSC en 5 étapes | `App-Documents.dc.html` (onglet BSC) | `/espace/bsc/{uuid}/etape/{n}` | `app.bsc.step` | `portail/app/documents/bsc-step.blade.php` | étapes : Expédition, Marchandises, Pièces jointes, Paiement, Validation ; brouillon enregistré à chaque étape |
+| DUT : formulaire, récapitulatif avant émission, fiche | `App-Documents.dc.html` (onglet DUT) pour le formulaire | `/espace/dut/nouveau`, `/espace/dut/{uuid}/modification`, `/espace/dut/{uuid}/verification`, `/espace/dut/{uuid}` | `app.dut.create`, `.edit`, `.review`, `.show` | `portail/app/documents/dut-*.blade.php` | `DutDocument` ; droits : `DutAbilities::for()` |
 | Géolocalisation des convois | `App-Geolocalisation.dc.html` | `/espace/convois`, `/espace/convois/{convoy:uuid}` | `app.convoys.*` | `portail/app/convoys/*` | `Convoy`, positions (interrogation 30 s), événements |
 | Bourse de Fret | `App-BourseFret.dc.html` | `/espace/fret` (onglets offres / camions / mes publications) | `app.freight.*` | `portail/app/freight/*` | `FreightOffer`, `FreightCapacity`, `FreightProposal` |
 | Services de terrain | `App-ServicesTerrain.dc.html` | `/espace/terrain/{type?}` (`parcs`, `entrepot`, `transit`, `escorte`) | `app.field.*` | `portail/app/field/*` | `FieldRequest`, `Parking` |

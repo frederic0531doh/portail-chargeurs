@@ -6,6 +6,7 @@ use App\Enums\FieldRequestType;
 use App\Http\Controllers\Portail\App\FieldController;
 use App\Models\BscRequest;
 use App\Models\Convoy;
+use App\Models\DutDocument;
 use App\Models\FieldRequest;
 use App\Models\FreightOffer;
 use App\Models\Organization;
@@ -43,8 +44,8 @@ class ShipperFiles
     }
 
     /**
-     * Un BSC s'ouvre sur son dossier. Les autres écrans de détail ne lisent pas encore les vrais dossiers : le lien
-     * mène à la liste du service.
+     * Un BSC ou un DUT s'ouvre sur son dossier. Les autres écrans de détail ne lisent pas encore les vrais dossiers :
+     * le lien mène à la liste du service.
      *
      * @return Row
      */
@@ -52,10 +53,10 @@ class ShipperFiles
     {
         [$code, $service, $url] = match (true) {
             $file instanceof BscRequest => ['BSC', 'bsc', route('app.bsc.show', $file)],
+            $file instanceof DutDocument => ['DUT', 'dut', route('app.dut.show', $file)],
             $file instanceof FieldRequest => $this->field($file->type),
             $file instanceof FreightOffer => ['FRET', 'fret', route('app.freight.index', ['onglet' => 'publications'])],
             $file instanceof Convoy => ['GEO', 'geo', route('app.convoys.index')],
-            default => [strtoupper($type = Files::type($file)), $type, route("app.{$type}.index")], // DUT
         };
 
         return [
@@ -65,7 +66,7 @@ class ShipperFiles
             'date' => DisplayDate::format($file->created_at),
             'status' => $file->currentStatus(),
             'url' => $url,
-            'hint' => $file instanceof BscRequest
+            'hint' => $file instanceof BscRequest || $file instanceof DutDocument
                 ? __('portail.dashboard.open_file')
                 : __('portail.dashboard.open_list', ['service' => __('portail.services.'.$service)]),
         ];

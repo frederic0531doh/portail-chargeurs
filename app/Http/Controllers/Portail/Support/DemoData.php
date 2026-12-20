@@ -24,29 +24,9 @@ final class DemoData
         return [
             ['reference' => 'BSC-2026-04812', 'code' => 'BSC', 'subject' => 'Conteneurs 2 × 40’ · Anvers → Abidjan', 'date' => '16 déc. 2026', 'label' => 'À compléter', 'color' => 'wait'],
             ['reference' => 'BSC-2026-04790', 'code' => 'BSC', 'subject' => 'Vrac riz · Bangkok → San Pedro', 'date' => '14 déc. 2026', 'label' => 'En traitement', 'color' => 'info'],
-            ['reference' => 'DUT-2026-11873', 'code' => 'DUT', 'subject' => 'Abidjan → Ouagadougou · 3 camions', 'date' => '13 déc. 2026', 'label' => 'Émis', 'color' => 'ok'],
             ['reference' => 'ESC-2026-00341', 'code' => 'ESC', 'subject' => 'Escorte convoi CV-0412 · Abidjan → Bouaké', 'date' => '12 déc. 2026', 'label' => 'À confirmer', 'color' => 'wait'],
             ['reference' => 'FRET-2026-00977', 'code' => 'FRET', 'subject' => 'Offre : 28 t ciment · San Pedro → Man', 'date' => '10 déc. 2026', 'label' => '3 propositions', 'color' => 'ok'],
         ];
-    }
-
-    /**
-     * DUT. Les UUID sont factices : l'URL n'expose jamais l'identifiant interne.
-     *
-     * @return list<array<string, string>>
-     */
-    public static function documents(): array
-    {
-        // TODO portail-api : DutDocument de la structure (policy view)
-        return [
-            ['uuid' => '00000000-0000-4000-8000-000000011873', 'reference' => 'DUT-2026-11873', 'code' => 'DUT', 'route' => 'Abidjan → Ouagadougou', 'date' => '13 déc. 2026', 'label' => 'Émis', 'color' => 'ok'],
-        ];
-    }
-
-    /** @return array<string, string>|null */
-    public static function document(string $code, string $uuid): ?array
-    {
-        return collect(self::documents())->where('code', $code)->firstWhere('uuid', $uuid);
     }
 
     /** @return list<array<string, mixed>> */
