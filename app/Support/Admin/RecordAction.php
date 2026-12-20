@@ -25,6 +25,9 @@ final readonly class RecordAction
         public ?string $warning = null,
         /** @var array<string, string> champs cachés envoyés avec la décision */
         public array $fields = [],
+        public ?string $form = null,
+        /** @var array<string, mixed> */
+        public array $formData = [],
     ) {}
 
     /**
@@ -39,6 +42,7 @@ final readonly class RecordAction
      * @param  string|null  $reasonHelp  aide affichée sous le champ du motif
      * @param  string|null  $warning  avertissement mis en valeur dans la confirmation
      * @param  array<string, string>  $fields  champs cachés envoyés avec la décision
+     * @param  string|null  $form  vue des champs propres à cette action, ajoutés dans la modale ; elle reçoit `action`
      */
     public static function transition(
         string $key,
@@ -55,19 +59,22 @@ final readonly class RecordAction
         ?string $reasonHelp = null,
         ?string $warning = null,
         array $fields = [],
+        ?string $form = null,
     ): self {
         $current = $record->currentStatus();
         $available = $current->canTransitionTo($to)
             && ($from === [] || in_array($current, $from, true))
             && Gate::allows($ability, $record);
 
-        return new self($key, $label, $url, $style, $reason, $confirm, $available, $reasonHint, $reasonHelp, $warning, $fields);
+        return new self($key, $label, $url, $style, $reason, $confirm, $available, $reasonHint, $reasonHelp, $warning, $fields, $form);
     }
 
     /**
      * Action sans changement de statut (assignation, note interne…).
      *
      * @param  string  $reasonHint  destinataire du motif, affiché à côté du champ
+     * @param  string|null  $form  vue des champs propres à cette action, ajoutés dans la modale ; elle reçoit `action` et `formData`
+     * @param  array<string, mixed>  $formData
      */
     public static function permitted(
         string $key,
@@ -79,12 +86,14 @@ final readonly class RecordAction
         bool $reason = false,
         ?string $confirm = null,
         string $reasonHint = 'communiqué au chargeur',
+        ?string $form = null,
+        array $formData = [],
     ): self {
-        return new self($key, $label, $url, $style, $reason, $confirm, Gate::allows($ability, $record), $reasonHint);
+        return new self($key, $label, $url, $style, $reason, $confirm, Gate::allows($ability, $record), $reasonHint, form: $form, formData: $formData);
     }
 
     public function needsDialog(): bool
     {
-        return $this->needsReason || $this->confirm !== null || $this->warning !== null || $this->fields !== [];
+        return $this->needsReason || $this->confirm !== null || $this->warning !== null || $this->fields !== [] || $this->form !== null;
     }
 }

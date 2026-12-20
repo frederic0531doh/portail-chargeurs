@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AttachmentController;
 use App\Http\Controllers\Admin\Auth\ConfirmPasswordController;
 use App\Http\Controllers\Admin\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\Auth\TwoFactorSetupController;
+use App\Http\Controllers\Admin\BscController;
 use App\Http\Controllers\Admin\ComponentDemoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InboxController;
@@ -56,6 +57,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::post('/reactivation', [OrganizationController::class, 'reactivate'])->name('reactivate');
                     Route::post('/pieces/{document}/acceptation', [OrganizationController::class, 'acceptDocument'])->whereUuid('document')->name('documents.accept');
                     Route::post('/pieces/{document}/refus', [OrganizationController::class, 'rejectDocument'])->whereUuid('document')->name('documents.reject');
+                });
+            });
+
+            // BSC
+            Route::prefix('bsc')->name('bsc.')->middleware('can:admin.bsc')->group(function () {
+                Route::get('/', [BscController::class, 'index'])->name('index');
+
+                Route::prefix('{bsc}')->whereUuid('bsc')->group(function () {
+                    Route::get('/', [BscController::class, 'show'])->name('show');
+                    Route::get('/document', [BscController::class, 'document'])->name('document');
+                    Route::post('/prise-en-charge', [BscController::class, 'take'])->name('take');
+                    Route::post('/attribution', [BscController::class, 'assign'])->name('assign');
+                    Route::post('/complement', [BscController::class, 'requestComplement'])->name('complement');
+                    Route::post('/refus', [BscController::class, 'reject'])->name('reject');
+                    Route::post('/validation', [BscController::class, 'approve'])->name('validate');
+                    Route::post('/frais', [BscController::class, 'correctFees'])->name('fees');
+                    Route::post('/pdf', [BscController::class, 'retryPdf'])->name('pdf.retry');
+                    Route::post('/guce', [BscController::class, 'resendToGuce'])->name('guce.resend');
+                    Route::post('/pieces/{document}/acceptation', [BscController::class, 'acceptDocument'])->whereUuid('document')->name('documents.accept');
+                    Route::post('/pieces/{document}/refus', [BscController::class, 'rejectDocument'])->whereUuid('document')->name('documents.reject');
                 });
             });
 

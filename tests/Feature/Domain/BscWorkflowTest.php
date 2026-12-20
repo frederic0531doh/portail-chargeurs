@@ -455,7 +455,7 @@ test('notifications : les bons destinataires, une seule fois, dans leur langue',
     app()->setLocale('en');
     $mail = (new BscStatusUpdated($bsc->fresh(), BscStatus::AwaitingPayment))->toMail($english);
     expect($mail->subject)->toContain('BSC to pay')->and($mail->render()->toHtml())->toContain('12,000')->toContain('/en/espace/bsc/'.$bsc->uuid);
-    expect((new BscToReview($bsc))->toMail($this->officer)->actionUrl)->toEndWith('/admin');
+    expect((new BscToReview($bsc))->toMail($this->officer)->actionUrl)->toEndWith('/admin/bsc/'.$bsc->uuid);
 });
 
 test('une panne du GUCE ne défait pas la validation ; un agent la relance', function () {

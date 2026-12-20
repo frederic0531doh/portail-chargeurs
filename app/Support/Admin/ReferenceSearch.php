@@ -12,7 +12,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
-/** Recherche globale par référence (BSC-…, DUT-…, CV-…), limitée aux dossiers que l'agent peut consulter. */
+/** Recherche globale par référence (BSC-…, DUT-…, CV-…), limitée aux dossiers que l'agent peut consulter. Aucun brouillon de BSC. */
 class ReferenceSearch
 {
     public const MIN_LENGTH = 3;
@@ -39,7 +39,7 @@ class ReferenceSearch
 
         return collect(self::MODELS)
             ->filter(fn (array $entry) => $entry[0]->allows($user))
-            ->flatMap(fn (array $entry) => $entry[1]::query()
+            ->flatMap(fn (array $entry) => ($entry[1] === BscRequest::class ? BscQueue::received() : $entry[1]::query())
                 ->with('organization')
                 ->where('reference', 'like', "%{$term}%")
                 ->latest('id')->limit(self::LIMIT)->get())

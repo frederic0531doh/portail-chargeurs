@@ -2,6 +2,7 @@
 
 namespace App\Support\Admin;
 
+use App\Actions\Bsc\AssignBscRequest;
 use App\Enums\BscStatus;
 use App\Enums\ConvoyEventType;
 use App\Enums\DutStatus;
@@ -16,6 +17,7 @@ use App\Models\FieldRequest;
 use App\Models\FreightOffer;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Support\Staff\AssignedFiles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +65,12 @@ class DashboardData
     {
         $records = collect();
 
+        if (AdminModule::Bsc->allows($user)) {
+            $records = $records->concat(BscQueue::withSentAt(BscQueue::received())->with('organization')->where('assigned_to', $user->getKey())
+                ->whereIn('status', AssignBscRequest::OPEN)
+                ->orderBy('sent_at')->limit($limit)->get());
+        }
+
         if (AdminModule::Parking->allows($user)) {
             $records = $records->concat(FieldRequest::query()->with('organization')->where('assigned_to', $user->getKey())
                 ->whereIn('status', [FieldRequestStatus::Submitted, FieldRequestStatus::InReview, FieldRequestStatus::Confirmed])
@@ -75,7 +83,17 @@ class DashboardData
                 ->oldest()->limit($limit)->get());
         }
 
-        return $records->sortBy('created_at')->take($limit)->values();
+        return $records->sortBy(fn (Model $record) => $record->sent_at ?? $record->created_at)->take($limit)->values();
+    }
+
+    /** Tous les dossiers en cours assignés à l'agent, dans les modules qui lui sont permis. */
+    public function assignedCount(User $user): int
+    {
+        $files = AssignedFiles::count($user);
+
+        return (AdminModule::Bsc->allows($user) ? $files['bsc'] : 0)
+            + (AdminModule::Parking->allows($user) ? $files['field'] : 0)
+            + (AdminModule::Tickets->allows($user) ? $files['tickets'] : 0);
     }
 
     /**

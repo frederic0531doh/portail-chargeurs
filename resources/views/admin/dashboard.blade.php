@@ -14,25 +14,31 @@
     @endif
 
     <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <x-admin.panel title="Mes dossiers assignés">
+        <x-admin.panel :title="'Mes dossiers assignés'.($assignedCount ? ' ('.$assignedCount.')' : '')">
             @if ($assigned->isEmpty())
                 <x-admin.empty-state title="Aucun dossier ne vous est assigné." />
             @else
                 <div class="overflow-x-auto">
-                    <table class="table">
+                    <table class="table table-sm">
                         <thead><tr><th scope="col">Référence</th><th scope="col">Structure</th><th scope="col">Statut</th><th scope="col">Ancienneté</th></tr></thead>
                         <tbody>
                             @foreach ($assigned as $record)
                                 <tr>
-                                    <th scope="row" class="whitespace-nowrap">{{ $record->reference }}</th>
+                                    <th scope="row" class="whitespace-nowrap"><x-admin.record-link :record="$record" /></th>
                                     <td>{{ $record->organization?->legal_name ?? 'Invité' }}</td>
                                     <td><x-admin.status-badge :status="$record->currentStatus()" /></td>
-                                    <td><x-admin.age-badge :since="$record->created_at" /></td>
+                                    <td><x-admin.age-badge :since="$record->sent_at ?? $record->created_at" /></td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
+                @if ($assignedCount > $assigned->count())
+                    <p class="text-sm text-base-content/70">Les {{ $assigned->count() }} plus anciens sont affichés.</p>
+                @endif
+                @can('admin.bsc')
+                    <a class="link link-primary self-start" href="{{ route('admin.bsc.index', ['agent' => \App\Support\Admin\BscQueue::MINE]) }}">Voir tous mes BSC</a>
+                @endcan
             @endif
         </x-admin.panel>
 

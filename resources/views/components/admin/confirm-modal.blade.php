@@ -23,7 +23,7 @@
                 <div class="alert alert-warning" role="note"><span class="font-medium">{{ $warning }}</span></div>
             @endif
             @if (trim($slot) !== '')
-                <div>{{ $slot }}</div>
+                <div class="flex flex-col gap-4">{{ $slot }}</div>
             @endif
             @if ($reason)
                 <div class="flex flex-col gap-1">

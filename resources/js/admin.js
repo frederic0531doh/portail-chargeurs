@@ -80,5 +80,15 @@ Alpine.data('adminTable', () => ({
   },
 }));
 
+// Frais d'un BSC : rappelle la décision avant l'envoi. Aucun choix ni montant n'est proposé ; le serveur refait le contrôle.
+Alpine.data('feeDecision', (decision, amount) => ({
+  decision,
+  amount,
+  get formatted() {
+    const digits = this.amount.replace(/\s+/g, '');
+    return /^[1-9]\d{0,11}$/.test(digits) ? `${Number(digits).toLocaleString('fr-FR')} FCFA` : null;
+  },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();

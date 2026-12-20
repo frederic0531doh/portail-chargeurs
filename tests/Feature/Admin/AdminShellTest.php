@@ -114,11 +114,12 @@ test('le tableau de bord ne donne que les chiffres du rôle', function () {
 });
 
 test('la recherche ne renvoie que les dossiers permis', function () {
-    $bsc = BscRequest::factory()->create(['reference' => 'BSC-2026-90001']);
+    $bsc = BscRequest::factory()->create(['reference' => 'BSC-2026-90001', 'status' => BscStatus::Submitted]);
+    $draft = BscRequest::factory()->create(['reference' => 'BSC-2026-90002']);
     $dut = DutDocument::factory()->create(['reference' => 'DUT-2026-90001']);
 
     $this->actingAs(confirmedAgent(StaffRole::BscOfficer))->get('/admin/recherche?q=2026-9000')
-        ->assertOk()->assertSee($bsc->reference)->assertDontSee($dut->reference);
+        ->assertOk()->assertSeeHtml('href="'.route('admin.bsc.show', $bsc).'"')->assertDontSee([$dut->reference, $draft->reference]);
     $this->get('/admin/recherche?q=DUT-2026')->assertDontSee($dut->reference)->assertSee('Aucun dossier trouvé');
     $this->get('/admin/recherche?q=%25%25%25')->assertOk()->assertDontSee($bsc->reference);
     $this->get('/admin/recherche?q[]=BSC')->assertOk()->assertSee('Saisissez au moins 3');

@@ -12,7 +12,7 @@
         :empty="mb_strlen($term) < $min ? 'Saisissez au moins '.$min.' caractères d’une référence.' : 'Aucun dossier trouvé parmi ceux que vous pouvez consulter.'">
         @foreach ($results as $record)
             <tr>
-                <th scope="row" class="whitespace-nowrap">{{ $record->reference }}</th>
+                <th scope="row" class="whitespace-nowrap"><x-admin.record-link :record="$record" /></th>
                 <td>{{ $record->organization?->legal_name ?? 'Invité' }}</td>
                 <td><x-admin.status-badge :status="$record->currentStatus()" /></td>
                 <td class="whitespace-nowrap">{{ \App\Support\DisplayDate::format($record->created_at, 'DD/MM/YYYY HH:mm') }}</td>

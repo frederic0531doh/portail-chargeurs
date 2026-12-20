@@ -16,6 +16,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'stats' => $data->stats($user),
             'assigned' => $data->assigned($user),
+            'assignedCount' => $data->assignedCount($user),
             'services' => $data->requestsByService($user),
             'alerts' => $data->recentAlerts($user),
         ]);

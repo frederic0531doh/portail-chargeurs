@@ -2,7 +2,6 @@
 
 namespace App\Support\Admin;
 
-use App\Enums\BscStatus;
 use App\Enums\FieldRequestStatus;
 use App\Enums\FieldRequestType;
 use App\Enums\SeminarRegistrationStatus;
@@ -49,7 +48,7 @@ class QueueCounts
         return [
             AdminModule::Organizations->value => Organization::query()->where('verification_status', VerificationStatus::Pending)->count(),
             AdminModule::Cards->value => ShipperCard::query()->where('status', ShipperCardStatus::Pending)->count(),
-            AdminModule::Bsc->value => BscRequest::query()->whereIn('status', [BscStatus::Submitted, BscStatus::InReview])->count(),
+            AdminModule::Bsc->value => BscRequest::query()->whereIn('status', BscQueue::TO_INSTRUCT)->count(),
             AdminModule::Parking->value => (int) ($field[FieldRequestType::Parking->value] ?? 0),
             AdminModule::Warehouse->value => (int) ($field[FieldRequestType::BondedWarehouse->value] ?? 0),
             AdminModule::Transit->value => (int) ($field[FieldRequestType::Transit->value] ?? 0),
