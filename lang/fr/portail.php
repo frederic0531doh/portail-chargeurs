@@ -312,7 +312,7 @@ return [
         'password_confirmation' => 'Confirmez le mot de passe',
         'reset_submit' => 'Enregistrer le mot de passe',
         'reset_invalid_title' => 'Ce lien n’est plus valable',
-        'reset_invalid_text' => 'Un lien de réinitialisation sert une seule fois et expire au bout de :minutes minutes. Un nouveau lien annule aussi le précédent.',
+        'reset_invalid_text' => 'Un lien de choix du mot de passe sert une seule fois, pendant la durée indiquée dans l’e-mail reçu. Un nouveau lien annule aussi le précédent.',
         'reset_again' => 'Demander un nouveau lien',
         'throttled_title' => 'Trop de tentatives',
         'throttled_text' => '{1} Par sécurité, les envois sont limités. Réessayez dans 1 seconde.|[2,*] Par sécurité, les envois sont limités. Réessayez dans :count secondes.',

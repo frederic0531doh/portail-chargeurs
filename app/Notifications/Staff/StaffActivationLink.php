@@ -16,7 +16,7 @@ class StaffActivationLink extends ResetPasswordLink
             ->greeting(__('notifications.greeting', ['name' => $notifiable->name]))
             ->line(__('notifications.staff_activation.intro'))
             ->action(__('notifications.staff_activation.action'), $this->url($notifiable))
-            ->line(__('notifications.staff_activation.expires', ['minutes' => config('auth.passwords.users.expire')]))
+            ->line(__('notifications.staff_activation.expires', ['hours' => config('portail.auth.staff_activation_ttl_hours')]))
             ->line(__('notifications.staff_activation.next'))
             ->salutation(__('notifications.salutation'));
     }

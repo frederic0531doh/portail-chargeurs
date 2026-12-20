@@ -311,7 +311,7 @@ return [
         'password_confirmation' => 'Confirm the password',
         'reset_submit' => 'Save the password',
         'reset_invalid_title' => 'This link is no longer valid',
-        'reset_invalid_text' => 'A reset link can be used only once and expires after :minutes minutes. A newer link also cancels the previous one.',
+        'reset_invalid_text' => 'A link to choose a password can be used only once, within the time stated in the e-mail you received. A newer link also cancels the previous one.',
         'reset_again' => 'Request a new link',
         'throttled_title' => 'Too many attempts',
         'throttled_text' => '{1} For security reasons, submissions are limited. Try again in 1 second.|[2,*] For security reasons, submissions are limited. Try again in :count seconds.',

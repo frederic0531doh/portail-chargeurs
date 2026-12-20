@@ -6,9 +6,9 @@ use App\Actions\Account\RevokeAccess;
 use App\Actions\Staff\Concerns\ResetsStaffAccess;
 use App\Models\User;
 use App\Notifications\Staff\StaffDeactivated;
+use App\Support\PasswordLinks;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Password;
 
 /**
  * Coupe aussitôt tous les accès d'un agent. Ses dossiers lui restent attribués, consultables et réattribuables
@@ -29,7 +29,7 @@ class DeactivateStaffMember
             $this->lockAs($by, 'deactivate', $agent);
 
             $agent->forceFill(['is_active' => false])->save();
-            Password::broker(config('fortify.passwords'))->deleteToken($agent);
+            PasswordLinks::cancel($agent);
             $this->revokeAccess->handle($agent);
             $agent->logActivity('staff.deactivated', ['reason' => $reason], $by);
             $agent->notify(new StaffDeactivated);

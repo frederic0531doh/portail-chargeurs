@@ -1,7 +1,7 @@
 {{-- Lien reçu par e-mail, commun aux chargeurs et aux agents de l'OIC. Fortify renvoie chacun vers sa page de connexion. --}}
 @extends('portail.auth.layout', $valid
     ? ['title' => __('portail.auth.reset_title'), 'text' => __('portail.auth.reset_text')]
-    : ['title' => __('portail.auth.reset_invalid_title'), 'text' => __('portail.auth.reset_invalid_text', ['minutes' => config('auth.passwords.users.expire')])])
+    : ['title' => __('portail.auth.reset_invalid_title'), 'text' => __('portail.auth.reset_invalid_text')])
 
 @section('form')
     @if ($valid)

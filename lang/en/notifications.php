@@ -41,7 +41,7 @@ return [
         'subject' => 'Your staff account on the Shippers’ Portal',
         'intro' => 'A super administrator has created your account for the Shippers’ Portal administration. Choose your password to activate it.',
         'action' => 'Choose my password',
-        'expires' => 'This link works only once and is valid for :minutes minutes. Do not share it with anyone. If it has expired, ask a super administrator for a new one.',
+        'expires' => 'This link works only once and is valid for :hours hours. Do not share it with anyone. If it has expired, ask a super administrator for a new one.',
         'next' => 'When you first sign in, you will enable two-factor authentication with an application on your phone: it is required.',
     ],
 

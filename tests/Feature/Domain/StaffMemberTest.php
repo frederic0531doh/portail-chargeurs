@@ -25,13 +25,18 @@ use App\Notifications\Staff\StaffPasswordResetLink;
 use App\Notifications\Staff\StaffRolesChanged;
 use App\Support\Staff\AssignedFiles;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Fortify;
@@ -69,6 +74,22 @@ function choosePassword(User $agent, string $token, string $password = 'nouveau2
     ]);
 }
 
+/** Le formulaire s'affiche-t-il à l'ouverture du lien ? */
+function passwordLinkIsValid(User $user, string $token): bool
+{
+    return test()->get("/reinitialiser-mot-de-passe/{$token}?email=".urlencode($user->email))->assertOk()->viewData('valid');
+}
+
+/** Lance les nettoyages de jetons tels qu'ils sont planifiés. */
+function runResetCleanup(): void
+{
+    $commands = collect(app(Schedule::class)->events())->map(fn (Event $event) => Str::after((string) $event->command, 'artisan'))
+        ->map(fn (string $command) => trim($command, " '\""))->filter(fn (string $command) => str_starts_with($command, 'auth:clear-resets'));
+
+    expect($commands)->toHaveCount(2);
+    $commands->each(fn (string $command) => Artisan::call($command));
+}
+
 /** @return array<string, list<string>>|null erreurs de validation */
 function staffErrors(Closure $action): ?array
 {
@@ -101,6 +122,106 @@ test('un agent créé reçoit un lien, choisit son mot de passe et doit activer 
     $this->get('/admin')->assertRedirect(route('admin.two-factor.setup'));
 });
 
+test('un lien d’activation vaut 24 heures, à l’affichage comme à l’envoi, même après le nettoyage quotidien', function () {
+    $agent = createStaff();
+    $token = activationToken($agent);
+
+    $this->travel(23 * 60 + 59)->minutes();
+    runResetCleanup();
+    expect(passwordLinkIsValid($agent, $token))->toBeTrue();
+
+    $this->travel(2)->minutes();
+    expect(passwordLinkIsValid($agent, $token))->toBeFalse();
+    choosePassword($agent, $token)->assertSessionHasErrors('email');
+    expect($agent->fresh()->isAwaitingActivation())->toBeTrue();
+
+    runResetCleanup();
+    expect(DB::table('staff_activation_tokens')->count())->toBe(0);
+});
+
+test('un lien d’activation proche de sa fin active encore le compte', function () {
+    $agent = createStaff();
+    $this->travel(23)->hours();
+
+    choosePassword($agent, activationToken($agent))->assertRedirect('/admin/connexion');
+    expect($agent->fresh()->isAwaitingActivation())->toBeFalse()->and(DB::table('staff_activation_tokens')->count())->toBe(0);
+});
+
+test('« mot de passe oublié » d’un agent en attente vaut 60 minutes, et son usage éteint le lien d’activation', function () {
+    $agent = createStaff();
+    $activation = activationToken($agent);
+    $forgotten = function () use ($agent) {
+        $this->post('/mot-de-passe-oublie', ['email' => $agent->email])->assertSessionHas('success', __('passwords.sent'));
+
+        return Notification::sent($agent, ResetPasswordLink::class)->last()->token;
+    };
+
+    $expired = $forgotten();
+    $this->travel(61)->minutes();
+    expect(passwordLinkIsValid($agent, $expired))->toBeFalse()->and(passwordLinkIsValid($agent, $activation))->toBeTrue();
+    choosePassword($agent, $expired)->assertSessionHasErrors('email');
+
+    choosePassword($agent, $forgotten())->assertRedirect('/admin/connexion');
+    expect($agent->fresh()->isAwaitingActivation())->toBeFalse()->and(passwordLinkIsValid($agent, $activation))->toBeFalse();
+    choosePassword($agent, $activation, 'encore2026xx')->assertSessionHasErrors('email');
+    expect(Hash::check('nouveau2026x', $agent->fresh()->password))->toBeTrue();
+});
+
+test('l’activation éteint aussi un lien « mot de passe oublié » en attente', function () {
+    $agent = createStaff();
+    $this->post('/mot-de-passe-oublie', ['email' => $agent->email]);
+    $forgotten = Notification::sent($agent, ResetPasswordLink::class)->sole()->token;
+
+    choosePassword($agent, activationToken($agent))->assertRedirect('/admin/connexion');
+    choosePassword($agent, $forgotten, 'encore2026xx')->assertSessionHasErrors('email');
+});
+
+test('un jeton d’activation ne sert ni à un agent activé ni à un chargeur', function (Closure $account) {
+    $user = $account();
+    $token = Password::broker('staff_activation')->createToken($user);
+
+    expect(passwordLinkIsValid($user, $token))->toBeFalse();
+    choosePassword($user, $token)->assertSessionHasErrors('email');
+    expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
+})->with([
+    'agent activé' => [fn () => confirmedAgent(StaffRole::Support)],
+    'chargeur' => [fn () => User::factory()->inOrganization()->create()],
+    'chargeur non vérifié' => [fn () => User::factory()->unverified()->create()],
+]);
+
+test('la désactivation annule le lien d’activation, même après une réactivation', function () {
+    $agent = createStaff();
+    $token = activationToken($agent);
+    app(DeactivateStaffMember::class)->handle($agent, $this->admin, 'Erreur');
+    expect(passwordLinkIsValid($agent, $token))->toBeFalse();
+
+    app(ReactivateStaffMember::class)->handle($agent, $this->admin, 'Retour');
+    expect(passwordLinkIsValid($agent, $token))->toBeFalse();
+    choosePassword($agent, $token)->assertSessionHasErrors('email');
+});
+
+test('un lien refusé donne la même réponse pour un agent en attente, activé ou inconnu', function () {
+    $pending = createStaff();
+    $active = confirmedAgent(StaffRole::Support);
+    Password::createToken($active);
+    $unknown = new User(['email' => 'inconnu@example.com']);
+    $responses = [];
+
+    foreach ([$pending, $active, $unknown] as $user) {
+        $this->travel(61)->seconds(); // limite d'envois par minute
+        foreach (['faux-jeton', ['faux-jeton']] as $case => $token) {
+            $response = $this->from('/mot-de-passe-oublie')->post('/reinitialiser-mot-de-passe', [
+                'token' => $token, 'email' => $user->email, 'password' => 'nouveau2026x', 'password_confirmation' => 'nouveau2026x',
+            ]);
+            $responses[$case][] = [$response->status(), $response->headers->get('Location'), session('errors')];
+            session()->flush();
+        }
+    }
+
+    expect(array_unique($responses[0], SORT_REGULAR))->toHaveCount(1)->and(array_unique($responses[1], SORT_REGULAR))->toHaveCount(1)
+        ->and($responses[0][0][0])->toBe(302)->and($responses[1][0][0])->toBe(302)->and($responses[0][0][2])->not->toBeNull();
+});
+
 test('le lien d’activation expire ; renvoyé, il remplace le précédent, jusqu’au choix du mot de passe', function () {
     $agent = createStaff();
     $first = activationToken($agent);
@@ -108,7 +229,7 @@ test('le lien d’activation expire ; renvoyé, il remplace le précédent, jusq
     $second = activationToken($agent);
 
     choosePassword($agent, $first)->assertSessionHasErrors('email');
-    $this->travel(config('auth.passwords.users.expire') + 1)->minutes();
+    $this->travel(config('portail.auth.staff_activation_ttl_hours') * 60 + 1)->minutes();
     choosePassword($agent, $second)->assertSessionHasErrors('email');
 
     app(SendStaffActivationLink::class)->handle($agent, $this->admin);
@@ -394,6 +515,7 @@ test('les e-mails aux agents ne contiennent ni motif ni secret, et le journal au
 
     expect($link)->toBeInstanceOf(ShouldBeEncrypted::class)
         ->and($link->toMail($agent)->actionUrl)->toContain('/reinitialiser-mot-de-passe/'.$link->token)
+        ->and($html[0])->toContain($locale === 'fr' ? 'valable 24 heures' : 'valid for 24 hours')
         ->and($html[1])->toContain(e(StaffRole::Finance->label()))
         ->and(ActivityLog::query()->get()->toJson())->not->toContain($link->token)->not->toContain('awa@example.com')->not->toContain('Awa Test');
     foreach ($html as $text) {

@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Actions\Account\ChangePassword;
 use App\Models\User;
+use App\Support\PasswordLinks;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
@@ -21,6 +22,7 @@ class ResetUserPassword implements ResetsUserPasswords
         DB::transaction(function () use ($user, $data) {
             if ($user->isAwaitingActivation()) {
                 $user->markEmailAsVerified(); // le lien a été reçu à cette adresse
+                PasswordLinks::cancel($user);
             }
 
             $this->changePassword->handle($user, $data['password']);

@@ -8,6 +8,7 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Enums\UserType;
+use App\Http\Controllers\Portail\ResetPasswordController;
 use App\Http\Requests\Auth\TwoFactorChallengeRequest;
 use App\Http\Requests\Auth\VerifyEmailLinkRequest;
 use App\Http\Responses\LoginResponse;
@@ -31,6 +32,7 @@ use Laravel\Fortify\Contracts\PasswordResetResponse as PasswordResetResponseCont
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Controllers\NewPasswordController;
 use Laravel\Fortify\Http\Requests\TwoFactorLoginRequest;
 use Laravel\Fortify\Http\Requests\VerifyEmailRequest;
 
@@ -41,6 +43,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         $this->app->bind(VerifyEmailRequest::class, VerifyEmailLinkRequest::class);
         $this->app->bind(TwoFactorLoginRequest::class, TwoFactorChallengeRequest::class);
+        $this->app->bind(NewPasswordController::class, ResetPasswordController::class);
     }
 
     public function boot(): void
@@ -72,6 +75,10 @@ class FortifyServiceProvider extends ServiceProvider
 
         Auth::provider('active-eloquent', fn (Application $app, array $config) => (new EloquentUserProvider($app['hash'], $config['model']))
             ->withQuery(fn (Builder $query) => $query->where('is_active', true)));
+        // Mêmes conditions que User::isAwaitingActivation(), pour un compte actif.
+        Auth::provider('pending-staff-eloquent', fn (Application $app, array $config) => (new EloquentUserProvider($app['hash'], $config['model']))
+            ->withQuery(fn (Builder $query) => $query->where(['is_active' => true, 'type' => UserType::Staff])->whereNull('email_verified_at')));
+        config(['auth.passwords.staff_activation.expire' => config('portail.auth.staff_activation_ttl_hours') * 60]);
 
         $perMinute = config('portail.auth.attempts_per_minute');
 

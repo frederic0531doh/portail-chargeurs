@@ -41,7 +41,7 @@ return [
         'subject' => 'Votre compte d’agent sur le Portail des Chargeurs',
         'intro' => 'Un super administrateur a créé votre compte pour l’administration du Portail des Chargeurs. Choisissez votre mot de passe pour l’activer.',
         'action' => 'Choisir mon mot de passe',
-        'expires' => 'Ce lien ne sert qu’une fois et est valable :minutes minutes. Ne le transmettez à personne. S’il a expiré, demandez-en un nouveau à un super administrateur.',
+        'expires' => 'Ce lien ne sert qu’une fois et est valable :hours heures. Ne le transmettez à personne. S’il a expiré, demandez-en un nouveau à un super administrateur.',
         'next' => 'À votre première connexion, vous activerez la double authentification avec une application sur votre téléphone : elle est obligatoire.',
     ],
 

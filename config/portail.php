@@ -39,6 +39,7 @@ return [
     'auth' => [
         'password_min_length' => 10, // avec lettres et chiffres, pour tous les comptes
         'token_ttl_days' => 90, // glissants, à confirmer par l'OIC
+        'staff_activation_ttl_hours' => 24, // premier lien d'un agent ; « mot de passe oublié » : auth.passwords.users.expire
         'code_ttl_minutes' => 15,
         'code_max_attempts' => 5,
         'attempts_per_minute' => 5,

@@ -73,6 +73,12 @@ return [
             'model' => env('AUTH_MODEL', User::class),
         ],
 
+        // Lien d'activation : seulement un agent actif qui n'a pas encore choisi de mot de passe.
+        'pending_staff' => [
+            'driver' => 'pending-staff-eloquent',
+            'model' => env('AUTH_MODEL', User::class),
+        ],
+
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',
@@ -104,6 +110,13 @@ return [
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,
+        ],
+
+        // Premier lien d'un agent (App\Support\PasswordLinks). `expire` vient de portail.auth.staff_activation_ttl_hours
+        // (FortifyServiceProvider).
+        'staff_activation' => [
+            'provider' => 'pending_staff',
+            'table' => 'staff_activation_tokens',
         ],
     ],
 
