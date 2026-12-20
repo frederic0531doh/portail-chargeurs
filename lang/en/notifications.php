@@ -114,6 +114,12 @@ return [
         'rejected' => ['title' => 'BSC rejected', 'body' => 'The OIC has rejected file :reference.'],
     ],
 
+    'dut' => [
+        'open' => 'Open the DUT',
+        'issued' => ['title' => 'DUT issued', 'body' => 'DUT :reference has been issued. The document will be available in your space as soon as it is ready.'],
+        'cancelled' => ['title' => 'DUT cancelled', 'body' => 'The OIC has cancelled DUT :reference. It is no longer valid on the road.'],
+    ],
+
     'payment' => [
         'to_regularize' => [
             'title' => 'Payment to settle',

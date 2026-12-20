@@ -73,7 +73,7 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 | --- | --- |
 | Tableau de bord | `GET /dashboard` → compteurs (BSC en traitement, DUT du mois, convois en route, demandes de terrain), 5 dossiers récents, convois actifs, carte du chargeur |
 | BSC | `GET /bsc` · `POST /bsc` (brouillon) · `GET /bsc/{uuid}` · `PATCH /bsc/{uuid}` (brouillon ou complément) · `POST /bsc/{uuid}/submit` · `POST /bsc/{uuid}/cancel` · `POST /bsc/{uuid}/duplicate` · `POST /bsc/{uuid}/documents` · `DELETE /bsc/{uuid}/documents/{doc}` · `GET /bsc/{uuid}/history` · `GET /bsc/{uuid}/pdf` (détail : « Précisions du module BSC ») |
-| DUT | `GET /dut` · `POST /dut` · `GET/PATCH /dut/{uuid}` · `POST /dut/{uuid}/issue` · `POST /dut/{uuid}/cancel` · `GET /dut/{uuid}/pdf` |
+| DUT | `GET /dut` · `POST /dut` · `GET/PATCH /dut/{uuid}` · `POST /dut/{uuid}/issue` · `POST /dut/{uuid}/depart` · `POST /dut/{uuid}/deliver` · `POST /dut/{uuid}/cancel` · `GET /dut/{uuid}/history` · `GET /dut/{uuid}/pdf` (détail : « Précisions du module DUT ») |
 | Bourse de Fret | `GET /freight/offers` (place de marché, filtres origine, destination, marchandise, date) · `GET /freight/offers/mine` · `POST /freight/offers` · `GET/PATCH /freight/offers/{uuid}` · `POST /freight/offers/{uuid}/publish` · `POST /freight/offers/{uuid}/cancel` · `GET /freight/offers/{uuid}/proposals` · `POST /freight/offers/{uuid}/proposals` (transporteur) · `POST /freight/proposals/{uuid}/accept` · `POST /freight/proposals/{uuid}/withdraw` · `GET/POST /freight/capacities` |
 | Convois | `GET /convoys` (filtre statut) · `POST /convoys` · `GET /convoys/{uuid}` (véhicules, points de passage, événements) · `GET /convoys/{uuid}/positions?since=` · `POST /convoys/{uuid}/share` (lien de suivi temporaire) · `GET/POST /vehicles` |
 | Services de terrain | `GET /field-requests?filter[type]=escort` · `POST /field-requests` (`type` + `details`) · `GET/PATCH /field-requests/{uuid}` · `POST /field-requests/{uuid}/submit` · `POST /field-requests/{uuid}/cancel` |
@@ -119,6 +119,7 @@ Le bloc `actions` indique à l'application quels boutons afficher : il est calcu
 | --- | --- | --- |
 | BSC : complément demandé, paiement attendu, montant corrigé, validé, refusé | Membres de la structure | `type=bsc`, `uuid` |
 | DUT émis | Créateur | `type=dut`, `uuid` |
+| DUT annulé par l'OIC | Membres de la structure | `type=dut`, `uuid` |
 | Nouvelle proposition / proposition acceptée | Chargeur / transporteur | `type=freight`, `uuid` |
 | Convoi : départ, point de passage, arrêt prolongé, sortie de corridor, arrivée | Structure du convoi | `type=convoy`, `uuid` |
 | Demande de terrain confirmée ou refusée | Créateur | `type=field_request`, `uuid` |
@@ -160,7 +161,7 @@ Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config
 | `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required`, `auth.registration_closed`, `invitation.wrong_account` | 403 |
 | `not_found`, `invitation.invalid` | 404 |
 | `method_not_allowed` | 405 |
-| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.not_rejected`, `bsc.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.amount_changed`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`), `organization.identity_locked`, `organization.document_locked`, `organization.too_many_documents`, `organization.last_owner`, `organization.own_membership`, `organization.already_member`, `organization.invitation_exists`, `organization.invitation_closed`, `organization.not_active` (avec `active_organization`), `invitation.account_exists` | 409 |
+| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.not_rejected`, `bsc.pdf_pending` (avec `retry_after`), `dut.not_editable`, `dut.not_issued`, `dut.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.amount_changed`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`), `organization.identity_locked`, `organization.document_locked`, `organization.too_many_documents`, `organization.last_owner`, `organization.own_membership`, `organization.already_member`, `organization.invitation_exists`, `organization.invitation_closed`, `organization.not_active` (avec `active_organization`), `invitation.account_exists` | 409 |
 | `validation.failed` (avec `errors`), `idempotency.key_reused`, `payment.amount_mismatch` | 422 |
 | `app.update_required` (avec `min_version`, `update_url`) | 426 |
 | `rate_limited`, `auth.too_many_codes`, `auth.too_many_email_changes`, `auth.too_many_password_attempts` (avec `retry_after`), `organization.too_many_invitations` | 429 |
@@ -214,8 +215,25 @@ Ajouts compatibles : une application qui les ignore fonctionne comme avant.
 - **`PUT /me/organization`** : corps `{ organization_uuid }`, réponse identique à `GET /me`, avec les nouveaux droits. `404` si la personne n'est pas membre, `422` sans UUID valable. Sans effet si la structure est déjà active. L'application vide ensuite ses listes.
 - **`POST /auth/invitations/accept`** rend aussi la nouvelle structure active ; la réponse la contient déjà.
 - **En-tête `X-Organization`** (`uuid`) : structure que l'application affiche. Facultatif dans la v1, mais **l'application doit l'envoyer à chaque appel**. Si cette structure n'est plus active (changée sur un autre appareil ou sur le portail, ou accès perdu), réponse `409` `organization.not_active`, avec `active_organization` (`uuid`, `legal_name`) ; rien n'est lu ni écrit. L'application relit alors `GET /me` et prévient l'utilisateur.
-- **Adresses contrôlées**, parce que leur résultat dépend de la structure active : `/dashboard`, `/search`, `/organization…`, `GET /bsc` et `POST /bsc`. Ailleurs, l'en-tête est ignoré : une adresse qui nomme un dossier (`/bsc/{uuid}…`, `/payments`) agit sur ce dossier, quelle que soit la structure active.
+- **Adresses contrôlées**, parce que leur résultat dépend de la structure active : `/dashboard`, `/search`, `/organization…`, `GET /bsc`, `POST /bsc`, `GET /dut` et `POST /dut`. Ailleurs, l'en-tête est ignoré : une adresse qui nomme un dossier (`/bsc/{uuid}…`, `/payments`) agit sur ce dossier, quelle que soit la structure active.
 - **Brouillons hors connexion** : l'application garde l'`uuid` de la structure avec chaque brouillon et l'envoie dans `X-Organization` à la synchronisation. En cas de `409`, elle garde le brouillon et propose de changer de structure ; elle ne change jamais sans accord. Sans l'en-tête, le dossier est créé dans la structure active du moment : le champ `organization` (`uuid`, `legal_name`) de chaque BSC dit laquelle.
 - **`client_uuid`** : un second envoi rend le dossier existant (`200`), même s'il a été créé dans une autre structure de la personne. Copier un brouillon dans une autre structure demande un nouveau `client_uuid`.
 - **`Idempotency-Key`** : le contrôle de `X-Organization` passe avant. Après un `409` `organization.not_active`, la même clé peut resservir une fois la bonne structure active, et rend la première réponse si l'envoi avait réussi.
 - **`PUT /me/password`** : après 5 mots de passe actuels faux en 15 minutes pour un compte, web (confirmation du mot de passe comprise) et application ensemble, `429` `auth.too_many_password_attempts` avec `retry_after`. Un mot de passe juste remet le compteur à zéro. La limite `auth` par adresse IP reste en place.
+
+## Précisions du module DUT (2026-12-20)
+
+Points d'accès ouverts : `/dut…` et `/verify/dut/{token}`. Ajouts compatibles.
+
+- **Saisie** : `POST /dut` et `PATCH /dut/{uuid}` reçoivent à plat, tous facultatifs : `carrier_name`, `tractor_plate`, `trailer_plate`, `driver_name`, `driver_phone`, `driver_license`, `origin`, `destination`, `goods_description`, `weight_kg`, `departure_at`, `bsc_uuid`. Seuls les champs présents changent ; `null` efface. Tout autre champ est ignoré. `client_uuid`, `X-Organization`, liste, tri et pagination : comme pour le BSC.
+- **`departure_at`** : `2026-12-22`, `2026-12-22T06:00` (heure d'Abidjan) ou ISO 8601 avec fuseau. C'est le départ prévu.
+- **`bsc_uuid`** : BSC de la même structure, déjà envoyé et ni refusé ni annulé ; sinon `422` sur `bsc_uuid`.
+- **Immatriculations** : lettres, chiffres, espaces et tirets, 20 caractères au plus ; mises en majuscules.
+- **Réponse** : `status`, blocs `carrier`, `vehicle`, `driver`, `route`, `goods`, `bsc` et `convoy` (`null` ou `uuid` et `reference`), `departure_at`, `issued_at`, `arrived_at`, `cancellation_reason`, `actions` (`can_edit`, `can_issue`, `can_cancel`, `can_depart`, `can_deliver`, `can_download_pdf`). Le détail ajoute `missing_fields` et `verification_url` (contenu du QR code ; `null` avant l'émission).
+- **Liste** : `filter[status]`, `filter[q]` (référence, immatriculation avec ou sans espaces, transporteur, trajet, marchandise), `sort` = `created_at`, `updated_at`, `issued_at`, `departure_at` ou `reference`.
+- **`POST /dut/{uuid}/issue`** : en-tête `Idempotency-Key` obligatoire ; `422` avec `errors` par champ exigé. Titulaire ou gestionnaire, structure vérifiée. Un DUT émis ne se modifie plus (`409` `dut.not_editable`).
+- **`POST /dut/{uuid}/depart`** (`issued` → `in_transit`) et **`POST /dut/{uuid}/deliver`** (`in_transit` → `delivered`) : sans corps, titulaire ou gestionnaire. `409` `dut.invalid_transition` si c'est déjà fait, par exemple par le suivi du convoi : relire le dossier.
+- **`POST /dut/{uuid}/cancel`** : un brouillon (tout membre) ou un DUT émis qui n'est pas parti (titulaire ou gestionnaire).
+- **`GET /dut/{uuid}/pdf`** → `{ data: { download_url, expires_at } }`. `409` `dut.not_issued` avant l'émission et après une annulation, `409` `dut.pdf_pending` tant que le document se prépare.
+- **`GET /dut/{uuid}/history`** : comme pour le BSC.
+- **`GET /verify/dut/{token}`** (sans jeton d'accès) → `{ data: { reference, status, status_label, status_color, is_valid, issued_at, departure_at, carrier_name, tractor_plate, trailer_plate, origin, destination } }`. `is_valid` : `issued` ou `in_transit`. Ni chauffeur, ni marchandise, ni structure. Jeton inconnu : `404`. L'application lit le jeton à la fin de l'adresse du QR code.

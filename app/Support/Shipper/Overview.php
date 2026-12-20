@@ -33,7 +33,7 @@ class Overview
 
     /**
      * Mois civil du fuseau de l'OIC. La date d'émission est celle de l'historique des statuts ; à défaut
-     * d'historique, celle de la création. À remplacer par `issued_at` avec le module DUT.
+     * d'historique, celle de la création.
      */
     public function dutIssuedThisMonth(): int
     {

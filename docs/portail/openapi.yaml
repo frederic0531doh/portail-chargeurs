@@ -32,7 +32,7 @@ components:
       in: header
       description: >-
         Structure affichée par l'application. Si elle n'est plus active, réponse 409 organization.not_active.
-        Contrôlé sur /dashboard, /search, /organization…, GET /bsc et POST /bsc.
+        Contrôlé sur /dashboard, /search, /organization…, GET et POST /bsc, GET et POST /dut.
       schema: { type: string, format: uuid }
   schemas:
     Error:
@@ -82,6 +82,67 @@ components:
         amount_xof: { type: [integer, "null"] }
         actions: { $ref: '#/components/schemas/Actions' }
         created_at: { type: string, format: date-time }
+    DutInput:
+      type: object
+      description: Tous les champs sont facultatifs dans un brouillon.
+      properties:
+        client_uuid: { type: string, format: uuid, description: À la création seulement }
+        carrier_name: { type: [string, 'null'] }
+        tractor_plate: { type: [string, 'null'], maxLength: 20 }
+        trailer_plate: { type: [string, 'null'], maxLength: 20 }
+        driver_name: { type: [string, 'null'] }
+        driver_phone: { type: [string, 'null'] }
+        driver_license: { type: [string, 'null'] }
+        origin: { type: [string, 'null'] }
+        destination: { type: [string, 'null'] }
+        goods_description: { type: [string, 'null'] }
+        weight_kg: { type: [number, 'null'] }
+        departure_at: { type: [string, 'null'], description: "Date, ou date et heure ISO 8601" }
+        bsc_uuid: { type: [string, 'null'], format: uuid }
+    DutDocument:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        client_uuid: { type: [string, 'null'], format: uuid }
+        reference: { type: string, example: DUT-2026-11873 }
+        organization: { type: object }
+        status: { type: string, enum: [draft, issued, in_transit, delivered, cancelled] }
+        status_label: { type: string, example: Émis }
+        status_color: { type: string, enum: [ok, wait, info, draft] }
+        carrier: { type: object, properties: { name: { type: [string, 'null'] } } }
+        vehicle: { type: object, properties: { tractor_plate: { type: [string, 'null'] }, trailer_plate: { type: [string, 'null'] } } }
+        driver: { type: object, properties: { name: { type: [string, 'null'] }, phone: { type: [string, 'null'] }, license: { type: [string, 'null'] } } }
+        route: { type: object, properties: { origin: { type: [string, 'null'] }, destination: { type: [string, 'null'] } } }
+        goods: { type: object, properties: { description: { type: [string, 'null'] }, weight_kg: { type: [number, 'null'] } } }
+        bsc: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, reference: { type: string } } }
+        convoy: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, reference: { type: string } } }
+        cancellation_reason: { type: [string, 'null'] }
+        actions:
+          type: object
+          additionalProperties: { type: boolean }
+          example: { can_edit: true, can_issue: true, can_cancel: true, can_depart: false, can_deliver: false, can_download_pdf: false }
+        missing_fields: { type: array, items: { type: string }, description: Détail seulement }
+        verification_url: { type: [string, 'null'], description: "Contenu du QR code, détail seulement" }
+        departure_at: { type: [string, 'null'], format: date-time }
+        issued_at: { type: [string, 'null'], format: date-time }
+        arrived_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    DutVerification:
+      type: object
+      properties:
+        reference: { type: string }
+        status: { type: string, enum: [draft, issued, in_transit, delivered, cancelled] }
+        status_label: { type: string }
+        status_color: { type: string }
+        is_valid: { type: boolean }
+        issued_at: { type: [string, 'null'], format: date-time }
+        departure_at: { type: [string, 'null'], format: date-time }
+        carrier_name: { type: [string, 'null'] }
+        tractor_plate: { type: [string, 'null'] }
+        trailer_plate: { type: [string, 'null'] }
+        origin: { type: [string, 'null'] }
+        destination: { type: [string, 'null'] }
     Token:
       type: object
       properties:
@@ -183,6 +244,126 @@ paths:
         '404': { description: Dossier d'une autre structure, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '409': { description: Dossier non refusé (bsc.not_rejected), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '422': { description: client_uuid absent ou invalide, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dut:
+    get:
+      summary: Mes DUT
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[status]', in: query, schema: { type: string } }
+        - { name: 'filter[q]', in: query, description: "Référence, immatriculation, transporteur, trajet ou marchandise", schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, default: '-created_at' } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: Liste paginée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/DutDocument' } }
+                  links: { type: object }
+                  meta: { type: object }
+        '409': { description: "organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      summary: Créer un brouillon de DUT
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DutInput' }
+      responses:
+        '200': { description: "DUT déjà créé avec ce client_uuid", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DutDocument' } } } } } }
+        '201': { description: "Brouillon créé", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DutDocument' } } } } } }
+        '409': { description: "organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dut/{uuid}:
+    get:
+      summary: Un DUT
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "DUT", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DutDocument' } } } } } }
+        '404': { description: "DUT d'une autre structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    patch:
+      summary: Modifier un brouillon
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DutInput' }
+      responses:
+        '200': { description: "DUT", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DutDocument' } } } } } }
+        '409': { description: "dut.not_editable", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dut/{uuid}/issue:
+    post:
+      summary: Émettre un DUT
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: "Émis", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DutDocument' } } } } } }
+        '403': { description: "Rôle agent ou structure non vérifiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "dut.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Champs exigés absents", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dut/{uuid}/depart:
+    post:
+      summary: Enregistrer le départ
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "En transit", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DutDocument' } } } } } }
+        '409': { description: "dut.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dut/{uuid}/deliver:
+    post:
+      summary: Enregistrer l'arrivée
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Livré", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DutDocument' } } } } } }
+        '409': { description: "dut.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dut/{uuid}/cancel:
+    post:
+      summary: Annuler un brouillon ou un DUT émis
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Annulé", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DutDocument' } } } } } }
+        '409': { description: "dut.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dut/{uuid}/history:
+    get:
+      summary: Changements de statut
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "from, to, to_label, comment, by, created_at" }
+  /dut/{uuid}/pdf:
+    get:
+      summary: Adresse signée du PDF (15 minutes)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "download_url, expires_at" }
+        '409': { description: "dut.not_issued ou dut.pdf_pending", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /verify/dut/{token}:
+    get:
+      security: []
+      summary: Vérifier un DUT par son QR code
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Validité et véhicule, sans chauffeur ni marchandise
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/DutVerification' }
+        '404': { description: "Jeton inconnu", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /convoys/{uuid}/positions:
     get:
       summary: Positions d'un convoi depuis une date

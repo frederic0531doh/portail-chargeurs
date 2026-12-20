@@ -114,6 +114,12 @@ return [
         'rejected' => ['title' => 'BSC refusé', 'body' => 'L’OIC a refusé le dossier :reference.'],
     ],
 
+    'dut' => [
+        'open' => 'Ouvrir le DUT',
+        'issued' => ['title' => 'DUT émis', 'body' => 'Le DUT :reference est émis. Le document est disponible dans votre espace dès qu’il est prêt.'],
+        'cancelled' => ['title' => 'DUT annulé', 'body' => 'L’OIC a annulé le DUT :reference. Il n’est plus valable sur la route.'],
+    ],
+
     'payment' => [
         'to_regularize' => [
             'title' => 'Paiement à régulariser',

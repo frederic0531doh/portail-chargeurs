@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use BackedEnum;
+use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -31,6 +33,32 @@ abstract class ListRequest extends FormRequest
                 ? ['page' => ['array:number,size'], 'page.number' => $number, 'page.size' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_SIZE]]
                 : ['page' => $number]),
         ];
+    }
+
+    /**
+     * Filtres d'une liste de dossiers : statuts (une ou plusieurs valeurs, séparées par des virgules) et recherche.
+     *
+     * @param  class-string<BackedEnum>  $statuses
+     * @return array<string, array<int, mixed>>
+     */
+    protected function fileFilters(string $statuses): array
+    {
+        return [
+            'filter.status' => ['sometimes', 'string', function (string $attribute, mixed $value, Closure $fail) use ($statuses) {
+                if (array_diff(explode(',', (string) $value), array_column($statuses::cases(), 'value')) !== []) {
+                    $fail('validation.in')->translate();
+                }
+            }],
+            'filter.q' => ['sometimes', 'nullable', 'string', 'max:100'],
+        ];
+    }
+
+    /** @return list<string> */
+    public function statuses(): array
+    {
+        $statuses = $this->validated('filter.status');
+
+        return $statuses === null ? [] : explode(',', $statuses);
     }
 
     public function paginate(Builder|Relation $query): LengthAwarePaginator

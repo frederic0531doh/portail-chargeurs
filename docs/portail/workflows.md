@@ -90,8 +90,21 @@ Un paiement réussi annoncé pour un paiement `failed` ou `cancelled` est refus�
 ```
 draft ──C émettre──▶ issued ──S/C départ──▶ in_transit ──S/C arrivée──▶ delivered
 draft / issued ──C annuler──▶ cancelled
+issued ──A annuler à la demande du chargeur (motif)──▶ cancelled
 ```
 Le DUT émis porte un QR code (`qr_token`) vérifiable par les contrôles routiers sur une page publique `/verifier/dut/{token}`.
+
+Aucun contrôle de l'OIC avant l'émission : le DUT n'a ni file d'instruction, ni prise en charge, ni attribution, ni paiement.
+
+| Transition | Action (`App\Actions\Dut`) | Permission (`DutDocumentPolicy`) |
+| --- | --- | --- |
+| création, modification | `CreateDutDraft`, `UpdateDutDraft` | `draft` (structure), `update` |
+| `draft` → `issued` | `IssueDutDocument` | `issue` |
+| `issued` → `in_transit` | `MarkDutInTransit` | `track`, ou système (suivi du convoi) |
+| `in_transit` → `delivered` | `MarkDutDelivered` | `track`, ou système |
+| `draft` / `issued` → `cancelled` (chargeur) | `CancelDutDocument` | `cancel` |
+| `issued` → `cancelled` (agent, motif) | `CancelDutOnRequest` | `cancelOnRequest` |
+| (relance du PDF d'un DUT émis) | `RetryDutPdf` | `retryPdf` |
 
 ## Bourse de Fret
 

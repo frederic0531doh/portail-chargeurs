@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BscDocumentController;
 use App\Http\Controllers\Api\V1\ConfigController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\DutController;
 use App\Http\Controllers\Api\V1\EmailVerificationController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\ServiceController;
+use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Middleware\Api\CheckAppVersion;
 use App\Http\Middleware\Api\CheckMaintenance;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +34,7 @@ Route::name('api.v1.')->group(function () {
     Route::get('/config', ConfigController::class)->withoutMiddleware([CheckMaintenance::class, CheckAppVersion::class])->name('config');
     Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
     Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
+    Route::get('/verify/dut/{token}', [VerificationController::class, 'dut'])->whereAlphaNumeric('token')->name('verify.dut');
 
     // Machines : la signature du prestataire tient lieu d'authentification
     Route::post('/webhooks/payments/{provider}', PaymentWebhookController::class)->whereAlphaNumeric('provider')
@@ -124,6 +127,23 @@ Route::name('api.v1.')->group(function () {
                         Route::get('/{document}/download', 'download')->whereUuid('document')->middleware('signed')->name('download');
                         Route::delete('/{document}', 'destroy')->whereUuid('document')->name('destroy');
                     });
+                });
+            });
+
+            Route::controller(DutController::class)->prefix('dut')->name('dut.')->group(function () {
+                Route::get('/', 'index')->middleware('active.organization')->name('index');
+                Route::post('/', 'store')->middleware('active.organization')->name('store');
+
+                Route::prefix('{dut}')->whereUuid('dut')->middleware('can:view,dut')->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::patch('/', 'update')->name('update');
+                    Route::post('/issue', 'issue')->middleware('idempotent')->name('issue');
+                    Route::post('/depart', 'depart')->name('depart');
+                    Route::post('/deliver', 'deliver')->name('deliver');
+                    Route::post('/cancel', 'cancel')->name('cancel');
+                    Route::get('/history', 'history')->name('history');
+                    Route::get('/pdf', 'pdf')->name('pdf');
+                    Route::get('/pdf/download', 'downloadPdf')->middleware('signed')->name('pdf.download');
                 });
             });
 
