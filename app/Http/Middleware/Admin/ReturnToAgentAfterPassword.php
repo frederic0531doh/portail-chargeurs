@@ -27,7 +27,7 @@ class ReturnToAgentAfterPassword
             };
 
             if ($form) {
-                $request->session()->put(self::DRAFT, ['form' => $form, 'input' => $request->only(['name', 'email', 'phone', 'roles'])]);
+                $request->session()->put(self::DRAFT, ['form' => $form, 'input' => $request->only(['name', 'email', 'phone', 'roles', 'fingerprint'])]);
             }
 
             redirect()->setIntendedUrl(($form ?? route('admin.staff.show', $request->route('agent'))).'?interrompu=1');

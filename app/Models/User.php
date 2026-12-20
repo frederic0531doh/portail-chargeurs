@@ -69,6 +69,17 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->isStaff() && $this->email_verified_at === null;
     }
 
+    /**
+     * Empreinte du nom, du téléphone et des rôles d'un agent. La page de modification la transmet avec l'envoi, pour ne
+     * pas écraser un changement fait entre-temps (UpdateStaffMember).
+     */
+    public function staffFingerprint(): string
+    {
+        $roles = $this->staffRoles->map(fn (StaffRole $assigned) => $assigned->role->value)->sort()->values()->all();
+
+        return hash('sha256', (string) json_encode([$this->name, $this->phone, $roles]));
+    }
+
     /** @return HasMany<StaffRole, $this> */
     public function staffRoles(): HasMany
     {

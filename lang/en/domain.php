@@ -13,6 +13,7 @@ return [
     'staff_own_account' => 'You cannot reset your own access: ask another super administrator.',
     'staff_own_deactivation' => 'You cannot disable your own account: ask another super administrator.',
     'staff_own_super_admin' => 'You cannot remove your own super administrator role: ask another super administrator.',
+    'staff_outdated' => 'This record has been changed since you opened it: nothing was saved. Here is the current information; make your change again if it is still needed.',
     'staff_disabled' => 'This account is disabled: reactivate it before sending a password link.',
     'staff_already_disabled' => 'This account is already disabled.',
     'staff_already_active' => 'This account is already active.',

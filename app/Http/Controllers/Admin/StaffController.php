@@ -11,6 +11,7 @@ use App\Actions\Staff\SendStaffPasswordReset;
 use App\Actions\Staff\UpdateStaffMember;
 use App\Enums\StaffRole;
 use App\Enums\UserType;
+use App\Exceptions\ActionRefused;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\Admin\ReturnToAgentAfterPassword;
 use App\Http\Requests\Admin\ReasonRequest;
@@ -118,7 +119,9 @@ class StaffController extends Controller
         $response = redirect()->route('admin.staff.show', $agent);
 
         try {
-            $changed = $action->handle($agent, $request->user(), $request->validated());
+            $changed = $action->handle($agent, $request->user(), $request->validated(), $request->validated('fingerprint'));
+        } catch (ActionRefused $e) {
+            return redirect()->route('admin.staff.edit', $agent)->with('error', $e->getMessage()); // sans la saisie : la fiche à jour s'affiche
         } catch (AuthorizationException $e) {
             return $response->with('error', $e->getMessage());
         }

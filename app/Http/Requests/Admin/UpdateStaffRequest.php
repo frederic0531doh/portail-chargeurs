@@ -11,6 +11,6 @@ class UpdateStaffRequest extends FormRequest
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
     {
-        return UpdateStaffMember::rules();
+        return [...UpdateStaffMember::rules(), 'fingerprint' => ['required', 'string']];
     }
 }

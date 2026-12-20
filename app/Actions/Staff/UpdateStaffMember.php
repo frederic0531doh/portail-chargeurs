@@ -4,6 +4,7 @@ namespace App\Actions\Staff;
 
 use App\Actions\Staff\Concerns\LocksStaff;
 use App\Enums\StaffRole;
+use App\Exceptions\ActionRefused;
 use App\Models\StaffRole as AssignedRole;
 use App\Models\User;
 use App\Notifications\Staff\StaffRolesChanged;
@@ -26,15 +27,21 @@ class UpdateStaffMember
 
     /**
      * @param  array<string, mixed>  $data  champs de rules(), contrôlés ici aussi ; `roles` : liste complète des rôles
+     * @param  string|null  $fingerprint  User::staffFingerprint() de la page lue : l'envoi est refusé si la fiche a changé
+     *                                    depuis. À fournir par tout écran.
      * @return bool faux si rien n'a changé
      */
-    public function handle(User $agent, User $by, array $data): bool
+    public function handle(User $agent, User $by, array $data, ?string $fingerprint = null): bool
     {
         Gate::forUser($by)->authorize('updateStaff', $agent);
         $data = Validator::make($data, self::rules())->validate();
 
-        return DB::transaction(function () use ($agent, $by, $data) {
+        return DB::transaction(function () use ($agent, $by, $data, $fingerprint) {
             $this->lockAs($by, 'updateStaff', $agent);
+
+            if ($fingerprint !== null && ! hash_equals($agent->staffFingerprint(), $fingerprint)) {
+                throw ActionRefused::because('staff.outdated');
+            }
 
             $rolesChanged = $this->updateRoles($agent, $by, array_values($data['roles']));
             $profileChanged = $this->updateProfile($agent, $by, Arr::only($data, ['name', 'phone']));

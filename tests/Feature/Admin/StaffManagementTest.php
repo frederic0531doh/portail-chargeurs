@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Staff\UpdateStaffMember;
 use App\Enums\StaffRole;
 use App\Enums\TicketStatus;
 use App\Models\ActivityLog;
@@ -44,7 +45,7 @@ function staffWrites(User $agent): array
 {
     return [
         'création' => ['post', route('admin.staff.store'), ['name' => 'Nouveau', 'email' => 'nouveau@example.com', 'roles' => ['support']]],
-        'modification' => ['put', route('admin.staff.update', $agent), ['name' => 'Autre', 'roles' => ['finance']]],
+        'modification' => ['put', route('admin.staff.update', $agent), ['name' => 'Autre', 'roles' => ['finance'], 'fingerprint' => $agent->staffFingerprint()]],
         'lien' => ['post', route('admin.staff.activation-link', $agent), []],
         'désactivation' => ['post', route('admin.staff.deactivate', $agent), ['reason' => 'Motif']],
         'réactivation' => ['post', route('admin.staff.reactivate', $agent), ['reason' => 'Motif']],
@@ -120,7 +121,7 @@ test('un agent est modifié, sans son e-mail', function () {
     $agent = confirmedAgent(StaffRole::Support, StaffRole::Finance);
     $this->get(route('admin.staff.edit', $agent))->assertOk()->assertSee('L’adresse ne peut pas être modifiée')->assertDontSeeHtml('name="email"');
 
-    $data = ['name' => 'Nom Corrigé', 'phone' => '+225 01 02 03 04 05', 'email' => 'autre@example.com', 'roles' => ['support', 'editor']];
+    $data = ['name' => 'Nom Corrigé', 'phone' => '+225 01 02 03 04 05', 'email' => 'autre@example.com', 'roles' => ['support', 'editor'], 'fingerprint' => $agent->staffFingerprint()];
     $this->put(route('admin.staff.update', $agent), $data)->assertRedirect(route('admin.staff.show', $agent))->assertSessionHas('success');
     expect($agent->fresh())->name->toBe('Nom Corrigé')->email->toBe($agent->email)->and(rolesOf($agent))->toBe(['editor', 'support']);
     Notification::assertSentToTimes($agent, StaffRolesChanged::class, 1);
@@ -128,8 +129,45 @@ test('un agent est modifié, sans son e-mail', function () {
         'Rôles ajoutés : '.StaffRole::Editor->label(), 'Rôles retirés : '.StaffRole::Finance->label(), 'Champs modifiés : nom, téléphone',
     ]);
 
+    $data['fingerprint'] = $agent->fresh()->staffFingerprint();
     $this->put(route('admin.staff.update', $agent), $data)->assertSessionHas('info')->assertSessionMissing('success');
     expect(ActivityLog::query()->count())->toBe(2);
+});
+
+test('un envoi fait depuis une fiche périmée est refusé, même après une erreur de saisie ou la confirmation du mot de passe', function (string $path) {
+    staffManager();
+    $agent = confirmedAgent(StaffRole::Support, StaffRole::Finance);
+    $edit = route('admin.staff.edit', $agent);
+    $shown = fn (string $html) => preg_match('/name="fingerprint" value="(\w+)"/', $html, $found) ? $found[1] : null;
+    $data = ['name' => 'Saisie Périmée', 'roles' => ['support', 'finance'], 'fingerprint' => $shown($this->get($edit)->getContent())];
+
+    $other = confirmedAgent(StaffRole::SuperAdmin);
+    app(UpdateStaffMember::class)->handle($agent->fresh(), $other, ['name' => $agent->name, 'roles' => ['support']]);
+
+    if ($path === 'erreur de saisie') {
+        $this->from($edit)->put(route('admin.staff.update', $agent), ['name' => ''] + $data)->assertSessionHasErrors('name');
+        $data['fingerprint'] = $shown($this->get($edit)->getContent());
+    } elseif ($path === 'mot de passe') {
+        $this->withSession(['auth.password_confirmed_at' => 0])->put(route('admin.staff.update', $agent), $data)->assertRedirect(route('password.confirm'));
+        $this->withSession(['auth.password_confirmed_at' => time()]);
+        $data['fingerprint'] = $shown($this->get($edit.'?interrompu=1')->assertSee('Saisie Périmée')->getContent());
+    }
+
+    $this->put(route('admin.staff.update', $agent), $data)->assertRedirect($edit)->assertSessionHas('error', __('domain.staff_outdated'));
+    expect(rolesOf($agent))->toBe(['support'])->and($agent->fresh()->name)->toBe($agent->name);
+
+    // La fiche à jour s'affiche, et un nouvel envoi passe.
+    $html = $this->get($edit)->assertSee(__('domain.staff_outdated'))->assertDontSee('Saisie Périmée')->getContent();
+    expect($html)->not->toMatch('/value="finance"\s+checked/');
+    $this->put(route('admin.staff.update', $agent), ['fingerprint' => $shown($html)] + $data)->assertSessionHas('success');
+})->with(['direct', 'erreur de saisie', 'mot de passe']);
+
+test('une modification sans empreinte est refusée', function () {
+    staffManager();
+    $agent = confirmedAgent(StaffRole::Support);
+
+    $this->put(route('admin.staff.update', $agent), ['name' => 'X', 'roles' => ['finance']])->assertSessionHasErrors('fingerprint');
+    expect(rolesOf($agent))->toBe(['support']);
 });
 
 test('un super administrateur garde son rôle et son compte', function () {
@@ -138,7 +176,7 @@ test('un super administrateur garde son rôle et son compte', function () {
 
     expect($this->get(route('admin.staff.edit', $admin))->assertOk()->assertSee(__('domain.staff_own_super_admin'))->getContent())
         ->toMatch('/<input type="hidden" name="roles\[\]" value="super_admin">/')->toMatch('/value="super_admin"\s+checked\s+disabled/');
-    $this->from(route('admin.staff.edit', $admin))->put(route('admin.staff.update', $admin), ['name' => 'X', 'roles' => ['support']])
+    $this->from(route('admin.staff.edit', $admin))->put(route('admin.staff.update', $admin), ['name' => 'X', 'roles' => ['support'], 'fingerprint' => $admin->staffFingerprint()])
         ->assertRedirect(route('admin.staff.edit', $admin))->assertSessionHasErrors(['roles' => __('domain.staff_own_super_admin')]);
 
     $this->get($page)->assertSee(__('domain.staff_own_deactivation'))->assertDontSee('action-deactivate');

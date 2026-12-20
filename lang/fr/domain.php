@@ -13,6 +13,7 @@ return [
     'staff_own_account' => 'Vous ne pouvez pas réinitialiser vos propres accès : demandez à un autre super administrateur.',
     'staff_own_deactivation' => 'Vous ne pouvez pas désactiver votre propre compte : demandez à un autre super administrateur.',
     'staff_own_super_admin' => 'Vous ne pouvez pas vous retirer le rôle de super administrateur : demandez à un autre super administrateur.',
+    'staff_outdated' => 'Cette fiche a été modifiée depuis que vous l’avez ouverte : rien n’a été enregistré. Voici les informations à jour ; refaites votre modification si elle est encore utile.',
     'staff_disabled' => 'Ce compte est désactivé : réactivez-le avant d’envoyer un lien de mot de passe.',
     'staff_already_disabled' => 'Ce compte est déjà désactivé.',
     'staff_already_active' => 'Ce compte est déjà actif.',

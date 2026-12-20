@@ -10,6 +10,8 @@
     <form method="post" action="{{ route('admin.staff.update', $agent) }}" class="flex max-w-4xl flex-col gap-6" data-once>
         @csrf
         @method('put')
+        {{-- Celle de la page lue, gardée quand la saisie revient : ne jamais la remplacer par l'empreinte actuelle. --}}
+        <input type="hidden" name="fingerprint" value="{{ old('fingerprint', $agent->staffFingerprint()) }}">
         <x-admin.panel title="Identité">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-admin.form-field name="name" label="Nom" :value="$agent->name" maxlength="255" autocomplete="off" required />
