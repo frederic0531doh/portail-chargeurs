@@ -4,6 +4,7 @@ namespace App\Actions\Organization;
 
 use App\Actions\Account\RegisterShipper;
 use App\Actions\Organization\Concerns\LocksOrganization;
+use App\Actions\Organization\Concerns\ReopensDocuments;
 use App\Enums\VerificationStatus;
 use App\Events\OrganizationStatusChanged;
 use App\Exceptions\ActionRefused;
@@ -16,11 +17,12 @@ use Illuminate\Support\Facades\Validator;
 
 /**
  * verified → pending : une information contrôlée change, la structure est vérifiée de nouveau. Ni envoi ni paiement
- * d'ici là : le titulaire l'accepte explicitement. Une structure refusée passe par ResubmitOrganization.
+ * d'ici là : le titulaire l'accepte explicitement. Ses pièces acceptées sont à contrôler de nouveau. Une
+ * structure refusée passe par ResubmitOrganization.
  */
 class ChangeOrganizationIdentity
 {
-    use LocksOrganization;
+    use LocksOrganization, ReopensDocuments;
 
     /** @return array<string, array<int, mixed>> */
     public static function rules(Organization $organization): array
@@ -52,6 +54,7 @@ class ChangeOrganizationIdentity
             }
 
             $organization->transitionTo(VerificationStatus::Pending, $owner, attributes: ['verified_at' => null, 'verified_by' => null]);
+            $this->reopenDocuments($organization, $owner);
             $organization->logActivity('organization.updated', ['fields' => $fields], $owner);
             OrganizationStatusChanged::dispatch($organization);
 

@@ -17,6 +17,7 @@ enum OrganizationEvent: string
     case DocumentRemoved = 'organization.document_removed';
     case DocumentAccepted = 'organization_document.accepted';
     case DocumentRejected = 'organization_document.rejected';
+    case DocumentReopened = 'organization_document.pending';
     case MemberInvited = 'organization.member_invited';
     case InvitationResent = 'organization.invitation_resent';
     case InvitationCancelled = 'organization.invitation_cancelled';
@@ -45,6 +46,7 @@ enum OrganizationEvent: string
             self::DocumentRemoved => 'Pièce retirée',
             self::DocumentAccepted => 'Pièce acceptée',
             self::DocumentRejected => 'Pièce refusée',
+            self::DocumentReopened => 'Pièce à contrôler de nouveau',
             self::MemberInvited => 'Membre invité',
             self::InvitationResent => 'Invitation renvoyée',
             self::InvitationCancelled => 'Invitation annulée',
@@ -81,7 +83,7 @@ enum OrganizationEvent: string
                 'Pièce' => OrganizationDocumentKind::tryFrom($text('kind'))?->label() ?? '',
                 'Remplacement' => ($changes['replaced'] ?? false) === true ? 'l’ancienne pièce est retirée' : '',
             ],
-            self::DocumentAccepted, self::DocumentRejected => ['Pièce' => $kind?->label() ?? ''],
+            self::DocumentAccepted, self::DocumentRejected, self::DocumentReopened => ['Pièce' => $kind?->label() ?? ''],
             self::MemberInvited, self::InvitationResent, self::InvitationCancelled,
             self::MemberJoined, self::MemberRemoved, self::MemberLeft => ['Rôle' => $role('role')],
             self::MemberRoleChanged => [

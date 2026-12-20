@@ -712,7 +712,7 @@ return [
             'title' => 'Informations contrôlées par l’OIC',
             'profile' => 'Profil',
             'change' => 'Modifier ces informations',
-            'warning' => 'Toute modification lance un nouveau contrôle par l’OIC. Les envois et les paiements de toute la structure s’arrêtent aussitôt, jusqu’à la nouvelle vérification. Les dossiers déjà envoyés restent traités.',
+            'warning' => 'Toute modification lance un nouveau contrôle par l’OIC. Les envois et les paiements de toute la structure s’arrêtent aussitôt, jusqu’à la nouvelle vérification. Vos pièces déjà acceptées seront contrôlées de nouveau : remplacez celles qui ne correspondent plus. Les dossiers déjà envoyés restent traités.',
             'accept' => 'Je comprends que les envois et les paiements s’arrêtent jusqu’au nouveau contrôle de l’OIC.',
             'accept_error' => 'Cochez cette case pour confirmer : rien n’a été modifié.',
             'save' => 'Modifier et demander la vérification',

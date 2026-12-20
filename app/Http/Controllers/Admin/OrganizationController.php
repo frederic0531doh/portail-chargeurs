@@ -93,7 +93,7 @@ class OrganizationController extends Controller
             'invitations' => $organization->invitations()->select(['id', 'organization_id', 'email', 'role', 'expires_at'])
                 ->unanswered()->where('expires_at', '>', now())->oldest('expires_at')->get(),
             'files' => $this->files($organization),
-            'actions' => $this->actions($organization, $blocker !== null, $reopening),
+            'actions' => $this->actions($organization, $blocker !== null),
             'next' => $next ? route('admin.organizations.show', $next) : null,
             'kinds' => $kinds,
             'memberNames' => $organization->members->pluck('name', 'uuid')->all(),
@@ -237,15 +237,13 @@ class OrganizationController extends Controller
     }
 
     /** @return list<RecordAction> */
-    private function actions(Organization $organization, bool $blocked, ?OrganizationReopening $reopening): array
+    private function actions(Organization $organization, bool $blocked): array
     {
         $hint = 'communiqué aux membres';
         $help = 'Ce texte est envoyé par e-mail et dans le portail à tous les membres actifs de la structure. N’y mettez aucune note interne.';
-        $warning = match (true) {
-            $organization->documents->isEmpty() => 'Aucune pièce n’est jointe : rien ne prouve ici les informations déclarées. Ne confirmez que si vous les avez contrôlées autrement.',
-            $reopening !== null && $organization->documents->contains(fn (OrganizationDocument $document) => $reopening->predates($document)) => 'Des pièces ont été contrôlées avant la modification des informations. Relisez-les avant de confirmer.',
-            default => null,
-        };
+        $warning = $organization->documents->isEmpty()
+            ? 'Aucune pièce n’est jointe : rien ne prouve ici les informations déclarées. Ne confirmez que si vous les avez contrôlées autrement.'
+            : null;
 
         return [
             ...$blocked ? [] : [RecordAction::transition('verify', 'Vérifier la structure', route('admin.organizations.verify', $organization), $organization, 'review', VerificationStatus::Verified, 'success',

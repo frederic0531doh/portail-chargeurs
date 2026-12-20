@@ -293,16 +293,19 @@ test('une décision impossible dans le statut actuel est refusée avec un messag
 test('une structure revenue en vérification montre les champs modifiés et les pièces à relire', function () {
     $organization = structure('Ancien nom', VerificationStatus::Verified);
     $owner = User::factory()->inOrganization($organization)->create();
-    pieceOf($organization, ReviewStatus::Accepted, ['reviewed_at' => now()->subMonth()]);
+    $piece = pieceOf($organization, ReviewStatus::Accepted, ['reviewed_at' => now()->subMonth()]);
     app(ChangeOrganizationIdentity::class)->handle($organization, $owner, [
         'legal_name' => 'Nouveau nom', 'profile' => $organization->profile->value, 'ncc' => $organization->ncc, 'rccm' => 'TEST-NOUVEAU', 'reverification_accepted' => true,
     ]);
     accountOfficer();
     $page = route('admin.organizations.show', $organization);
 
-    $html = $this->get($page)->assertSee(['Structure déjà vérifiée, revenue en vérification', 'Modifié par le chargeur : raison sociale, RCCM.', 'à relire', 'Relisez-les avant de confirmer'])->getContent();
+    $html = $this->get($page)->assertSee(['Structure déjà vérifiée, revenue en vérification', 'Modifié par le chargeur : raison sociale, RCCM.', 'à relire'])->assertSee('Vérification impossible')->assertSee('Pièce à contrôler de nouveau')->assertDontSee('action-verify')->getContent();
     expect(substr_count($html, '>Modifié</span>'))->toBe(2);
 
-    $this->post(route('admin.organizations.verify', $organization), ['fingerprint' => $organization->fresh()->controlledFingerprint()])->assertSessionHas('success');
+    $verify = fn () => $this->post(route('admin.organizations.verify', $organization), ['fingerprint' => $organization->fresh()->controlledFingerprint()]);
+    $verify()->assertSessionHas('error');
+    $this->post(route('admin.organizations.documents.accept', ['organization' => $organization, 'document' => $piece]))->assertSessionHas('success');
+    $verify()->assertSessionHas('success');
     $this->get($page)->assertDontSee('revenue en vérification')->assertDontSeeHtml('>Modifié</span>');
 });

@@ -711,7 +711,7 @@ return [
             'title' => 'Information checked by the OIC',
             'profile' => 'Profile',
             'change' => 'Change this information',
-            'warning' => 'Any change starts a new check by the OIC. Submission and payments stop at once for the whole organisation, until it is verified again. Files already submitted are still processed.',
+            'warning' => 'Any change starts a new check by the OIC. Submission and payments stop at once for the whole organisation, until it is verified again. Your accepted documents will be checked again: replace those that no longer match. Files already submitted are still processed.',
             'accept' => 'I understand that submission and payments stop until the new check by the OIC.',
             'accept_error' => 'Tick this box to confirm: nothing has been changed.',
             'save' => 'Change and request verification',

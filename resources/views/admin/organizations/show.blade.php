@@ -29,7 +29,7 @@
                 <div>
                     <p class="font-semibold">Structure déjà vérifiée, revenue en vérification le {{ DisplayDate::format($reopening->at, 'DD/MM/YYYY HH:mm') }}</p>
                     <p>{{ $reopening->fields ? 'Modifié par le chargeur : '.OrganizationEvent::fieldNames($reopening->fields).'.' : 'Une information contrôlée a été modifiée.' }}</p>
-                    <p>Les pièces sont à recontrôler : celles déjà acceptées le restent et ne bloquent pas la vérification. Refusez celles qui ne correspondent plus.</p>
+                    <p>Les pièces déjà acceptées sont de nouveau à contrôler : la vérification reste bloquée jusqu’à leur relecture.</p>
                 </div>
             </div>
         @elseif ($status === VerificationStatus::Pending && $last?->from === VerificationStatus::Rejected->value)
