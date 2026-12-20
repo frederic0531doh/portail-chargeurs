@@ -30,7 +30,7 @@ final class DutFields
     private const PLATES = ['tractor_plate', 'trailer_plate'];
 
     /** Date, avec ou sans heure, avec ou sans fuseau. Années limitées par les colonnes `timestamp`. */
-    private const DEPARTURE = '/^(20[0-2]\d|203[0-7])-(\d{2})-(\d{2})(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,6})?)?(Z|[+-](0\d|1[0-4]):[0-5]\d)?)?$/';
+    public const DEPARTURE = '/^(20[0-2]\d|203[0-7])-(\d{2})-(\d{2})(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,6})?)?(Z|[+-](0\d|1[0-4]):[0-5]\d)?)?$/';
 
     /**
      * Brouillon : tout est facultatif, mais un champ rempli doit être au bon format.

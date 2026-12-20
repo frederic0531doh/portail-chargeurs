@@ -115,6 +115,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(config('portail.api.requests_per_minute'))
             ->by($request->user('sanctum')?->currentAccessToken()?->getKey() ?: $request->ip()));
 
+        // Ingestion GPS : par jeton de client de télématique (empreinte), quel que soit l'ordre des middlewares.
+        RateLimiter::for('telemetry', fn (Request $request) => Limit::perMinute(config('portail.convoys.telemetry_requests_per_minute'))
+            ->by('telemetry:'.($request->bearerToken() ? hash('sha256', $request->bearerToken()) : $request->ip())));
+
         // Par adresse IP et par point d'accès ; à la connexion, limite aussi les essais répartis sur un même compte.
         RateLimiter::for('auth', function (Request $request) {
             $perMinute = config('portail.auth.attempts_per_minute');

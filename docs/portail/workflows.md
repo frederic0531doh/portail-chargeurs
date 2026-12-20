@@ -116,8 +116,22 @@ Proposition : `pending ──▶ accepted | rejected` (par le chargeur) ; `pendi
 ```
 planned ──S premier point GPS / C départ──▶ en_route ⇄ stopped (S arrêt > seuil) ──S arrivée dans la zone de destination──▶ arrived
 planned ──C annuler──▶ cancelled
+en_route / stopped ──C arrivée (faute de zone de destination ou de boîtier)──▶ arrived
 ```
 Événements système : passage d'un point de contrôle, arrêt prolongé (seuil `settings.long_stop_minutes`, 30 min par défaut à confirmer), sortie de corridor (geofencing). Chaque événement crée une notification et, pour les alertes, une entrée dans la file « Alertes » de l'admin.
+
+| Transition | Action (`App\Actions\Convoy`) | Permission (`ConvoyPolicy`) |
+| --- | --- | --- |
+| création (véhicules, DUT) | `CreateConvoy` | `create` (structure : titulaire ou gestionnaire, structure vérifiée) |
+| `planned` → `en_route` | `DepartConvoy` | `track`, ou système (premier point GPS) |
+| `en_route` → `stopped`, `stopped` → `en_route` | `StopConvoy`, `ResumeConvoy` | système seulement |
+| `en_route` / `stopped` → `arrived` | `ArriveConvoy` | `track`, ou système (tous les véhicules suivis dans la zone de destination) |
+| `planned` → `cancelled` | `CancelConvoy` | `track` |
+| (lien de suivi temporaire) | `ShareConvoy` | `share` |
+| (positions reçues) | `IngestPositions`, puis `ProcessConvoyPositions` en file | client de télématique |
+| (alerte acquittée) | `AcknowledgeConvoyAlert` | `acknowledge` (`ConvoyEventPolicy`) |
+
+Départ et arrivée entraînent ceux des DUT du convoi (`MarkDutInTransit`, `MarkDutDelivered`) : un DUT déjà parti ou arrivé est laissé tel quel. Aucune sortie de corridor n'est détectée tant qu'aucun corridor n'est défini (`[à fournir]`). Règles détaillées : `domaine.md`, « Règles des convois ».
 
 ## Demandes de terrain (parcs, entrepôt, transit, escorte)
 

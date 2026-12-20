@@ -6,6 +6,7 @@ use App\Exceptions\EmailCorrectionRefused;
 use App\Exceptions\InvalidTransition;
 use App\Exceptions\PortailException;
 use App\Exceptions\RegistrationClosed;
+use App\Http\Middleware\Api\AuthenticateTelemetryClient;
 use App\Http\Middleware\Api\CheckActiveOrganization;
 use App\Http\Middleware\Api\CheckAppVersion;
 use App\Http\Middleware\Api\CheckMaintenance;
@@ -52,6 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'abilities' => CheckAbilities::class,
             'api.verified' => EnsureEmailIsVerified::class,
             'idempotent' => Idempotent::class,
+            'telemetry' => AuthenticateTelemetryClient::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

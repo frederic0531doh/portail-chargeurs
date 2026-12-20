@@ -82,6 +82,12 @@ class OrganizationPolicy
             && $organization->isVerified() && $user->hasVerifiedEmail());
     }
 
+    /** Enregistrer les véhicules de la structure : titulaire ou gestionnaire, sauf structure suspendue. */
+    public function manageFleet(User $user, Organization $organization): Response
+    {
+        return $this->member($user, $organization, fn (OrganizationRole $role) => $role->canSubmit() && ! $this->suspended($organization));
+    }
+
     /** Voir les coordonnées des parties dans la Bourse de Fret. */
     public function viewFreightContacts(User $user, Organization $organization): Response
     {

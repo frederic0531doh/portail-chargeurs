@@ -120,6 +120,16 @@ return [
         'cancelled' => ['title' => 'DUT annulé', 'body' => 'L’OIC a annulé le DUT :reference. Il n’est plus valable sur la route.'],
     ],
 
+    'convoy' => [
+        'open' => 'Suivre le convoi',
+        'departed' => ['title' => 'Convoi parti', 'body' => 'Le convoi :reference est en route.'],
+        'checkpoint_passed' => ['title' => 'Point de passage franchi', 'body' => 'Le convoi :reference a franchi le point de passage :checkpoint.'],
+        'long_stop' => ['title' => 'Arrêt prolongé', 'body' => 'Un véhicule du convoi :reference est à l’arrêt depuis :minutes min.'],
+        'long_stop_at' => ['title' => 'Arrêt prolongé', 'body' => 'Un véhicule du convoi :reference est à l’arrêt depuis :minutes min (:checkpoint).'],
+        'geofence_exit' => ['title' => 'Sortie de corridor', 'body' => 'Un véhicule du convoi :reference est sorti du corridor prévu.'],
+        'arrived' => ['title' => 'Convoi arrivé', 'body' => 'Le convoi :reference est arrivé à destination.'],
+    ],
+
     'payment' => [
         'to_regularize' => [
             'title' => 'Paiement à régulariser',

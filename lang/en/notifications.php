@@ -120,6 +120,16 @@ return [
         'cancelled' => ['title' => 'DUT cancelled', 'body' => 'The OIC has cancelled DUT :reference. It is no longer valid on the road.'],
     ],
 
+    'convoy' => [
+        'open' => 'Track the convoy',
+        'departed' => ['title' => 'Convoy departed', 'body' => 'Convoy :reference is on its way.'],
+        'checkpoint_passed' => ['title' => 'Checkpoint passed', 'body' => 'Convoy :reference has passed checkpoint :checkpoint.'],
+        'long_stop' => ['title' => 'Long stop', 'body' => 'A vehicle of convoy :reference has been stopped for :minutes min.'],
+        'long_stop_at' => ['title' => 'Long stop', 'body' => 'A vehicle of convoy :reference has been stopped for :minutes min (:checkpoint).'],
+        'geofence_exit' => ['title' => 'Corridor exit', 'body' => 'A vehicle of convoy :reference has left the planned corridor.'],
+        'arrived' => ['title' => 'Convoy arrived', 'body' => 'Convoy :reference has reached its destination.'],
+    ],
+
     'payment' => [
         'to_regularize' => [
             'title' => 'Payment to settle',

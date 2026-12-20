@@ -32,7 +32,7 @@ components:
       in: header
       description: >-
         Structure affichée par l'application. Si elle n'est plus active, réponse 409 organization.not_active.
-        Contrôlé sur /dashboard, /search, /organization…, GET et POST /bsc, GET et POST /dut.
+        Contrôlé sur /dashboard, /search, /organization…, GET et POST /bsc, /dut, /convoys et /vehicles.
       schema: { type: string, format: uuid }
   schemas:
     Error:
@@ -143,6 +143,76 @@ components:
         trailer_plate: { type: [string, 'null'] }
         origin: { type: [string, 'null'] }
         destination: { type: [string, 'null'] }
+    Convoy:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        reference: { type: string, example: CV-0412 }
+        organization: { type: object, properties: { uuid: { type: string, format: uuid }, legal_name: { type: string } } }
+        status: { type: string, enum: [planned, en_route, stopped, arrived, cancelled] }
+        status_label: { type: string, example: En route }
+        status_color: { type: string, enum: [ok, wait, info, draft] }
+        route: { type: object, properties: { origin: { type: string }, destination: { type: string } } }
+        destination_zone: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, name: { type: string } } }
+        escorted: { type: boolean }
+        eta: { type: [string, 'null'], format: date-time }
+        departed_at: { type: [string, 'null'], format: date-time }
+        arrived_at: { type: [string, 'null'], format: date-time }
+        last_position_at: { type: [string, 'null'], format: date-time }
+        progress: { type: [integer, 'null'], description: "null = inconnue (pas encore calculée)" }
+        vehicles_count: { type: integer }
+        actions:
+          type: object
+          additionalProperties: { type: boolean }
+          example: { can_depart: true, can_arrive: false, can_cancel: true, can_share: true }
+        vehicles:
+          type: array
+          description: Détail seulement
+          items:
+            type: object
+            properties:
+              uuid: { type: string, format: uuid }
+              plate: { type: string }
+              type: { type: [string, 'null'] }
+              tracked: { type: boolean }
+              dut: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, reference: { type: string } } }
+              arrived_at: { type: [string, 'null'], format: date-time }
+              last_position: { oneOf: [{ $ref: '#/components/schemas/Position' }, { type: 'null' }] }
+        checkpoints:
+          type: array
+          description: Points de passage franchis, détail seulement
+          items: { type: object, properties: { uuid: { type: string, format: uuid }, name: { type: string }, kind: { type: string }, passed_at: { type: string, format: date-time } } }
+        events:
+          type: array
+          description: 50 derniers événements, détail seulement
+          items:
+            type: object
+            properties:
+              type: { type: string, enum: [checkpoint_passed, long_stop, geofence_exit, arrived] }
+              type_label: { type: string }
+              checkpoint: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, name: { type: string } } }
+              minutes: { type: [integer, 'null'] }
+              occurred_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Position:
+      type: object
+      properties:
+        lat: { type: number }
+        lng: { type: number }
+        speed_kmh: { type: [number, 'null'] }
+        heading: { type: [integer, 'null'] }
+        recorded_at: { type: string, format: date-time }
+    Vehicle:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        plate: { type: string, example: 1234 AB 01 }
+        type: { type: [string, 'null'], enum: [container_carrier, flatbed, tipper, tanker, reefer, null] }
+        type_label: { type: [string, 'null'] }
+        tracked: { type: boolean, description: "Boîtier GPS attribué par l'OIC ; son identifiant n'est jamais renvoyé" }
+        active_convoy: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, reference: { type: string } } }
+        created_at: { type: string, format: date-time }
     Token:
       type: object
       properties:
@@ -364,14 +434,173 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/DutVerification' }
         '404': { description: "Jeton inconnu", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /vehicles:
+    get:
+      summary: Véhicules de la structure active
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[q]', in: query, description: Immatriculation, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [plate, '-plate', created_at, '-created_at'], default: '-created_at' } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Vehicle' } }, links: { type: object }, meta: { type: object } } } } } }
+    post:
+      summary: Enregistrer un véhicule (titulaire ou gestionnaire)
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [plate], properties: { plate: { type: string }, type: { type: [string, 'null'] } } }
+      responses:
+        '201': { description: "Véhicule", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Vehicle' } } } } } }
+        '403': { description: "Rôle insuffisant ou structure suspendue", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation (immatriculation déjà enregistrée)", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /checkpoints:
+    get:
+      summary: Points de contrôle et zones de l'OIC
+      responses:
+        '200': { description: "uuid, name, kind, kind_label, lat, lng, radius_m" }
+  /convoys:
+    get:
+      summary: Mes convois (pagination par curseur)
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[status]', in: query, schema: { type: string } }
+        - { name: 'filter[q]', in: query, description: "Référence, origine ou destination", schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, '-created_at'], default: '-created_at' } }
+        - { name: 'page[size]', in: query, schema: { type: integer, maximum: 100, default: 20 } }
+        - { name: 'page[cursor]', in: query, schema: { type: string } }
+      responses:
+        '200': { description: "data, links, meta.next_cursor", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Convoy' } }, links: { type: object }, meta: { type: object } } } } } }
+    post:
+      summary: Créer un convoi (titulaire ou gestionnaire, structure vérifiée)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origin, destination, vehicles]
+              properties:
+                origin: { type: string }
+                destination: { type: string }
+                eta: { type: [string, 'null'], description: "ISO 8601, ou date et heure d'Abidjan" }
+                destination_checkpoint_uuid: { type: [string, 'null'], format: uuid }
+                vehicles:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items: { type: object, required: [vehicle_uuid], properties: { vehicle_uuid: { type: string, format: uuid }, dut_uuid: { type: [string, 'null'], format: uuid } } }
+      responses:
+        '201': { description: "Convoi (détail)", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Convoy' } } } } } }
+        '422': { description: "Validation, erreurs par véhicule (vehicles.N.vehicle_uuid, vehicles.N.dut_uuid)", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /convoys/{uuid}:
+    get:
+      summary: Un convoi (véhicules, points de passage, événements)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Convoi", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Convoy' } } } } } }
+        '404': { description: "Convoi d'une autre structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /convoys/{uuid}/depart:
+    post:
+      summary: Départ (planned → en_route), avec les DUT du convoi
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Convoi" }
+        '409': { description: "convoy.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /convoys/{uuid}/arrive:
+    post:
+      summary: Arrivée (en_route ou stopped → arrived), avec les DUT du convoi
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Convoi" }
+        '409': { description: "convoy.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /convoys/{uuid}/cancel:
+    post:
+      summary: Annuler un convoi planifié
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Convoi" }
+        '409': { description: "convoy.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /convoys/{uuid}/positions:
     get:
       summary: Positions d'un convoi depuis une date
       parameters:
         - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: since, in: query, schema: { type: string, format: date-time } }
+        - { name: since, in: query, description: "Rappeler avec meta.until", schema: { type: string, format: date-time } }
       responses:
-        '200': { description: Positions par véhicule }
+        '200':
+          description: Positions par véhicule, 1 000 au plus
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        vehicle: { type: object, properties: { uuid: { type: string, format: uuid }, plate: { type: string } } }
+                        positions: { type: array, items: { $ref: '#/components/schemas/Position' } }
+                  meta: { type: object, properties: { until: { type: [string, 'null'], format: date-time }, has_more: { type: boolean } } }
+  /convoys/{uuid}/share:
+    post:
+      summary: Lien de suivi temporaire (24 h)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "url, token, expires_at" }
+        '409': { description: "convoy.not_shareable", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /track/{token}:
+    get:
+      security: []
+      summary: Suivi partagé d'un convoi, sans immatriculation ni structure
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: "reference, status, route, eta, departed_at, arrived_at, last_position_at, vehicles_count, positions, expires_at" }
+        '404': { description: "Lien expiré, falsifié, ou convoi annulé", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /telemetry/positions:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Ingestion des positions GPS (client de télématique)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [positions]
+              properties:
+                positions:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items:
+                    type: object
+                    required: [tracker_id, lat, lng, recorded_at]
+                    properties:
+                      tracker_id: { type: string }
+                      lat: { type: number, minimum: -90, maximum: 90 }
+                      lng: { type: number, minimum: -180, maximum: 180 }
+                      speed_kmh: { type: [number, 'null'] }
+                      heading: { type: [integer, 'null'] }
+                      recorded_at: { type: string, format: date-time }
+      responses:
+        '202': { description: "data.accepted, data.ignored" }
+        '401': { description: "Jeton de client de télématique absent, inconnu ou inactif", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Lot mal formé, refusé en entier", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { description: "rate_limited", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /organization:
     get:
       summary: Structure active, rôle et boutons

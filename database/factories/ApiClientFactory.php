@@ -17,4 +17,10 @@ class ApiClientFactory extends Factory
             'token_hash' => hash('sha256', fake()->unique()->uuid()),
         ];
     }
+
+    /** Jeton en clair connu du test. */
+    public function withToken(string $token): static
+    {
+        return $this->state(fn () => ['token_hash' => ApiClient::hashToken($token)]);
+    }
 }

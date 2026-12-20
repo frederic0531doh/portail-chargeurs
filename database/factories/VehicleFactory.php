@@ -18,4 +18,10 @@ class VehicleFactory extends Factory
             'type' => TruckType::ContainerCarrier,
         ];
     }
+
+    /** Boîtier GPS attribué par l'OIC. */
+    public function tracked(?string $trackerId = null): static
+    {
+        return $this->state(fn () => ['tracker_id' => $trackerId ?? 'TRK-'.fake()->unique()->numerify('######')]);
+    }
 }

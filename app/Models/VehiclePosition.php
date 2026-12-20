@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -11,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['vehicle_id', 'lat', 'lng', 'speed_kmh', 'heading', 'recorded_at'])]
 class VehiclePosition extends Model
 {
-    use HasFactory;
+    use HasFactory, MassPrunable;
 
     public $timestamps = false;
 
@@ -29,5 +31,15 @@ class VehiclePosition extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    /** Purge quotidienne (`model:prune`) au-delà de `settings.gps_retention_days` ; aucune tant que la durée est [à fournir]. */
+    public function prunable(): Builder
+    {
+        $days = Setting::get('gps_retention_days');
+
+        return is_numeric($days) && (int) $days > 0
+            ? static::query()->where('recorded_at', '<', now()->subDays((int) $days))
+            : static::query()->whereRaw('1 = 0');
     }
 }

@@ -69,6 +69,22 @@ return [
     ],
 
     /*
+    | Convois et positions GPS. Seuils choisis par prudence, tous à confirmer par l'OIC ; le seuil d'arrêt prolongé
+    | est `settings.long_stop_minutes`, la durée de conservation des positions `settings.gps_retention_days`.
+    */
+    'convoys' => [
+        'max_vehicles' => 50, // par convoi
+        'rest_speed_kmh' => 5, // en dessous : véhicule à l'arrêt
+        'rest_radius_m' => 100, // sans vitesse transmise : déplacement en dessous duquel le véhicule est à l'arrêt
+        'future_tolerance_minutes' => 5, // décalage d'horloge admis pour un point daté dans le futur
+        'share_ttl_hours' => 24, // lien de suivi temporaire
+        'telemetry_batch_size' => 500, // points par envoi
+        'telemetry_requests_per_minute' => 60, // par client de télématique
+        'positions_per_page' => 1000, // GET /convoys/{uuid}/positions
+        'events_shown' => 50, // détail d'un convoi
+    ],
+
+    /*
     | Connecteurs externes. `fake` simule le service et reste refusé en production ; aucun connecteur réel n'existe
     | encore : prestataire de paiement et accès au GUCE [à fournir].
     */

@@ -9,6 +9,7 @@ use Tests\TestCase;
 
 require_once __DIR__.'/Support/BscHelpers.php';
 require_once __DIR__.'/Support/DutHelpers.php';
+require_once __DIR__.'/Support/ConvoyHelpers.php';
 
 /*
 |--------------------------------------------------------------------------
