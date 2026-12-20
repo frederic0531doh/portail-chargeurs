@@ -21,6 +21,10 @@ final readonly class RecordAction
         public ?string $confirm,
         public bool $available,
         public string $reasonHint = 'communiqué au chargeur',
+        public ?string $reasonHelp = null,
+        public ?string $warning = null,
+        /** @var array<string, string> champs cachés envoyés avec la décision */
+        public array $fields = [],
     ) {}
 
     /**
@@ -31,6 +35,10 @@ final readonly class RecordAction
      * @param  bool  $reason  motif obligatoire, envoyé dans le champ `reason`
      * @param  string|null  $confirm  question posée avant l'envoi
      * @param  list<Status>  $from  statuts de départ, si plusieurs actions mènent au même statut
+     * @param  string  $reasonHint  destinataire du motif, affiché à côté du champ
+     * @param  string|null  $reasonHelp  aide affichée sous le champ du motif
+     * @param  string|null  $warning  avertissement mis en valeur dans la confirmation
+     * @param  array<string, string>  $fields  champs cachés envoyés avec la décision
      */
     public static function transition(
         string $key,
@@ -43,13 +51,17 @@ final readonly class RecordAction
         bool $reason = false,
         ?string $confirm = null,
         array $from = [],
+        string $reasonHint = 'communiqué au chargeur',
+        ?string $reasonHelp = null,
+        ?string $warning = null,
+        array $fields = [],
     ): self {
         $current = $record->currentStatus();
         $available = $current->canTransitionTo($to)
             && ($from === [] || in_array($current, $from, true))
             && Gate::allows($ability, $record);
 
-        return new self($key, $label, $url, $style, $reason, $confirm, $available);
+        return new self($key, $label, $url, $style, $reason, $confirm, $available, $reasonHint, $reasonHelp, $warning, $fields);
     }
 
     /**
@@ -73,6 +85,6 @@ final readonly class RecordAction
 
     public function needsDialog(): bool
     {
-        return $this->needsReason || $this->confirm !== null;
+        return $this->needsReason || $this->confirm !== null || $this->warning !== null || $this->fields !== [];
     }
 }

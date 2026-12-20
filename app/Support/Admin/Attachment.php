@@ -20,6 +20,7 @@ final readonly class Attachment
         public ?Status $status = null,
         public ?string $comment = null,
         public array $actions = [],
+        public ?string $note = null,
     ) {}
 
     /**
@@ -27,7 +28,7 @@ final readonly class Attachment
      *
      * @param  list<RecordAction>  $actions
      */
-    public static function fromModel(Model $document, array $actions = []): self
+    public static function fromModel(Model $document, array $actions = [], ?string $note = null): self
     {
         return new self(
             label: $document->kind->label(),
@@ -39,6 +40,7 @@ final readonly class Attachment
             status: $document->currentStatus(),
             comment: $document->comment,
             actions: $actions,
+            note: $note,
         );
     }
 

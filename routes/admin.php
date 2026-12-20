@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Auth\TwoFactorSetupController;
 use App\Http\Controllers\Admin\ComponentDemoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InboxController;
+use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Middleware\Admin\EnsureTwoFactorConfirmed;
@@ -42,6 +43,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/pieces/{type}/{uuid}', [AttachmentController::class, 'show'])
                 ->whereIn('type', array_keys(AttachmentController::TYPES))->whereUuid('uuid')
                 ->middleware('signed')->name('attachments.show');
+
+            // Comptes et structures
+            Route::prefix('chargeurs')->name('organizations.')->middleware('can:admin.organizations')->group(function () {
+                Route::get('/', [OrganizationController::class, 'index'])->name('index');
+
+                Route::prefix('{organization}')->whereUuid('organization')->group(function () {
+                    Route::get('/', [OrganizationController::class, 'show'])->name('show');
+                    Route::post('/verification', [OrganizationController::class, 'verify'])->name('verify');
+                    Route::post('/refus', [OrganizationController::class, 'reject'])->name('reject');
+                    Route::post('/suspension', [OrganizationController::class, 'suspend'])->name('suspend');
+                    Route::post('/reactivation', [OrganizationController::class, 'reactivate'])->name('reactivate');
+                    Route::post('/pieces/{document}/acceptation', [OrganizationController::class, 'acceptDocument'])->whereUuid('document')->name('documents.accept');
+                    Route::post('/pieces/{document}/refus', [OrganizationController::class, 'rejectDocument'])->whereUuid('document')->name('documents.reject');
+                });
+            });
 
             // Agents
             Route::prefix('agents')->name('staff.')->middleware('can:admin.staff')->group(function () {

@@ -10,7 +10,8 @@
     @if ($action->needsDialog())
         <button type="button" class="{{ $class }}" data-dialog-open="action-{{ $action->key }}" aria-haspopup="dialog">{{ $action->label }}</button>
         <x-admin.confirm-modal :id="'action-'.$action->key" :title="$action->label" :action="$action->url" :style="$action->style"
-            :submit="$action->label" :reason="$action->needsReason" :reason-hint="$action->reasonHint" :key-name="$action->key">{{ $action->confirm }}</x-admin.confirm-modal>
+            :submit="$action->label" :reason="$action->needsReason" :reason-hint="$action->reasonHint" :reason-help="$action->reasonHelp"
+            :warning="$action->warning" :fields="$action->fields" :key-name="$action->key">{{ $action->confirm }}</x-admin.confirm-modal>
     @else
         <form method="post" action="{{ $action->url }}" data-once>
             @csrf

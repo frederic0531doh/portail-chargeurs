@@ -1,6 +1,7 @@
-{{-- Pièces d'un dossier avec aperçu PDF ou image. `attachments` : liste de App\Support\Admin\Attachment (liens signés). --}}
+{{-- Pièces d'un dossier avec aperçu PDF ou image. `attachments` : liste de App\Support\Admin\Attachment (liens signés). Slot : messages au-dessus de la liste. --}}
 @props(['attachments', 'title' => 'Pièces'])
 <x-admin.panel :title="$title" {{ $attributes }}>
+    {{ $slot }}
     @if (! $attachments)
         <x-admin.empty-state title="Aucune pièce jointe." icon="file" />
     @else
@@ -12,13 +13,16 @@
                             <p class="font-medium">{{ $attachment->label }}</p>
                             <p class="truncate text-sm text-base-content/70" title="{{ $attachment->name }}">{{ $attachment->name }}</p>
                             @if ($attachment->comment)
-                                <p class="text-sm">Commentaire : {{ $attachment->comment }}</p>
+                                <p class="text-sm break-words">Commentaire : {{ $attachment->comment }}</p>
+                            @endif
+                            @if ($attachment->note)
+                                <p class="text-sm text-base-content/70">{{ $attachment->note }}</p>
                             @endif
                         </div>
                         @if ($attachment->status)
                             <x-admin.status-badge :status="$attachment->status" />
                         @endif
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ $attachment->label }}">
                             @if ($attachment->preview())
                                 <button type="button" class="btn btn-sm" aria-label="Aperçu : {{ $attachment->label }}"
                                     x-on:click="url = @js($attachment->url); type = @js($attachment->preview()); name = @js($attachment->label)">Aperçu</button>
