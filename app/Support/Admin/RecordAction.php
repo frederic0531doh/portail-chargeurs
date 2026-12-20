@@ -28,6 +28,7 @@ final readonly class RecordAction
         public ?string $form = null,
         /** @var array<string, mixed> */
         public array $formData = [],
+        public string $dismiss = 'Annuler',
     ) {}
 
     /**
@@ -43,6 +44,7 @@ final readonly class RecordAction
      * @param  string|null  $warning  avertissement mis en valeur dans la confirmation
      * @param  array<string, string>  $fields  champs cachés envoyés avec la décision
      * @param  string|null  $form  vue des champs propres à cette action, ajoutés dans la modale ; elle reçoit `action`
+     * @param  string  $dismiss  bouton qui ferme la modale, à changer si la décision est elle-même une annulation
      */
     public static function transition(
         string $key,
@@ -60,13 +62,14 @@ final readonly class RecordAction
         ?string $warning = null,
         array $fields = [],
         ?string $form = null,
+        string $dismiss = 'Annuler',
     ): self {
         $current = $record->currentStatus();
         $available = $current->canTransitionTo($to)
             && ($from === [] || in_array($current, $from, true))
             && Gate::allows($ability, $record);
 
-        return new self($key, $label, $url, $style, $reason, $confirm, $available, $reasonHint, $reasonHelp, $warning, $fields, $form);
+        return new self($key, $label, $url, $style, $reason, $confirm, $available, $reasonHint, $reasonHelp, $warning, $fields, $form, dismiss: $dismiss);
     }
 
     /**

@@ -7,12 +7,15 @@ use App\Http\Controllers\Admin\Auth\TwoFactorSetupController;
 use App\Http\Controllers\Admin\BscController;
 use App\Http\Controllers\Admin\ComponentDemoController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DutController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Middleware\Admin\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\Admin\ReturnToAgentAfterPassword;
+use App\Models\DutDocument;
+use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 use Laravel\Fortify\Http\Controllers\TwoFactorAuthenticatedSessionController;
@@ -77,6 +80,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::post('/guce', [BscController::class, 'resendToGuce'])->name('guce.resend');
                     Route::post('/pieces/{document}/acceptation', [BscController::class, 'acceptDocument'])->whereUuid('document')->name('documents.accept');
                     Route::post('/pieces/{document}/refus', [BscController::class, 'rejectDocument'])->whereUuid('document')->name('documents.reject');
+                });
+            });
+
+            // DUT : consultation, et annulation à la demande du chargeur
+            Route::prefix('dut')->name('dut.')->middleware(['can:admin.dut', Authorize::using('viewAny', DutDocument::class)])->group(function () {
+                Route::get('/', [DutController::class, 'index'])->name('index');
+
+                Route::prefix('{dut}')->whereUuid('dut')->group(function () {
+                    Route::get('/', [DutController::class, 'show'])->name('show');
+                    Route::get('/document', [DutController::class, 'document'])->name('document');
+                    Route::post('/annulation', [DutController::class, 'cancel'])->name('cancel');
+                    Route::post('/pdf', [DutController::class, 'retryPdf'])->name('pdf.retry');
                 });
             });
 

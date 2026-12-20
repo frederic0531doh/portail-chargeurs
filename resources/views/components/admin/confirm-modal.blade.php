@@ -2,7 +2,7 @@
     Modale de confirmation, avec motif facultatif (champ `reason`), avertissement et champs cachés (`fields`). Ouverture : data-dialog-open="<id>".
     Elle se rouvre seule, avec son message, quand le motif envoyé est refusé.
 --}}
-@props(['id', 'title', 'action', 'submit' => 'Confirmer', 'style' => 'primary', 'reason' => false, 'reasonHint' => 'communiqué au chargeur', 'reasonHelp' => null, 'warning' => null, 'fields' => [], 'keyName' => null, 'method' => 'post'])
+@props(['id', 'title', 'action', 'submit' => 'Confirmer', 'style' => 'primary', 'reason' => false, 'reasonHint' => 'communiqué au chargeur', 'reasonHelp' => null, 'warning' => null, 'fields' => [], 'keyName' => null, 'method' => 'post', 'dismiss' => 'Annuler'])
 @php
     $keyName ??= $id;
     $failed = old('_action') === $keyName && $errors->any();
@@ -40,7 +40,7 @@
                 </div>
             @endif
             <div class="modal-action flex-wrap">
-                <button type="button" class="btn btn-ghost" data-dialog-close>Annuler</button>
+                <button type="button" class="btn btn-ghost" data-dialog-close>{{ $dismiss }}</button>
                 <button class="btn {{ $styles[$style] ?? 'btn-primary' }}">{{ $submit }}</button>
             </div>
         </form>

@@ -3,16 +3,12 @@
 namespace App\Support\Admin;
 
 use App\Actions\Bsc\AssignBscRequest;
-use App\Enums\BscStatus;
 use App\Enums\ConvoyEventType;
-use App\Enums\DutStatus;
 use App\Enums\FieldRequestStatus;
 use App\Enums\FieldRequestType;
 use App\Enums\FreightOfferStatus;
 use App\Enums\TicketStatus;
-use App\Models\BscRequest;
 use App\Models\ConvoyEvent;
-use App\Models\DutDocument;
 use App\Models\FieldRequest;
 use App\Models\FreightOffer;
 use App\Models\Ticket;
@@ -107,12 +103,12 @@ class DashboardData
         $rows = [];
 
         foreach ([
-            [AdminModule::Bsc, BscRequest::class, BscStatus::Draft],
-            [AdminModule::Dut, DutDocument::class, DutStatus::Draft],
-            [AdminModule::Freight, FreightOffer::class, FreightOfferStatus::Draft],
-        ] as [$module, $model, $draft]) {
+            [AdminModule::Bsc, BscQueue::received()],
+            [AdminModule::Dut, DutRegister::issued()],
+            [AdminModule::Freight, FreightOffer::query()->whereNot('status', FreightOfferStatus::Draft)],
+        ] as [$module, $query]) {
             if ($module->allows($user)) {
-                $rows[] = ['label' => $module->label(), 'value' => $model::query()->where('created_at', '>=', $since)->where('status', '!=', $draft)->count()];
+                $rows[] = ['label' => $module->label(), 'value' => $query->where('created_at', '>=', $since)->count()];
             }
         }
 

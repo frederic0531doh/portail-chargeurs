@@ -3,6 +3,7 @@
 namespace App\Support\Admin;
 
 use App\Models\BscRequest;
+use App\Models\DutDocument;
 use Illuminate\Database\Eloquent\Model;
 
 /** Fiche d'un dossier dans l'administration, ou null tant que son module n'est pas livré. */
@@ -10,6 +11,10 @@ final class RecordUrl
 {
     public static function for(Model $record): ?string
     {
-        return $record instanceof BscRequest ? route('admin.bsc.show', $record) : null;
+        return match (true) {
+            $record instanceof BscRequest => route('admin.bsc.show', $record),
+            $record instanceof DutDocument => route('admin.dut.show', $record),
+            default => null,
+        };
     }
 }

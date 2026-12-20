@@ -7,8 +7,6 @@ use App\Actions\Organization\RejectOrganization;
 use App\Actions\Organization\ReviewOrganizationDocument;
 use App\Actions\Organization\SuspendOrganization;
 use App\Actions\Organization\VerifyOrganization;
-use App\Enums\BscStatus;
-use App\Enums\DutStatus;
 use App\Enums\FieldRequestStatus;
 use App\Enums\FreightOfferStatus;
 use App\Enums\OrganizationRole;
@@ -22,6 +20,8 @@ use App\Models\Organization;
 use App\Models\OrganizationDocument;
 use App\Models\User;
 use App\Support\Admin\Attachment;
+use App\Support\Admin\BscQueue;
+use App\Support\Admin\DutRegister;
 use App\Support\Admin\OrganizationEvent;
 use App\Support\Admin\OrganizationQueue;
 use App\Support\Admin\OrganizationReopening;
@@ -208,8 +208,8 @@ class OrganizationController extends Controller
     private function files(Organization $organization): array
     {
         return [
-            'BSC' => $organization->bscRequests()->whereNot('status', BscStatus::Draft)->count(),
-            'DUT' => $organization->dutDocuments()->whereNot('status', DutStatus::Draft)->count(),
+            'BSC' => BscQueue::received()->whereBelongsTo($organization)->count(),
+            'DUT' => DutRegister::issued()->whereBelongsTo($organization)->count(),
             'Offres de fret' => $organization->freightOffers()->whereNot('status', FreightOfferStatus::Draft)->count(),
             'Convois' => $organization->convoys()->count(),
             'Services de terrain' => $organization->fieldRequests()->whereNot('status', FieldRequestStatus::Draft)->count(),
