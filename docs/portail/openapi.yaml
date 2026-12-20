@@ -27,6 +27,13 @@ components:
       name: Accept-Language
       in: header
       schema: { type: string, enum: [fr, en], default: fr }
+    ActiveOrganization:
+      name: X-Organization
+      in: header
+      description: >-
+        Structure affichée par l'application. Si elle n'est plus active, réponse 409 organization.not_active.
+        Contrôlé sur /dashboard, /search, /organization…, GET /bsc et POST /bsc.
+      schema: { type: string, format: uuid }
   schemas:
     Error:
       type: object
@@ -120,6 +127,7 @@ paths:
     get:
       summary: Mes BSC
       parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
         - { name: 'filter[status]', in: query, schema: { type: string } }
         - { name: page, in: query, schema: { type: integer } }
       responses:
@@ -133,14 +141,18 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/BscRequest' } }
                   links: { type: object }
                   meta: { type: object }
+        '409': { description: "organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
     post:
       summary: Créer un brouillon de BSC
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
       requestBody:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/BscRequest' }
       responses:
         '201': { description: Brouillon créé, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/BscRequest' } } } } } }
+        '409': { description: "organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '422': { description: Validation, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /bsc/{uuid}/submit:
     post:
@@ -423,6 +435,27 @@ paths:
         '403': { description: "auth.registration_closed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '404': { description: "invitation.invalid", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '409': { description: "invitation.account_exists", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /me/organizations:
+    get:
+      summary: Structures dont la personne est membre
+      responses:
+        '200': { description: "Liste : structure, role, role_label, is_active" }
+  /me/organization:
+    put:
+      summary: Changer de structure active (portail et application)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_uuid]
+              properties:
+                organization_uuid: { type: string, format: uuid }
+      responses:
+        '200': { description: "Comme GET /me" }
+        '404': { description: "Structure dont la personne n'est pas membre", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /devices:
     post:

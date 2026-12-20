@@ -6,6 +6,7 @@ use App\Exceptions\EmailCorrectionRefused;
 use App\Exceptions\InvalidTransition;
 use App\Exceptions\PortailException;
 use App\Exceptions\RegistrationClosed;
+use App\Http\Middleware\Api\CheckActiveOrganization;
 use App\Http\Middleware\Api\CheckAppVersion;
 use App\Http\Middleware\Api\CheckMaintenance;
 use App\Http\Middleware\Api\EnsureEmailIsVerified;
@@ -16,6 +17,7 @@ use App\Http\Middleware\EnsureStaff;
 use App\Http\Middleware\KeepAddressPrivate;
 use App\Http\Middleware\LocalizePortail;
 use App\Http\Middleware\RememberUserLocale;
+use App\Support\Organization\ActiveOrganization;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -45,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'shipper' => EnsureShipper::class,
+            'active.organization' => CheckActiveOrganization::class,
             'staff' => EnsureStaff::class,
             'abilities' => CheckAbilities::class,
             'api.verified' => EnsureEmailIsVerified::class,
@@ -63,7 +66,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // Portail et administration : retour à la page précédente avec un message.
             if (($e instanceof InvalidTransition || $e instanceof ActionRefused) && ! $request->expectsJson()) {
-                return back()->with('error', $e->getMessage());
+                $response = back()->with('error', $e->getMessage());
+
+                // La saisie est gardée, sauf la structure affichée : la page rouverte porte la nouvelle.
+                return $e->errorCode === ActiveOrganization::REFUSED
+                    ? $response->withInput($request->except(['organization', 'current_password', 'password', 'password_confirmation']))
+                    : $response;
             }
 
             // Vers l'espace si l'e-mail est déjà vérifié : la page de vérification y renverrait en perdant le message.

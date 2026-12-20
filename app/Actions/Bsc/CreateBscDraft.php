@@ -12,8 +12,9 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Nouveau brouillon, même vide. Avec un `client_uuid` déjà connu de la structure (application mobile hors connexion),
- * renvoie le dossier existant sans le modifier : `$bsc->wasRecentlyCreated` distingue les deux cas.
+ * Nouveau brouillon, même vide. Avec un `client_uuid` déjà connu d'une structure de la personne (application mobile hors
+ * connexion, structure active changée entre-temps), renvoie le dossier existant sans le modifier :
+ * `$bsc->wasRecentlyCreated` distingue les deux cas.
  */
 class CreateBscDraft
 {
@@ -33,7 +34,8 @@ class CreateBscDraft
 
         $clientUuid = isset($data['client_uuid']) ? strtolower($data['client_uuid']) : null;
         $data = Validator::make(BscFields::normalize($data), BscFields::rules())->validate();
-        $existing = fn () => $clientUuid === null ? null : $organization->bscRequests()->where('client_uuid', $clientUuid)->first();
+        $existing = fn () => $clientUuid === null ? null : $organization->bscRequests()->where('client_uuid', $clientUuid)->first()
+            ?? BscRequest::query()->where('client_uuid', $clientUuid)->whereIn('organization_id', $user->organizations->modelKeys())->first();
 
         if ($bsc = $existing()) {
             return $bsc;

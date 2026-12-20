@@ -9,10 +9,11 @@ use App\Exceptions\ActionRefused;
 use App\Exceptions\InvalidTransition;
 use App\Models\Organization;
 use App\Models\User;
+use App\Support\Organization\VerificationBlocker;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
-/** pending → verified (agent OIC). */
+/** pending → verified (agent OIC), une fois les pièces jointes contrôlées (VerificationBlocker). */
 class VerifyOrganization
 {
     use LocksOrganization;
@@ -35,6 +36,10 @@ class VerifyOrganization
 
             if ($fingerprint !== null && ! hash_equals($organization->controlledFingerprint(), $fingerprint)) {
                 throw ActionRefused::because('organization.outdated');
+            }
+
+            if ($organization->verification_status === VerificationStatus::Pending && $blocker = VerificationBlocker::for($organization)) {
+                throw $blocker;
             }
 
             $organization->transitionTo(VerificationStatus::Verified, $agent, attributes: [

@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EmailVerificationController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\MyOrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationDocumentController;
 use App\Http\Controllers\Api\V1\OrganizationInvitationController;
@@ -64,10 +65,14 @@ Route::name('api.v1.')->group(function () {
             Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');
             Route::delete('/devices', [DeviceController::class, 'destroy'])->name('devices.destroy');
 
-            Route::get('/dashboard', DashboardController::class)->name('dashboard');
-            Route::get('/search', SearchController::class)->name('search');
+            Route::get('/me/organizations', [MyOrganizationController::class, 'index'])->name('me.organizations');
+            Route::put('/me/organization', [MyOrganizationController::class, 'update'])->name('me.organization');
 
-            Route::prefix('organization')->name('organization.')->group(function () {
+            // `active.organization` : sur chaque adresse dont le résultat dépend de la structure active, sans la nommer.
+            Route::get('/dashboard', DashboardController::class)->middleware('active.organization')->name('dashboard');
+            Route::get('/search', SearchController::class)->middleware('active.organization')->name('search');
+
+            Route::prefix('organization')->name('organization.')->middleware('active.organization')->group(function () {
                 Route::controller(OrganizationController::class)->group(function () {
                     Route::get('/', 'show')->name('show');
                     Route::patch('/', 'update')->name('update');
@@ -101,8 +106,8 @@ Route::name('api.v1.')->group(function () {
             });
 
             Route::controller(BscController::class)->prefix('bsc')->name('bsc.')->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::post('/', 'store')->name('store');
+                Route::get('/', 'index')->middleware('active.organization')->name('index');
+                Route::post('/', 'store')->middleware('active.organization')->name('store');
 
                 Route::prefix('{bsc}')->whereUuid('bsc')->middleware('can:view,bsc')->group(function () {
                     Route::get('/', 'show')->name('show');

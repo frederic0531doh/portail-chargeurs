@@ -104,17 +104,16 @@ test('un compte dont l’e-mail n’est pas vérifié le vérifie d’abord, pui
     expect(($this->member)())->toBeNull();
 });
 
-test('une personne déjà membre d’une structure apprend que son espace ne change pas', function (string $site, string $locale) {
+test('une personne déjà membre d’une structure entre dans la nouvelle, qui devient active', function (string $site, string $locale) {
     $first = Organization::factory()->verified()->create(['legal_name' => 'Première SA']);
     $this->actingAs(User::factory()->inOrganization($first)->create(['email' => INVITED]));
-    $names = ['organization' => 'Cacao <Export> SARL', 'current' => 'Première SA'];
 
-    $this->get($site.'/invitation/jeton-test')->assertSee(__('portail.invitation.second', $names, $locale));
-    $this->post($site.'/invitation/jeton-test')->assertRedirect($site.'/espace')->assertSessionMissing('success')
-        ->assertSessionHas('info', __('portail.invitation.flash.joined_other', [...$names, 'role' => __('enums.organization_role.manager', locale: $locale)], $locale));
+    $this->get($site.'/invitation/jeton-test')->assertSee('Première SA');
+    $this->post($site.'/invitation/jeton-test')->assertRedirect($site.'/espace')->assertSessionMissing('info')
+        ->assertSessionHas('success', __('portail.invitation.flash.joined', ['organization' => 'Cacao <Export> SARL', 'role' => __('enums.organization_role.manager', locale: $locale)], $locale));
 
-    expect(($this->member)())->not->toBeNull();
-    $this->get($site.'/espace/structure')->assertSee(__('portail.organization.others', ['names' => 'Cacao <Export> SARL', 'current' => 'Première SA'], $locale));
+    expect(($this->member)()->currentOrganization()->is($this->organization))->toBeTrue();
+    $this->get($site.'/espace/structure')->assertSee('Cacao <Export> SARL')->assertSee('Première SA');
 })->with('langues des invitations');
 
 test('connecté avec une autre adresse : explication, puis changement de compte', function (string $site, string $locale) {

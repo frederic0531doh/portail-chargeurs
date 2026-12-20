@@ -13,7 +13,8 @@ verified ──C changer une information contrôlée──▶ pending
 ```
 | Transition | Action (`App\Actions\Organization`) | Permission |
 | --- | --- | --- |
-| `pending` → `verified`, `pending` → `rejected` | `VerifyOrganization`, `RejectOrganization` | `review` |
+| `pending` → `verified`, si aucune pièce n'est à contrôler ni refusée sans remplacement | `VerifyOrganization` | `review` |
+| `pending` → `rejected` | `RejectOrganization` | `review` |
 | `verified` → `suspended`, `suspended` → `verified` | `SuspendOrganization`, `ReactivateOrganization` | `review` |
 | `rejected` → `pending` | `ResubmitOrganization` | `resubmit` |
 | `verified` → `pending` (raison sociale, profil, NCC ou RCCM) | `ChangeOrganizationIdentity` | `changeIdentity` |

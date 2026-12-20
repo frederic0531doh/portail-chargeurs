@@ -28,6 +28,7 @@ trait JoinsOrganization
         return $invitation->setRelation('organization', $organization);
     }
 
+    /** La structure rejointe devient la structure active, sur tous les appareils. */
     private function join(OrganizationInvitation $invitation, User $user): Organization
     {
         $organization = $invitation->organization;
@@ -41,7 +42,7 @@ trait JoinsOrganization
             'role' => $invitation->role, 'invited_at' => $invitation->created_at, 'accepted_at' => now(),
         ]);
         $invitation->forceFill(['accepted_at' => now(), 'accepted_by' => $user->getKey(), 'token_hash' => null])->save();
-        $user->unsetRelation('organizations');
+        $user->unsetRelation('organizations')->forceFill(['current_organization_id' => $organization->getKey()])->save();
         $organization->logActivity('organization.member_joined', ['member' => $user->uuid, 'role' => $invitation->role->value], $user);
 
         return $organization;

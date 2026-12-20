@@ -42,6 +42,8 @@ return [
         'code_ttl_minutes' => 15,
         'code_max_attempts' => 5,
         'attempts_per_minute' => 5,
+        'password_check_attempts' => 5, // erreurs sur le mot de passe actuel, par compte, web et API ensemble
+        'password_check_minutes' => 15,
     ],
 
     'api' => [

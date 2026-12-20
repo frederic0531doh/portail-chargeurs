@@ -19,6 +19,7 @@ class BscResource extends JsonResource
             'uuid' => $this->uuid,
             'client_uuid' => $this->client_uuid,
             'reference' => $this->reference,
+            'organization' => ['uuid' => $this->organization->uuid, 'legal_name' => $this->organization->legal_name],
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'status_color' => $this->status->color(),

@@ -16,7 +16,7 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 | Filtres et tri | `?filter[status]=submitted&filter[q]=…&sort=-created_at`. |
 | Erreurs | Codes HTTP standard. Corps : `{ "message": "…", "code": "bsc.invalid_transition", "errors": { "champ": ["…"] } }`. `401` jeton invalide, `403` policy, `404`, `409` transition impossible, `422` validation, `426` version d'application trop ancienne, `429` limite atteinte, `503` maintenance (`retry_after`). |
 | Idempotence | En-tête `Idempotency-Key` (UUID généré par l'application) **obligatoire** sur les soumissions, émissions, paiements et inscriptions : une même clé rejouée renvoie la même réponse (table `idempotency_keys`, 24 h). |
-| Limites | `throttle:api` 120 requêtes/min par jeton ; `auth` 5/min par IP ; ingestion GPS limitée par client. |
+| Limites | `throttle:api` 120 requêtes/min par jeton ; `auth` 5/min par IP ; mot de passe actuel 5 erreurs par compte en 15 min ; ingestion GPS limitée par client. |
 | Version minimale | En-têtes `X-App-Version` et `X-App-Platform` envoyés par l'application ; si la version est inférieure à `settings.mobile_min_version`, réponse `426` avec l'URL de mise à jour. |
 | Fichiers | Envoi en `multipart/form-data` (PDF, JPG, PNG ; 10 Mo max ; analyse antivirus si disponible). Téléchargement par **URL signée temporaire** (15 min) renvoyée dans `download_url`. |
 | Documentation | OpenAPI 3.1 générée depuis le code (proposer `dedoc/scramble`, sur accord) et publiée sur `/docs/api` (accès restreint) ; squelette de départ : `docs/portail/openapi.yaml`. |
@@ -38,6 +38,8 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 | GET | `/me` | Utilisateur, structure active, rôle dans la structure, droits (`can.submit_bsc`…) |
 | PATCH | `/me` | Nom, téléphone, langue |
 | PUT | `/me/password` | Changement de mot de passe |
+| GET | `/me/organizations` | Structures dont la personne est membre |
+| PUT | `/me/organization` | Changer de structure active |
 | GET/PATCH | `/organization` | Structure active et boutons ; `PATCH` : coordonnées seulement |
 | PUT | `/organization/identity` | Changer une information contrôlée d'une structure vérifiée (retour en vérification) |
 | POST | `/organization/resubmit` | Corriger et renvoyer une structure refusée |
@@ -158,10 +160,10 @@ Points d'accès ouverts : `/auth/*`, `/me`, `/me/password`, `/devices`, `/config
 | `auth.forbidden`, `auth.unverified`, `auth.shipper_only`, `auth.organization_required`, `auth.two_factor_required`, `auth.registration_closed`, `invitation.wrong_account` | 403 |
 | `not_found`, `invitation.invalid` | 404 |
 | `method_not_allowed` | 405 |
-| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.not_rejected`, `bsc.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.amount_changed`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`), `organization.identity_locked`, `organization.document_locked`, `organization.too_many_documents`, `organization.last_owner`, `organization.own_membership`, `organization.already_member`, `organization.invitation_exists`, `organization.invitation_closed`, `invitation.account_exists` | 409 |
+| `{module}.invalid_transition`, `idempotency.in_progress`, `auth.email_already_verified`, `bsc.not_editable`, `bsc.not_in_review`, `bsc.document_locked`, `bsc.too_many_documents`, `bsc.documents_not_reviewed`, `bsc.not_validated`, `bsc.not_rejected`, `bsc.pdf_pending` (avec `retry_after`), `payment.not_due`, `payment.already_paid`, `payment.amount_changed`, `payment.not_paid`, `payment.receipt_pending` (avec `retry_after`), `organization.identity_locked`, `organization.document_locked`, `organization.too_many_documents`, `organization.last_owner`, `organization.own_membership`, `organization.already_member`, `organization.invitation_exists`, `organization.invitation_closed`, `organization.not_active` (avec `active_organization`), `invitation.account_exists` | 409 |
 | `validation.failed` (avec `errors`), `idempotency.key_reused`, `payment.amount_mismatch` | 422 |
 | `app.update_required` (avec `min_version`, `update_url`) | 426 |
-| `rate_limited`, `auth.too_many_codes`, `auth.too_many_email_changes`, `organization.too_many_invitations` | 429 |
+| `rate_limited`, `auth.too_many_codes`, `auth.too_many_email_changes`, `auth.too_many_password_attempts` (avec `retry_after`), `organization.too_many_invitations` | 429 |
 | `server_error` | 500 |
 | `maintenance` (avec `retry_after`), `payment.unavailable` (aucun prestataire) | 503 |
 
@@ -202,3 +204,18 @@ Ajouts compatibles. Toutes les adresses `/organization…` portent sur la struct
 - **Membres** : identifiés par leur `uuid`. `PATCH` : `{ role }`, réponse `204`. `409` `organization.last_owner` si la structure n'avait plus de titulaire actif ; `409` `organization.own_membership` pour se retirer soi-même (`POST /organization/leave`).
 - **Retrait ou départ** : si le compte n'a plus de structure, ses jetons sont révoqués (`401` à l'appel suivant) ; il peut se reconnecter, mais l'espace chargeur répond `403` `auth.organization_required`.
 - **Push** : pièce refusée, `type=organization`, `uuid` de la structure, aux titulaires et gestionnaires.
+
+## Structure active et plusieurs appareils (2026-12-19)
+
+Ajouts compatibles : une application qui les ignore fonctionne comme avant.
+
+- **Le choix vaut pour le compte**, donc pour le portail et l'application à la fois : le changer ici le change partout. Sans choix, ou après un retrait, la structure active est la première rejointe parmi celles qui restent.
+- **`GET /me/organizations`** → `{ data: [ { uuid, legal_name, …, role, role_label, is_active } ] }`, dans l'ordre d'arrivée, sans pagination. Mêmes champs que `organization` dans `GET /me`.
+- **`PUT /me/organization`** : corps `{ organization_uuid }`, réponse identique à `GET /me`, avec les nouveaux droits. `404` si la personne n'est pas membre, `422` sans UUID valable. Sans effet si la structure est déjà active. L'application vide ensuite ses listes.
+- **`POST /auth/invitations/accept`** rend aussi la nouvelle structure active ; la réponse la contient déjà.
+- **En-tête `X-Organization`** (`uuid`) : structure que l'application affiche. Facultatif dans la v1, mais **l'application doit l'envoyer à chaque appel**. Si cette structure n'est plus active (changée sur un autre appareil ou sur le portail, ou accès perdu), réponse `409` `organization.not_active`, avec `active_organization` (`uuid`, `legal_name`) ; rien n'est lu ni écrit. L'application relit alors `GET /me` et prévient l'utilisateur.
+- **Adresses contrôlées**, parce que leur résultat dépend de la structure active : `/dashboard`, `/search`, `/organization…`, `GET /bsc` et `POST /bsc`. Ailleurs, l'en-tête est ignoré : une adresse qui nomme un dossier (`/bsc/{uuid}…`, `/payments`) agit sur ce dossier, quelle que soit la structure active.
+- **Brouillons hors connexion** : l'application garde l'`uuid` de la structure avec chaque brouillon et l'envoie dans `X-Organization` à la synchronisation. En cas de `409`, elle garde le brouillon et propose de changer de structure ; elle ne change jamais sans accord. Sans l'en-tête, le dossier est créé dans la structure active du moment : le champ `organization` (`uuid`, `legal_name`) de chaque BSC dit laquelle.
+- **`client_uuid`** : un second envoi rend le dossier existant (`200`), même s'il a été créé dans une autre structure de la personne. Copier un brouillon dans une autre structure demande un nouveau `client_uuid`.
+- **`Idempotency-Key`** : le contrôle de `X-Organization` passe avant. Après un `409` `organization.not_active`, la même clé peut resservir une fois la bonne structure active, et rend la première réponse si l'envoi avait réussi.
+- **`PUT /me/password`** : après 5 mots de passe actuels faux en 15 minutes pour un compte, web et application ensemble, `429` `auth.too_many_password_attempts` avec `retry_after`. Un mot de passe juste remet le compteur à zéro. La limite `auth` par adresse IP reste en place.

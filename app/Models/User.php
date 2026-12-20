@@ -88,10 +88,13 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             ->wherePivotNotNull('accepted_at')->orderByPivot('id');
     }
 
-    /** Structure active : la première rejointe. */
+    /**
+     * Structure active : celle choisie (SwitchOrganization), sinon la première rejointe. Seule source pour le web et
+     * l'API ; un choix dont la personne n'est plus membre est ignoré.
+     */
     public function currentOrganization(): ?Organization
     {
-        return $this->organizations->first();
+        return $this->organizations->find($this->current_organization_id) ?? $this->organizations->first();
     }
 
     /** Rôle dans une structure (la structure active par défaut), ou null s'il n'en est pas membre. */

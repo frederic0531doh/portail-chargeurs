@@ -19,6 +19,12 @@ class OrganizationPolicy
             : $this->member($user, $organization, fn () => true);
     }
 
+    /** En faire sa structure active, quel que soit son statut. */
+    public function activate(User $user, Organization $organization): Response
+    {
+        return $this->member($user, $organization, fn () => true);
+    }
+
     /** Lire la liste des membres, inviter, changer un rôle, retirer. */
     public function manageMembers(User $user, Organization $organization): Response
     {

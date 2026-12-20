@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\StaffRole;
 use App\Exceptions\ConnectorUnavailable;
+use App\Http\Middleware\Api\CheckActiveOrganization;
 use App\Models;
 use App\Services\Guce\FakeGuceClient;
 use App\Services\Guce\GuceClient;
@@ -14,7 +15,12 @@ use App\Services\Push\PushSender;
 use App\Support\Bsc\RequiredDocuments;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
+use Dedoc\Scramble\Support\Generator\Operation;
+use Dedoc\Scramble\Support\Generator\Parameter;
+use Dedoc\Scramble\Support\Generator\Schema;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
+use Dedoc\Scramble\Support\Generator\Types\StringType;
+use Dedoc\Scramble\Support\RouteInfo;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -123,6 +129,13 @@ class AppServiceProvider extends ServiceProvider
 
         Scramble::configure()->withDocumentTransformers(
             fn (OpenApi $openApi) => $openApi->secure(SecurityScheme::http('bearer')),
-        );
+        )->withOperationTransformers(function (Operation $operation, RouteInfo $info) {
+            if (in_array('active.organization', $info->route->gatherMiddleware(), true)) {
+                $operation->addParameters([
+                    Parameter::make(CheckActiveOrganization::HEADER, 'header')->setSchema(Schema::fromType((new StringType)->format('uuid')))
+                        ->description('Structure affichée par l’application ; 409 `organization.not_active` si elle n’est plus active.'),
+                ]);
+            }
+        });
     }
 }
