@@ -19,7 +19,8 @@ class AssignBscRequest
 {
     use LocksBsc;
 
-    private const OPEN = [BscStatus::Submitted, BscStatus::InReview, BscStatus::Incomplete, BscStatus::AwaitingPayment];
+    /** Dossiers envoyés et pas encore clos. */
+    public const OPEN = [BscStatus::Submitted, BscStatus::InReview, BscStatus::Incomplete, BscStatus::AwaitingPayment];
 
     /**
      * Agents actifs à qui un BSC peut être confié (liste de choix de l'administration, notifications).

@@ -37,22 +37,46 @@ return [
         'ignore' => 'Si vous n’attendiez pas cet e-mail, prévenez aussitôt un super administrateur.',
     ],
 
+    'staff_activation' => [
+        'subject' => 'Votre compte d’agent sur le Portail des Chargeurs',
+        'intro' => 'Un super administrateur a créé votre compte pour l’administration du Portail des Chargeurs. Choisissez votre mot de passe pour l’activer.',
+        'action' => 'Choisir mon mot de passe',
+        'expires' => 'Ce lien ne sert qu’une fois et est valable :minutes minutes. Ne le transmettez à personne. S’il a expiré, demandez-en un nouveau à un super administrateur.',
+        'next' => 'À votre première connexion, vous activerez la double authentification avec une application sur votre téléphone : elle est obligatoire.',
+    ],
+
+    'staff_roles_changed' => [
+        'subject' => 'Vos rôles d’agent ont changé',
+        'intro' => 'Un super administrateur a modifié vos rôles dans l’administration du Portail des Chargeurs.',
+        'roles' => 'Vos rôles sont maintenant : :roles.',
+    ],
+
+    'staff_deactivated' => [
+        'subject' => 'Votre compte d’agent est désactivé',
+        'intro' => 'Un super administrateur a désactivé votre compte pour l’administration du Portail des Chargeurs. Vos sessions ont été fermées et vous ne pouvez plus vous connecter.',
+    ],
+
     'organization' => [
+        'several' => 'Vous êtes membre de plusieurs structures. Si votre espace en affiche une autre, utilisez « Changer de structure » pour choisir « :organization ».',
         'verified' => [
             'title' => 'Votre structure est vérifiée',
-            'body' => 'L’OIC a vérifié votre structure. Vous pouvez maintenant soumettre vos démarches en ligne.',
+            'body' => 'L’OIC a vérifié la structure « :organization ». Vous pouvez maintenant soumettre ses démarches en ligne.',
+        ],
+        'reactivated' => [
+            'title' => 'Votre structure est réactivée',
+            'body' => 'L’OIC a réactivé la structure « :organization ». Vous pouvez de nouveau soumettre ses démarches en ligne.',
         ],
         'rejected' => [
             'title' => 'Votre structure n’a pas été validée',
-            'body' => 'Corrigez les informations de votre structure, puis renvoyez votre demande.',
+            'body' => 'L’OIC n’a pas validé la structure « :organization ». Corrigez ses informations, puis renvoyez votre demande.',
         ],
         'suspended' => [
             'title' => 'Votre structure est suspendue',
-            'body' => 'Vos démarches en ligne sont suspendues. Vos dossiers restent consultables.',
+            'body' => 'L’OIC a suspendu la structure « :organization ». Ses démarches en ligne sont suspendues ; ses dossiers restent consultables.',
         ],
         'document_rejected' => [
             'title' => 'Une pièce de votre structure est refusée',
-            'body' => 'L’OIC a refusé la pièce « :document ». Remplacez-la dans les informations de votre structure.',
+            'body' => 'L’OIC a refusé la pièce « :document » de la structure « :organization ». Remplacez-la dans les informations de cette structure.',
         ],
         'invitation' => [
             'subject' => 'Invitation sur le Portail des Chargeurs',

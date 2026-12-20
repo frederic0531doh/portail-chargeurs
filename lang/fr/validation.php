@@ -180,6 +180,8 @@ return [
         'terms_accepted' => 'conditions d’utilisation',
         'reverification_accepted' => 'nouvelle vérification',
         'role' => 'rôle',
+        'roles' => 'rôles',
+        'roles.*' => 'rôle',
         'token' => 'invitation',
         'address' => 'adresse',
         'city' => 'ville',

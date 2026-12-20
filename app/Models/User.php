@@ -63,6 +63,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->type === UserType::Staff;
     }
 
+    /** Agent créé par un super administrateur, qui n'a pas encore choisi son mot de passe par le lien reçu. */
+    public function isAwaitingActivation(): bool
+    {
+        return $this->isStaff() && $this->email_verified_at === null;
+    }
+
     /** @return HasMany<StaffRole, $this> */
     public function staffRoles(): HasMany
     {

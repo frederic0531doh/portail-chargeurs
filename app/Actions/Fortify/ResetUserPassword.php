@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Actions\Account\ChangePassword;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
@@ -17,6 +18,12 @@ class ResetUserPassword implements ResetsUserPasswords
     {
         $data = Validator::make($input, ['password' => ['required', 'string', 'max:255', 'confirmed', Password::default()]])->validate();
 
-        $this->changePassword->handle($user, $data['password']);
+        DB::transaction(function () use ($user, $data) {
+            if ($user->isAwaitingActivation()) {
+                $user->markEmailAsVerified(); // le lien a été reçu à cette adresse
+            }
+
+            $this->changePassword->handle($user, $data['password']);
+        });
     }
 }

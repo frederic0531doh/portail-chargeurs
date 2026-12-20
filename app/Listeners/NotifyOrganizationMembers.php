@@ -22,7 +22,7 @@ class NotifyOrganizationMembers
 
         $members = $event->organization->members()->where('is_active', true)->get();
 
-        Notification::send($members, new OrganizationStatusUpdated($event->organization, $status, $event->reason));
+        Notification::send($members, new OrganizationStatusUpdated($event->organization, $status, $event->reason, $event->reactivated));
     }
 
     /** Les seuls membres qui voient les pièces : titulaires et gestionnaires. */

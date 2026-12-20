@@ -24,6 +24,22 @@ Invitation d'un membre : `pending ──C accepter──▶ accepted` ; `pending
 
 Tant que la structure n'est pas `verified`, le chargeur peut consulter et préparer des brouillons, mais pas soumettre, payer ni voir les coordonnées de la Bourse de Fret.
 
+## Compte d'un agent OIC
+
+```
+en attente d'activation ──agent choisit son mot de passe──▶ actif ──A désactiver (motif)──▶ désactivé ──A réactiver (motif)──▶ actif
+```
+Pas de colonne de statut ni de ligne dans `status_histories` : `users.is_active` et `users.email_verified_at`, journal dans `activity_logs`. Un agent en attente d'activation peut aussi être désactivé ; réactivé, il attend toujours son activation.
+
+| Opération | Action (`App\Actions\Staff`) | Permission (`UserPolicy`) |
+| --- | --- | --- |
+| Créer, avec envoi du lien | `CreateStaffMember` | `createStaff` |
+| Renvoyer le lien d'activation | `SendStaffActivationLink` | `sendActivationLink` |
+| Modifier le nom, le téléphone, les rôles | `UpdateStaffMember` | `updateStaff` |
+| Désactiver, réactiver | `DeactivateStaffMember`, `ReactivateStaffMember` | `deactivate`, `reactivate` |
+| Envoyer un lien de nouveau mot de passe (compte actif et activé) | `SendStaffPasswordReset` | `sendPasswordReset` |
+| Retirer la double authentification | `ResetStaffTwoFactor` | `resetTwoFactor` |
+
 ## BSC
 
 ```

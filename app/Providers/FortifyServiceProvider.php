@@ -13,9 +13,16 @@ use App\Http\Requests\Auth\VerifyEmailLinkRequest;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\PasswordResetLinkResponse;
 use App\Http\Responses\PasswordResetResponse;
+use App\Models\User;
+use App\Rules\CurrentPassword;
+use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
@@ -55,6 +62,16 @@ class FortifyServiceProvider extends ServiceProvider
             (string) $request->input('password'),
             $request->is('admin', 'admin/*') ? UserType::Staff : UserType::Shipper,
         ));
+
+        // « Confirmez votre mot de passe », portail et administration : même règle et même compteur qu'au changement de
+        // mot de passe. Au-delà de la limite, la règle lève ActionRefused.
+        Fortify::confirmPasswordsUsing(fn (User $user, ?string $password) => Validator::make(
+            ['password' => $password],
+            ['password' => ['bail', 'required', 'string', new CurrentPassword($user)]],
+        )->passes());
+
+        Auth::provider('active-eloquent', fn (Application $app, array $config) => (new EloquentUserProvider($app['hash'], $config['model']))
+            ->withQuery(fn (Builder $query) => $query->where('is_active', true)));
 
         $perMinute = config('portail.auth.attempts_per_minute');
 

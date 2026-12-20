@@ -37,6 +37,7 @@ class ResetStaffTwoFactor
         $reason = $this->validReason($reason);
 
         DB::transaction(function () use ($agent, $by, $reason) {
+            $this->lockForReset($agent, $by, 'resetTwoFactor');
             ($this->disable)($agent);
             $this->revokeAccess->handle($agent);
             $agent->logActivity('staff.two_factor_reset', ['reason' => $reason], $by);

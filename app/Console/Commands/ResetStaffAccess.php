@@ -37,6 +37,10 @@ class ResetStaffAccess extends Command
             return $this->refuse('Aucun agent de l’OIC n’a cette adresse.');
         }
 
+        if ($password && ! $agent->is_active) {
+            return $this->refuse(__('domain.staff_disabled'));
+        }
+
         if ($twoFactor && $agent->two_factor_secret === null) {
             return $this->refuse(__('domain.staff_two_factor_absent'));
         }

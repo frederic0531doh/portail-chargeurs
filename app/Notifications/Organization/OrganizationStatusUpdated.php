@@ -5,6 +5,7 @@ namespace App\Notifications\Organization;
 use App\Enums\VerificationStatus;
 use App\Models\Organization;
 use App\Models\User;
+use App\Notifications\Organization\Concerns\NamesOrganization;
 use App\Services\Push\PushChannel;
 use App\Services\Push\PushMessage;
 use App\Support\PortailUrl;
@@ -13,15 +14,16 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** Structure vérifiée, refusée ou suspendue : membres de la structure. */
+/** Structure vérifiée, refusée, suspendue ou réactivée : membres de la structure. */
 class OrganizationStatusUpdated extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use NamesOrganization, Queueable;
 
     public function __construct(
         public readonly Organization $organization,
         public readonly VerificationStatus $status,
         public readonly ?string $reason = null,
+        public readonly bool $reactivated = false,
     ) {
         $this->afterCommit();
     }
@@ -34,13 +36,14 @@ class OrganizationStatusUpdated extends Notification implements ShouldQueue
 
     public function toMail(User $notifiable): MailMessage
     {
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject($this->text('title'))
             ->greeting(__('notifications.greeting', ['name' => $notifiable->name]))
-            ->line($this->text('body'))
+            ->line($this->text('body', $this->mailName()))
             ->lineIf($this->reason !== null, __('notifications.reason', ['reason' => $this->reason]))
-            ->action(__('notifications.open'), PortailUrl::to('espace/structure', app()->getLocale()))
-            ->salutation(__('notifications.salutation'));
+            ->action(__('notifications.open'), PortailUrl::to('espace/structure', app()->getLocale()));
+
+        return $this->addSwitchHint($mail, $notifiable)->salutation(__('notifications.salutation'));
     }
 
     /** @return array<string, string|null> */
@@ -64,8 +67,10 @@ class OrganizationStatusUpdated extends Notification implements ShouldQueue
         ]);
     }
 
-    private function text(string $part): string
+    private function text(string $part, ?string $organization = null): string
     {
-        return __("notifications.organization.{$this->status->value}.{$part}");
+        $event = $this->reactivated ? 'reactivated' : $this->status->value;
+
+        return __("notifications.organization.{$event}.{$part}", ['organization' => $organization ?? $this->organization->legal_name]);
     }
 }

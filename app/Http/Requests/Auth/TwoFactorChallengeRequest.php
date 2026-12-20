@@ -9,7 +9,7 @@ use Laravel\Fortify\Http\Requests\TwoFactorLoginRequest;
 
 /**
  * Seconde étape de connexion. Si la double authentification a été retirée entre-temps (réinitialisation par un
- * super administrateur), l'étape n'a plus d'objet : il faut se reconnecter.
+ * super administrateur) ou le compte désactivé, l'étape n'a plus d'objet : il faut se reconnecter.
  */
 class TwoFactorChallengeRequest extends TwoFactorLoginRequest
 {
@@ -21,19 +21,24 @@ class TwoFactorChallengeRequest extends TwoFactorLoginRequest
 
         $user = $this->challengedUser ?? User::query()->find($this->session()->get('login.id'));
 
-        return (bool) $user?->hasEnabledTwoFactorAuthentication();
+        return $user !== null && $this->canContinue($user);
     }
 
     public function challengedUser(): User
     {
         $user = parent::challengedUser();
 
-        if (! $user->hasEnabledTwoFactorAuthentication()) {
+        if (! $this->canContinue($user)) {
             $this->session()->forget(['login.id', 'login.remember']);
 
             throw new HttpResponseException(app(FailedTwoFactorLoginResponse::class)->toResponse($this));
         }
 
         return $user;
+    }
+
+    private function canContinue(User $user): bool
+    {
+        return $user->is_active && $user->hasEnabledTwoFactorAuthentication();
     }
 }

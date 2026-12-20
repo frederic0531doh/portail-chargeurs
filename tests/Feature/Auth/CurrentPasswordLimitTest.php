@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\OrganizationRole;
+use App\Enums\StaffRole;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,4 +60,58 @@ test('les erreurs d’un compte ne bloquent pas un autre compte', function () {
     }
     $this->actingAs(User::factory()->inOrganization(Organization::factory()->create(), OrganizationRole::Agent)->create());
     ($this->web)('password')->assertSessionHasNoErrors()->assertSessionMissing('error');
+});
+
+test('la confirmation du mot de passe partage la limite du changement de mot de passe', function (Closure $account) {
+    $this->withoutVite();
+    $this->actingAs($account());
+    $page = route('password.confirm');
+    $confirm = fn (string $password) => $this->from($page)->post($page, ['password' => $password]);
+
+    foreach (range(1, 3) as $i) {
+        $confirm('faux')->assertRedirect($page)->assertSessionHasErrors('password');
+    }
+    $confirm('')->assertSessionHasErrors('password'); // ne compte pas
+    foreach (range(1, 2) as $i) {
+        ($this->web)('faux')->assertSessionHasErrorsIn('updatePassword', 'current_password');
+    }
+
+    $confirm('password')->assertRedirect($page)->assertSessionHas('error', __('domain.auth_too_many_password_attempts', ['minutes' => 15]))
+        ->assertSessionMissing('auth.password_confirmed_at');
+    $this->get($page)->assertOk()->assertSee('Trop d’erreurs');
+    $this->postJson($page, ['password' => 'password'])->assertTooManyRequests();
+
+    $this->travel(16)->minutes();
+    $confirm('password')->assertSessionHasNoErrors()->assertSessionHas('auth.password_confirmed_at');
+})->with([
+    'chargeur' => [fn () => User::factory()->inOrganization()->create()],
+    'agent' => [fn () => confirmedAgent(StaffRole::SuperAdmin)],
+]);
+
+test('une confirmation juste remet le compteur à zéro', function () {
+    foreach (range(1, 2) as $round) {
+        foreach (range(1, 4) as $i) {
+            $this->post(route('password.confirm.store'), ['password' => 'faux'])->assertSessionHasErrors('password');
+        }
+        $this->post(route('password.confirm.store'), ['password' => 'password'])->assertSessionHasNoErrors()->assertSessionMissing('error');
+        $this->travel(61)->seconds(); // limite de débit propre à cette adresse
+    }
+});
+
+test('un agent bloqué reprend l’activation de sa double authentification après le délai', function () {
+    $agent = User::factory()->staff(StaffRole::Support)->create();
+    $this->withoutVite()->actingAs($agent);
+    $setup = route('admin.two-factor.setup');
+
+    $this->get($setup)->assertRedirect(route('password.confirm'));
+    foreach (range(1, 6) as $i) {
+        $this->post(route('password.confirm.store'), ['password' => 'faux']);
+    }
+    $this->get($setup)->assertRedirect(route('password.confirm'));
+
+    $this->travel(16)->minutes();
+    $this->post(route('password.confirm.store'), ['password' => 'password'])->assertRedirect($setup);
+    $this->get($setup)->assertOk();
+    $this->post('/compte/double-authentification')->assertSessionHasNoErrors();
+    expect($agent->fresh()->two_factor_secret)->not->toBeNull();
 });

@@ -37,39 +37,63 @@ return [
         'ignore' => 'If you were not expecting this e-mail, contact a super administrator immediately.',
     ],
 
+    'staff_activation' => [
+        'subject' => 'Your staff account on the Shippers’ Portal',
+        'intro' => 'A super administrator has created your account for the Shippers’ Portal administration. Choose your password to activate it.',
+        'action' => 'Choose my password',
+        'expires' => 'This link works only once and is valid for :minutes minutes. Do not share it with anyone. If it has expired, ask a super administrator for a new one.',
+        'next' => 'When you first sign in, you will enable two-factor authentication with an application on your phone: it is required.',
+    ],
+
+    'staff_roles_changed' => [
+        'subject' => 'Your staff roles have changed',
+        'intro' => 'A super administrator has changed your roles in the Shippers’ Portal administration.',
+        'roles' => 'Your roles are now: :roles.',
+    ],
+
+    'staff_deactivated' => [
+        'subject' => 'Your staff account is disabled',
+        'intro' => 'A super administrator has disabled your account for the Shippers’ Portal administration. Your sessions have been closed and you can no longer sign in.',
+    ],
+
     'organization' => [
+        'several' => 'You are a member of several organisations. If your space shows another one, use “Change organisation” to choose “:organization”.',
         'verified' => [
-            'title' => 'Your company is verified',
-            'body' => 'The OIC has verified your company. You can now submit your procedures online.',
+            'title' => 'Your organisation is verified',
+            'body' => 'The OIC has verified the organisation “:organization”. You can now submit its procedures online.',
+        ],
+        'reactivated' => [
+            'title' => 'Your organisation is active again',
+            'body' => 'The OIC has reactivated the organisation “:organization”. You can submit its procedures online again.',
         ],
         'rejected' => [
-            'title' => 'Your company was not approved',
-            'body' => 'Correct your company information, then send your request again.',
+            'title' => 'Your organisation was not approved',
+            'body' => 'The OIC has not approved the organisation “:organization”. Correct its information, then send your request again.',
         ],
         'suspended' => [
-            'title' => 'Your company is suspended',
-            'body' => 'Your online procedures are suspended. Your files remain available for consultation.',
+            'title' => 'Your organisation is suspended',
+            'body' => 'The OIC has suspended the organisation “:organization”. Its online procedures are suspended; its files remain available for consultation.',
         ],
         'document_rejected' => [
-            'title' => 'A company document was rejected',
-            'body' => 'The OIC has rejected the document “:document”. Replace it in your company information.',
+            'title' => 'A document of your organisation was rejected',
+            'body' => 'The OIC has rejected the document “:document” of the organisation “:organization”. Replace it in the information of this organisation.',
         ],
         'invitation' => [
             'subject' => 'Invitation to the Shippers’ Portal',
             'greeting' => 'Hello,',
-            'intro' => 'The company “:organization” invites you to join its space on the Shippers’ Portal, as “:role”.',
+            'intro' => 'The organisation “:organization” invites you to join its space on the Shippers’ Portal, as “:role”.',
             'account' => 'If you already have an account with this address, sign in to accept. Otherwise, you can create one.',
             'action' => 'View the invitation',
             'expires' => 'This link works only once and is valid until :date. Do not share it with anyone.',
-            'ignore' => 'If you do not know this company, ignore this e-mail.',
+            'ignore' => 'If you do not know this organisation, ignore this e-mail.',
         ],
         'member_removed' => [
-            'title' => 'You are no longer a member of a company',
-            'body' => 'An owner has removed you from the company “:organization”: you no longer have access to its files.',
-            'contact' => 'If you think this is a mistake, contact an owner of this company.',
+            'title' => 'You are no longer a member of an organisation',
+            'body' => 'An owner has removed you from the organisation “:organization”: you no longer have access to its files.',
+            'contact' => 'If you think this is a mistake, contact an owner of this organisation.',
         ],
         'to_review' => [
-            'title' => 'Company to review',
+            'title' => 'Organisation to review',
             'body' => ':name is waiting for its account to be verified.',
         ],
     ],

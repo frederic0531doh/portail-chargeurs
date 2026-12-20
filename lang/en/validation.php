@@ -205,6 +205,8 @@ return [
         'terms_accepted' => 'terms of use',
         'reverification_accepted' => 'new verification',
         'role' => 'role',
+        'roles' => 'roles',
+        'roles.*' => 'role',
         'token' => 'invitation',
         'address' => 'address',
         'city' => 'city',

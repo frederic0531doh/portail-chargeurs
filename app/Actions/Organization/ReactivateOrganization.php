@@ -25,7 +25,7 @@ class ReactivateOrganization
             }
 
             $organization->transitionTo(VerificationStatus::Verified, $agent);
-            OrganizationStatusChanged::dispatch($organization);
+            OrganizationStatusChanged::dispatch($organization, reactivated: true);
 
             return $organization;
         });
