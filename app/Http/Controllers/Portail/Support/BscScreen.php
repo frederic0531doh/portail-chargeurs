@@ -159,7 +159,8 @@ class BscScreen
         return __('portail.bsc.moment', ['date' => DisplayDate::format($date), 'time' => self::time($date)]);
     }
 
-    private static function time(CarbonInterface $date): string
+    /** « 10 h 42 » ou « 10:42 AM », heure d’Abidjan. */
+    public static function time(CarbonInterface $date): string
     {
         return DisplayDate::format($date, app()->isLocale('fr') ? "H[\u{00A0}h\u{00A0}]mm" : "h:mm[\u{00A0}]A");
     }

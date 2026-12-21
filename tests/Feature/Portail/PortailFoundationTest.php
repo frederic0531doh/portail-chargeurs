@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\BscRequest;
+use App\Models\Convoy;
 use App\Models\DutDocument;
 use App\Models\User;
 use Database\Seeders\CatalogSeeder;
@@ -21,6 +22,7 @@ beforeEach(function () {
     $this->shipper = User::factory()->inOrganization()->create(['name' => 'Aminata Koné']);
     BscRequest::factory()->for($this->shipper->currentOrganization())->create(['uuid' => BSC]);
     DutDocument::factory()->for($this->shipper->currentOrganization())->create(['uuid' => DUT]);
+    Convoy::factory()->for($this->shipper->currentOrganization())->create(['uuid' => CONVOY]);
 });
 
 dataset('pages publiques', [
@@ -33,7 +35,7 @@ dataset('pages publiques', [
 dataset('pages de l’espace', [
     '/espace', '/espace/bsc', '/espace/bsc/nouveau', '/espace/bsc/'.BSC, '/espace/bsc/'.BSC.'/etape/1', '/espace/bsc/'.BSC.'/etape/5',
     '/espace/dut', '/espace/dut/nouveau', '/espace/dut/'.DUT, '/espace/dut/'.DUT.'/modification', '/espace/dut/'.DUT.'/verification',
-    '/espace/convois', '/espace/convois/'.CONVOY,
+    '/espace/convois', '/espace/convois/'.CONVOY, '/espace/convois/nouveau', '/espace/convois/vehicules',
     '/espace/fret', '/espace/fret?onglet=camions', '/espace/fret?onglet=publications',
     '/espace/terrain', '/espace/terrain/parcs', '/espace/terrain/entrepot', '/espace/terrain/transit', '/espace/terrain/escorte',
     '/espace/carte', '/espace/notifications', '/espace/profil', '/espace/structure', '/espace/assistance',

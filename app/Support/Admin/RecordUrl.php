@@ -3,6 +3,7 @@
 namespace App\Support\Admin;
 
 use App\Models\BscRequest;
+use App\Models\Convoy;
 use App\Models\DutDocument;
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,6 +15,7 @@ final class RecordUrl
         return match (true) {
             $record instanceof BscRequest => route('admin.bsc.show', $record),
             $record instanceof DutDocument => route('admin.dut.show', $record),
+            $record instanceof Convoy => route('admin.convoys.show', $record),
             default => null,
         };
     }

@@ -1,0 +1,91 @@
+/* Géolocalisation des convois (App-Geolocalisation.dc.html) : styles en ligne de la maquette regroupés en classes.
+   Carte : Leaflet (styles importés par resources/css/portail.css), marqueurs .mk de la maquette. */
+.gv{display:flex;flex-direction:column;gap:22px}
+.gv [hidden]{display:none !important}
+.gv-title{font-size:46px;line-height:52px}
+.gv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gv-refresh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.gv-refresh .ep-xs{color:#4A4C4E}
+.gv-grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+
+/* Mes convois */
+.gv-list{flex:1 1 260px;max-width:300px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cv{display:flex;flex-direction:column;gap:8px;width:100%;padding:16px;border:1px solid #DCE5EF;border-radius:18px;background:#FFFFFF;text-align:left;cursor:pointer;font:inherit;color:#0D1B2E}
+.cv.on{border-color:#065495;box-shadow:0 12px 28px rgba(6,84,149,.14)}
+.cv:focus-visible{outline:3px solid #F27E2F;outline-offset:3px}
+.cv .bar{width:100%}
+.cv-top{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.cv-top b{font-weight:600}
+.cv-muted{color:#4A4C4E}
+
+/* Carte */
+.gv-map{flex:999 1 480px;min-width:0;position:relative;height:640px;border-radius:22px;overflow:hidden;background:#061A33}
+.gv-canvas{position:absolute;inset:0;background:#061A33}
+.gv-canvas:focus-visible{outline:3px solid #F27E2F;outline-offset:-3px}
+.gv-legend{position:absolute;left:16px;bottom:14px;z-index:500;padding:6px 12px;border-radius:999px;background:rgba(6,26,51,.78);border:1px solid rgba(255,255,255,.2);font-size:12px;color:#D5DEEA;pointer-events:none}
+.gv-map-msg{position:absolute;left:16px;right:16px;top:16px;z-index:500;margin:0;padding:12px 16px;border-radius:14px;background:#FFFFFF;color:#B42318;font-size:14px;font-weight:600}
+.gv-map .leaflet-container{font-family:Montserrat,sans-serif;background:#061A33}
+.gv-map .leaflet-control-attribution{font-size:11px}
+.mk-wrap{background:none;border:0}
+.mk-wrap:focus-visible{outline:none}
+.mk-wrap:focus-visible .mk{outline:3px solid #F27E2F;outline-offset:2px}
+.mk{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 6px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:0 8px 20px rgba(13,27,46,.18);font:600 12.5px Montserrat,sans-serif;color:#0D1B2E;white-space:nowrap;cursor:pointer}
+.mk b{width:24px;height:24px;border-radius:50%;background:#065495;display:inline-flex;align-items:center;justify-content:center;color:#FFFFFF}
+.mk.on{background:#061A33;color:#FFFFFF}
+.mk.on b{background:#F27E2F}
+
+/* Panneau du convoi */
+.gv-panel{flex:1 1 300px;max-width:360px;padding:24px;gap:16px;min-width:0}
+.gv-grid--show .gv-panel{max-width:400px}
+.gv-panel-body{display:flex;flex-direction:column;gap:16px}
+.gv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gv-head .ep-h3{margin:0;overflow-wrap:anywhere}
+.gv-panel .ep-sm{margin:0}
+.gv-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.gv-dl dt{color:#4A4C4E}
+.gv-dl dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.gv-sub{margin-top:4px}
+.gv-points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.gv-points li{display:flex;gap:12px;align-items:flex-start}
+.gv-points li > span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gv-dot{flex:none;width:14px;height:14px;margin-top:3px;border-radius:50%;border:2px solid #065495;background:#FFFFFF}
+.gv-points li.done .gv-dot{background:#065495}
+.gv-point-name{font-size:14px;font-weight:500}
+.gv-vehicles{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gv-vehicles li{display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid #E6EEF5;font-size:14px}
+.gv-vehicles li:last-child{padding-bottom:0;border-bottom:0}
+.gv-vehicles b{font-weight:600;color:#061A33}
+.gv-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.gv-actions form{margin:0}
+
+/* Lien de suivi */
+.gv-share{padding:24px 28px;gap:10px}
+.gv-share p,.gv-share h2{margin:0}
+.gv-share-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gv-share-row .ep-in{flex:1 1 320px;min-width:0}
+
+/* Nouveau convoi */
+.gv-fieldset legend{padding:0;margin-bottom:6px}
+.gv-choices{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gv-choice{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid #DCE5EF;border-radius:16px;background:#FFFFFF}
+.gv-choice.err{border-color:#B42318}
+.gv-choice .ep-err{flex:1 1 100%}
+.gv-check{display:flex;gap:12px;align-items:flex-start;flex:1 1 240px;min-width:0}
+.gv-check input{width:20px;height:20px;margin:2px 0 0;accent-color:#065495;flex:none}
+.gv-check label{display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.gv-dut{display:flex;flex-direction:column;gap:4px;flex:1 1 280px;min-width:0}
+
+/* Suivi partagé (/suivi/{token}) : page de vérification d'un DUT */
+.tk-head{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:24px;background:#061A33;color:#FFFFFF}
+.tk-head h1{margin:0;font:700 32px/36px Jost,sans-serif;color:#FFFFFF}
+.tk-head .st--draft{background:#FFFFFF}
+.tk-map{flex:none;width:100%;height:320px;border-radius:18px}
+
+@media (max-width:900px){
+  .gv-title{font-size:36px;line-height:42px}
+  .gv-list,.gv-panel,.gv-grid--show .gv-panel{max-width:none}
+  .gv-map{flex-basis:100%;height:420px}
+}
+@media (prefers-reduced-motion: reduce){
+  .cv,.mk{transition:none}
+}

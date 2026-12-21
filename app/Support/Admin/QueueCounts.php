@@ -49,6 +49,7 @@ class QueueCounts
             AdminModule::Organizations->value => Organization::query()->where('verification_status', VerificationStatus::Pending)->count(),
             AdminModule::Cards->value => ShipperCard::query()->where('status', ShipperCardStatus::Pending)->count(),
             AdminModule::Bsc->value => BscRequest::query()->whereIn('status', BscQueue::TO_INSTRUCT)->count(),
+            AdminModule::Convoys->value => ConvoyAlertState::Pending->query()->count(),
             AdminModule::Parking->value => (int) ($field[FieldRequestType::Parking->value] ?? 0),
             AdminModule::Warehouse->value => (int) ($field[FieldRequestType::BondedWarehouse->value] ?? 0),
             AdminModule::Transit->value => (int) ($field[FieldRequestType::Transit->value] ?? 0),

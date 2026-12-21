@@ -3,7 +3,6 @@
 namespace App\Support\Admin;
 
 use App\Actions\Bsc\AssignBscRequest;
-use App\Enums\ConvoyEventType;
 use App\Enums\FieldRequestStatus;
 use App\Enums\FieldRequestType;
 use App\Enums\FreightOfferStatus;
@@ -46,7 +45,7 @@ class DashboardData
         }
 
         if (AdminModule::Convoys->allows($user)) {
-            $stats[] = ['label' => 'Alertes convois', 'value' => $this->alerts()->where('occurred_at', '>=', now()->subDay())->count(), 'hint' => 'signalées depuis 24 heures', 'icon' => 'alert', 'url' => null];
+            $stats[] = ['label' => 'Alertes convois', 'value' => (int) $this->queues->for(AdminModule::Convoys), 'hint' => 'à acquitter', 'icon' => 'alert', 'url' => route('admin.convoys.alerts.index')];
         }
 
         return $stats;
@@ -125,7 +124,7 @@ class DashboardData
     }
 
     /**
-     * Alertes les plus récentes, ou null si l'agent ne suit pas les convois.
+     * Alertes à acquitter les plus récentes, ou null si l'agent ne suit pas les convois.
      *
      * @return EloquentCollection<int, ConvoyEvent>|null
      */
@@ -137,13 +136,13 @@ class DashboardData
     }
 
     /**
-     * Arrêts prolongés et sorties de corridor. L'acquittement n'existe pas encore dans le domaine.
+     * Arrêts prolongés et sorties de corridor non acquittés, comme la file « Alertes ».
      *
      * @return Builder<ConvoyEvent>
      */
     private function alerts(): Builder
     {
-        return ConvoyEvent::query()->whereHas('convoy')->whereIn('type', [ConvoyEventType::LongStop, ConvoyEventType::GeofenceExit]);
+        return ConvoyAlertState::Pending->query();
     }
 
     private function fieldRequestsToday(): int

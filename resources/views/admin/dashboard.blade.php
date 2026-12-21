@@ -61,19 +61,20 @@
         @endif
 
         @if ($alerts !== null)
-            <x-admin.panel title="Alertes convois récentes">
+            <x-admin.panel title="Alertes convois à acquitter">
                 @if ($alerts->isEmpty())
-                    <x-admin.empty-state title="Aucune alerte enregistrée." icon="map-pin" />
+                    <x-admin.empty-state title="Aucune alerte à acquitter." icon="map-pin" />
                 @else
                     <ul class="divide-y divide-base-300">
                         @foreach ($alerts as $alert)
                             <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-                                <span><strong>{{ $alert->convoy->reference }}</strong> — {{ $alert->type->label() }}</span>
+                                <span><strong><x-admin.record-link :record="$alert->convoy" /></strong> — {{ $alert->type->label() }}</span>
                                 <span class="text-sm text-base-content/70">{{ \App\Support\DisplayDate::format($alert->occurred_at, 'DD/MM/YYYY HH:mm') ?? 'Date inconnue' }}</span>
                             </li>
                         @endforeach
                     </ul>
                 @endif
+                <a class="link link-primary self-start" href="{{ route('admin.convoys.alerts.index') }}">Voir la file des alertes</a>
             </x-admin.panel>
         @endif
     </div>

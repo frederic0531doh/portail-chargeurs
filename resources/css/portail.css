@@ -1,5 +1,6 @@
 /* Entrée Vite du Portail des Chargeurs (sans Tailwind) — styles repris de la maquette « version moderne » */
 @import "./fonts.css";
+@import "leaflet/dist/leaflet.css"; /* carte des convois */
 @import "./portail/tokens.css";
 @import "./portail/portail.css";
 @import "./portail/pages/commun.css";
@@ -12,4 +13,5 @@
 @import "./portail/pages/documents.css";
 @import "./portail/pages/structure.css";
 @import "./portail/pages/verification.css";
+@import "./portail/pages/geolocalisation.css";
 /* … une feuille par écran pour les styles propres à la page */

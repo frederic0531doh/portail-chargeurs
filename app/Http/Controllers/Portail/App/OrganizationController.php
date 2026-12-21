@@ -105,11 +105,17 @@ class OrganizationController extends Controller
 
     private function fileUrl(Request $request, Organization $organization): ?string
     {
-        foreach (['bsc' => $organization->bscRequests(), 'dut' => $organization->dutDocuments()] as $type => $files) {
+        $types = [
+            'bsc' => [$organization->bscRequests(), 'app.bsc.show'],
+            'dut' => [$organization->dutDocuments(), 'app.dut.show'],
+            'convoy' => [$organization->convoys(), 'app.convoys.show'],
+        ];
+
+        foreach ($types as $type => [$files, $route]) {
             $uuid = $request->input($type);
 
             if (Str::isUuid($uuid) && $file = $files->where('uuid', strtolower($uuid))->first()) {
-                return route("app.{$type}.show", $file);
+                return route($route, $file);
             }
         }
 

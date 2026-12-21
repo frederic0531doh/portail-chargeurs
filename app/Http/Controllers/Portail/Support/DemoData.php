@@ -29,23 +29,6 @@ final class DemoData
         ];
     }
 
-    /** @return list<array<string, mixed>> */
-    public static function convoys(): array
-    {
-        // TODO portail-api : Convoy de la structure, dernières positions et événements
-        return [
-            ['uuid' => '00000000-0000-4000-8000-000000000412', 'reference' => 'CV-0412', 'route' => 'Abidjan → Bouaké', 'trucks' => 5, 'label' => 'En route', 'color' => 'info', 'progress' => 62, 'eta' => 'Aujourd’hui, 17 h 40'],
-            ['uuid' => '00000000-0000-4000-8000-000000000415', 'reference' => 'CV-0415', 'route' => 'San Pedro → Daloa', 'trucks' => 4, 'label' => 'Arrêt', 'color' => 'wait', 'progress' => 28, 'eta' => 'Demain, 9 h'],
-            ['uuid' => '00000000-0000-4000-8000-000000000398', 'reference' => 'CV-0398', 'route' => 'Bouaké → Korhogo', 'trucks' => 3, 'label' => 'Arrivé', 'color' => 'ok', 'progress' => 100, 'eta' => 'Arrivé hier, 19 h 05'],
-        ];
-    }
-
-    /** @return array<string, mixed>|null */
-    public static function convoy(string $uuid): ?array
-    {
-        return collect(self::convoys())->firstWhere('uuid', $uuid);
-    }
-
     /** @return list<array<string, string>> */
     public static function freight(string $tab): array
     {

@@ -5,16 +5,24 @@ use App\Http\Controllers\Admin\Auth\ConfirmPasswordController;
 use App\Http\Controllers\Admin\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\Auth\TwoFactorSetupController;
 use App\Http\Controllers\Admin\BscController;
+use App\Http\Controllers\Admin\CheckpointController;
 use App\Http\Controllers\Admin\ComponentDemoController;
+use App\Http\Controllers\Admin\ConvoyAlertController;
+use App\Http\Controllers\Admin\ConvoyController;
+use App\Http\Controllers\Admin\ConvoyVehicleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DutController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\TelemetryClientController;
 use App\Http\Middleware\Admin\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\Admin\ReturnToAgentAfterPassword;
+use App\Models\ApiClient;
+use App\Models\Convoy;
 use App\Models\DutDocument;
+use App\Models\Vehicle;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
@@ -92,6 +100,43 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::get('/document', [DutController::class, 'document'])->name('document');
                     Route::post('/annulation', [DutController::class, 'cancel'])->name('cancel');
                     Route::post('/pdf', [DutController::class, 'retryPdf'])->name('pdf.retry');
+                });
+            });
+
+            // Convois et géolocalisation : suivi, alertes, véhicules et boîtiers, points de contrôle, télématique
+            Route::prefix('convois')->name('convoys.')->middleware('can:admin.convoys')->group(function () {
+                Route::middleware(Authorize::using('viewAny', Convoy::class))->group(function () {
+                    Route::get('/', [ConvoyController::class, 'index'])->name('index');
+                    Route::get('/{convoy}', [ConvoyController::class, 'show'])->whereUuid('convoy')->name('show');
+                });
+
+                Route::prefix('alertes')->name('alerts.')->group(function () {
+                    Route::get('/', [ConvoyAlertController::class, 'index'])->name('index');
+                    Route::post('/acquittement', [ConvoyAlertController::class, 'acknowledgeMany'])->name('acknowledge-many');
+                    Route::post('/{alert}/acquittement', [ConvoyAlertController::class, 'acknowledge'])->whereNumber('alert')->name('acknowledge');
+                });
+
+                Route::prefix('vehicules')->name('vehicles.')->middleware(Authorize::using('viewAny', Vehicle::class))->group(function () {
+                    Route::get('/', [ConvoyVehicleController::class, 'index'])->name('index');
+                    Route::post('/{vehicle}/boitier', [ConvoyVehicleController::class, 'assignTracker'])->whereUuid('vehicle')->name('tracker');
+                });
+
+                Route::prefix('points-de-controle')->name('checkpoints.')->group(function () {
+                    Route::get('/', [CheckpointController::class, 'index'])->name('index');
+                    Route::get('/nouveau', [CheckpointController::class, 'create'])->name('create');
+                    Route::post('/', [CheckpointController::class, 'store'])->name('store');
+                    Route::get('/{checkpoint}/modifier', [CheckpointController::class, 'edit'])->whereUuid('checkpoint')->name('edit');
+                    Route::put('/{checkpoint}', [CheckpointController::class, 'update'])->whereUuid('checkpoint')->name('update');
+                });
+
+                Route::prefix('telematique')->name('telemetry.')->middleware(Authorize::using('viewAny', ApiClient::class))->group(function () {
+                    Route::get('/', [TelemetryClientController::class, 'index'])->name('index');
+                    // Mot de passe demandé avant la saisie ; si sa confirmation a expiré à l'envoi, retour à la liste, sans création.
+                    Route::middleware('password.confirm')->group(function () {
+                        Route::get('/nouveau', [TelemetryClientController::class, 'create'])->name('create');
+                        Route::post('/', [TelemetryClientController::class, 'store'])->name('store');
+                    });
+                    Route::post('/{client}/desactivation', [TelemetryClientController::class, 'deactivate'])->whereNumber('client')->name('deactivate');
                 });
             });
 

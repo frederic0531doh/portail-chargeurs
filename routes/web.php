@@ -12,6 +12,7 @@ use App\Http\Controllers\Portail\App\FreightController;
 use App\Http\Controllers\Portail\App\OrganizationController;
 use App\Http\Controllers\Portail\App\OrganizationDocumentController;
 use App\Http\Controllers\Portail\App\OrganizationMemberController;
+use App\Http\Controllers\Portail\App\VehicleController;
 use App\Http\Controllers\Portail\ComponentDemoController;
 use App\Http\Controllers\Portail\CorrectEmailController;
 use App\Http\Controllers\Portail\HelpController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Portail\HomeController;
 use App\Http\Controllers\Portail\InvitationController;
 use App\Http\Controllers\Portail\LocaleController;
 use App\Http\Controllers\Portail\ServiceController;
+use App\Http\Controllers\Portail\TrackingController;
 use App\Http\Controllers\Portail\VerificationController;
 use App\Http\Middleware\CheckShownOrganization;
 use App\Http\Middleware\KeepAddressPrivate;
@@ -37,6 +39,8 @@ Route::get('/services/{service:slug}/documents/{document:uuid}', [ServiceControl
 Route::get('/aide', HelpController::class)->name('help');
 // QR code d'un DUT : jamais en cache, car un DUT peut être annulé. Limite large : un réseau mobile partage ses adresses IP.
 Route::get('/verifier/dut/{token}', [VerificationController::class, 'dut'])->middleware([KeepAddressPrivate::class, 'throttle:60,1,verify-dut'])->name('verify.dut');
+// Suivi partagé d'un convoi (ShareConvoy) : mêmes précautions que le QR code d'un DUT.
+Route::get('/suivi/{token}', TrackingController::class)->middleware([KeepAddressPrivate::class, 'throttle:60,1,track-convoy'])->name('track');
 Route::get('/verifier/carte/{token}', [VerificationController::class, 'card'])->name('verify.card');
 Route::get('/langue/{locale}', LocaleController::class)->whereIn('locale', ['fr', 'en'])->name('locale.switch');
 
@@ -107,8 +111,27 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
         });
     });
 
-    Route::get('/convois', [ConvoyController::class, 'index'])->name('convoys.index');
-    Route::get('/convois/{convoy}', [ConvoyController::class, 'show'])->whereUuid('convoy')->name('convoys.show'); // TODO portail-api : {convoy:uuid}
+    Route::controller(ConvoyController::class)->prefix('convois')->name('convoys.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/positions', 'latest')->name('latest'); // JSON, interrogé toutes les 30 secondes
+        Route::get('/nouveau', 'create')->name('create');
+        Route::post('/nouveau', 'store')->middleware(CheckShownOrganization::class)->name('store');
+
+        Route::controller(VehicleController::class)->prefix('vehicules')->group(function () {
+            Route::get('/', 'index')->name('vehicles');
+            Route::post('/', 'store')->middleware(CheckShownOrganization::class)->name('vehicles.store');
+        });
+
+        // Un convoi : 404 hors de la structure (ConvoyPolicy::view)
+        Route::prefix('{convoy}')->whereUuid('convoy')->middleware('can:view,convoy')->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::get('/positions', 'positions')->name('positions'); // JSON
+            Route::post('/depart', 'depart')->name('depart');
+            Route::post('/arrivee', 'arrive')->name('arrive');
+            Route::post('/annulation', 'cancel')->name('cancel');
+            Route::post('/partage', 'share')->name('share');
+        });
+    });
     Route::get('/fret', [FreightController::class, 'index'])->name('freight.index');
     Route::get('/terrain/{type?}', [FieldController::class, 'index'])->whereIn('type', array_keys(FieldController::TYPES))->name('field.index');
     Route::get('/carte', [CardController::class, 'show'])->name('card');

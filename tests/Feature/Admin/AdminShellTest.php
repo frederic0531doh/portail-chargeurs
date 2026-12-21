@@ -104,7 +104,7 @@ test('le tableau de bord ne donne que les chiffres du rôle', function () {
         ->and($data->assigned($field))->toHaveCount(1)
         ->and(collect($data->requestsByService($field))->pluck('value')->all())->toBe([2, 0, 0, 1])
         ->and($data->recentAlerts($field))->toBeNull()
-        ->and(collect($data->stats($fleet))->pluck('value', 'label')->all())->toBe(['Alertes convois' => 1])
+        ->and(collect($data->stats($fleet))->pluck('value', 'label')->all())->toBe(['Alertes convois' => 2])
         ->and($data->recentAlerts($fleet))->toHaveCount(2)
         ->and($data->assigned($fleet))->toBeEmpty()
         ->and($data->requestsByService($fleet))->toBe([]);
