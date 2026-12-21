@@ -12,6 +12,9 @@ use App\Http\Controllers\Admin\ConvoyController;
 use App\Http\Controllers\Admin\ConvoyVehicleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DutController;
+use App\Http\Controllers\Admin\FreightCapacityController;
+use App\Http\Controllers\Admin\FreightOfferController;
+use App\Http\Controllers\Admin\FreightStatisticsController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\SearchController;
@@ -22,6 +25,8 @@ use App\Http\Middleware\Admin\ReturnToAgentAfterPassword;
 use App\Models\ApiClient;
 use App\Models\Convoy;
 use App\Models\DutDocument;
+use App\Models\FreightCapacity;
+use App\Models\FreightOffer;
 use App\Models\Vehicle;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Support\Facades\Route;
@@ -100,6 +105,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::get('/document', [DutController::class, 'document'])->name('document');
                     Route::post('/annulation', [DutController::class, 'cancel'])->name('cancel');
                     Route::post('/pdf', [DutController::class, 'retryPdf'])->name('pdf.retry');
+                });
+            });
+
+            // Bourse de Fret : offres et camions publiés par les structures, retrait avec motif, statistiques
+            Route::prefix('fret')->name('freight.')->middleware('can:admin.freight')->group(function () {
+                Route::middleware(Authorize::using('viewAny', FreightOffer::class))->group(function () {
+                    Route::get('/', [FreightOfferController::class, 'index'])->name('index');
+                    Route::get('/export', [FreightOfferController::class, 'export'])->name('export');
+                    Route::get('/statistiques', FreightStatisticsController::class)->name('statistics');
+                    Route::get('/{offer}', [FreightOfferController::class, 'show'])->whereUuid('offer')->name('show');
+                    Route::post('/{offer}/retrait', [FreightOfferController::class, 'moderate'])->whereUuid('offer')->name('moderate');
+                });
+
+                Route::prefix('camions')->name('capacities.')->middleware(Authorize::using('viewAny', FreightCapacity::class))->group(function () {
+                    Route::get('/', [FreightCapacityController::class, 'index'])->name('index');
+                    Route::get('/export', [FreightCapacityController::class, 'export'])->name('export');
+                    Route::get('/{capacity}', [FreightCapacityController::class, 'show'])->whereUuid('capacity')->name('show');
+                    Route::post('/{capacity}/retrait', [FreightCapacityController::class, 'moderate'])->whereUuid('capacity')->name('moderate');
                 });
             });
 

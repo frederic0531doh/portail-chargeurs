@@ -44,6 +44,10 @@ class DashboardData
             $stats[] = ['label' => 'Terrain du jour', 'value' => $this->fieldRequestsToday(), 'hint' => 'demandes prévues aujourd’hui', 'icon' => 'truck', 'url' => null];
         }
 
+        if (AdminModule::Freight->allows($user)) {
+            $stats[] = ['label' => 'Offres de fret ouvertes', 'value' => FreightOffer::query()->marketplace()->count(), 'hint' => 'sur la place de marché', 'icon' => AdminModule::Freight->icon(), 'url' => route('admin.freight.index', ['statut' => FreightOfferStatus::Open->value])];
+        }
+
         if (AdminModule::Convoys->allows($user)) {
             $stats[] = ['label' => 'Alertes convois', 'value' => (int) $this->queues->for(AdminModule::Convoys), 'hint' => 'à acquitter', 'icon' => 'alert', 'url' => route('admin.convoys.alerts.index')];
         }

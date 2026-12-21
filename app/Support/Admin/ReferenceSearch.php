@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Recherche globale par référence (BSC-…, DUT-…, CV-…), limitée aux dossiers que l'agent peut consulter. Un DUT se trouve
- * aussi par immatriculation, transporteur ou trajet. Aucun brouillon de BSC ni de DUT.
+ * aussi par immatriculation, transporteur ou trajet. Aucun brouillon de BSC, de DUT ni d'offre de fret.
  */
 class ReferenceSearch
 {
@@ -45,6 +45,7 @@ class ReferenceSearch
             ->flatMap(fn (array $entry) => (match ($entry[1]) {
                 BscRequest::class => BscQueue::received()->where('reference', 'like', "%{$term}%"),
                 DutDocument::class => DutRegister::issued()->search($term),
+                FreightOffer::class => FreightRegister::offers()->where('reference', 'like', "%{$term}%"),
                 default => $entry[1]::query()->where('reference', 'like', "%{$term}%"),
             })
                 ->with('organization')

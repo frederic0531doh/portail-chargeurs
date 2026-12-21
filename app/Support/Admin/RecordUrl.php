@@ -5,6 +5,8 @@ namespace App\Support\Admin;
 use App\Models\BscRequest;
 use App\Models\Convoy;
 use App\Models\DutDocument;
+use App\Models\FreightCapacity;
+use App\Models\FreightOffer;
 use Illuminate\Database\Eloquent\Model;
 
 /** Fiche d'un dossier dans l'administration, ou null tant que son module n'est pas livré. */
@@ -15,6 +17,8 @@ final class RecordUrl
         return match (true) {
             $record instanceof BscRequest => route('admin.bsc.show', $record),
             $record instanceof DutDocument => route('admin.dut.show', $record),
+            $record instanceof FreightOffer => route('admin.freight.show', $record),
+            $record instanceof FreightCapacity => route('admin.freight.capacities.show', $record),
             $record instanceof Convoy => route('admin.convoys.show', $record),
             default => null,
         };
