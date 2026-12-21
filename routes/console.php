@@ -13,3 +13,6 @@ Schedule::command('sanctum:prune-expired --hours=24')->daily();
 Schedule::command('model:prune')->daily();
 Schedule::command('auth:clear-resets')->daily();
 Schedule::command('auth:clear-resets staff_activation')->daily();
+
+// Bourse de Fret : offres arrivées à leur date de clôture, camions dont la disponibilité est passée.
+Schedule::command('portail:expire-freight')->everyFiveMinutes()->withoutOverlapping();

@@ -130,6 +130,16 @@ return [
         'arrived' => ['title' => 'Convoy arrived', 'body' => 'Convoy :reference has reached its destination.'],
     ],
 
+    'freight' => [
+        'open' => 'Open the freight exchange',
+        'proposal_received' => ['title' => 'New proposal', 'body' => 'A carrier has made a proposal on your offer :reference.'],
+        'proposal_accepted' => ['title' => 'Proposal accepted', 'body' => 'Your proposal on offer :reference has been accepted.'],
+        'proposal_rejected' => ['title' => 'Proposal not selected', 'body' => 'Your proposal on offer :reference was not selected.'],
+        'offer_expired' => ['title' => 'Offer expired', 'body' => 'Your offer :reference reached its closing date without being awarded.'],
+        'offer_moderated' => ['title' => 'Offer withdrawn', 'body' => 'OIC has withdrawn your offer :reference from the freight exchange.'],
+        'capacity_moderated' => ['title' => 'Listing withdrawn', 'body' => 'OIC has withdrawn your available trucks listing (:route) from the freight exchange.'],
+    ],
+
     'payment' => [
         'to_regularize' => [
             'title' => 'Payment to settle',

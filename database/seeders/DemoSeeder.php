@@ -62,7 +62,7 @@ class DemoSeeder extends Seeder
         $this->fieldRequests($owned);
 
         $this->record(FreightOffer::class, 'FRET-2026-00977', [
-            'organization_id' => $organization->id,
+            ...$owned, 'published_at' => '2026-12-10 09:05:00', 'closing_at' => '2026-12-22 23:59:59',
             'origin' => 'San Pedro', 'destination' => 'Man',
             'goods_type' => 'Ciment en sacs', 'weight_t' => 28, 'truck_type' => TruckType::Flatbed,
             'pickup_date' => '2026-12-22', 'status' => FreightOfferStatus::Open, 'created_at' => '2026-12-10 09:00:00',

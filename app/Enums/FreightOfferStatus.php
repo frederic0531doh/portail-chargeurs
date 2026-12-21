@@ -29,7 +29,7 @@ enum FreightOfferStatus: string implements Status
     public function transitions(): array
     {
         return match ($this) {
-            self::Draft => [self::Open],
+            self::Draft => [self::Open, self::Cancelled],
             self::Open => [self::Awarded, self::Expired, self::Cancelled],
             self::Awarded => [self::Closed],
             self::Closed => [],

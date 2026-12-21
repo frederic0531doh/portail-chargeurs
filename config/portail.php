@@ -85,6 +85,13 @@ return [
     ],
 
     /*
+    | Bourse de Fret (docs/portail/domaine.md, « Règles de la Bourse de Fret »). Règles prudentes, à confirmer par l'OIC.
+    */
+    'freight' => [
+        'carrier_profiles' => ['carrier'], // profils (ShipperProfile) qui proposent des camions et répondent aux offres
+    ],
+
+    /*
     | Connecteurs externes. `fake` simule le service et reste refusé en production ; aucun connecteur réel n'existe
     | encore : prestataire de paiement et accès au GUCE [à fournir].
     */

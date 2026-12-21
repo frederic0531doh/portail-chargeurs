@@ -20,6 +20,12 @@ abstract class ListRequest extends FormRequest
     /** @return list<string> colonnes de tri admises */
     abstract protected function sortable(): array;
 
+    /** Tri par défaut, avec `-` pour l'ordre décroissant. */
+    protected function defaultSort(): string
+    {
+        return '-created_at';
+    }
+
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
     {
@@ -63,7 +69,7 @@ abstract class ListRequest extends FormRequest
 
     public function paginate(Builder|Relation $query): LengthAwarePaginator
     {
-        $sort = $this->validated('sort', '-created_at');
+        $sort = $this->validated('sort', $this->defaultSort());
         $page = $this->validated('page', 1);
         $nested = is_array($page);
         $size = (int) ($nested ? $page['size'] ?? self::DEFAULT_SIZE : self::DEFAULT_SIZE);

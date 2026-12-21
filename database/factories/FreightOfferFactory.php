@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\FreightOfferStatus;
 use App\Enums\TruckType;
 use App\Models\FreightOffer;
 use App\Models\Organization;
@@ -21,5 +22,11 @@ class FreightOfferFactory extends Factory
             'truck_type' => TruckType::Flatbed,
             'pickup_date' => now()->addWeek(),
         ];
+    }
+
+    /** Publiée sur la place de marché, clôture dans deux jours. */
+    public function open(): static
+    {
+        return $this->state(fn () => ['status' => FreightOfferStatus::Open, 'published_at' => now(), 'closing_at' => now()->addDays(2)]);
     }
 }

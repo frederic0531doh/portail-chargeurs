@@ -108,8 +108,28 @@ Aucun contrôle de l'OIC avant l'émission : le DUT n'a ni file d'instruction, n
 
 ## Bourse de Fret
 
-Offre : `draft ──C publier──▶ open ──C attribuer une proposition──▶ awarded ──▶ closed` ; `open ──S date de clôture dépassée──▶ expired` ; `open ──C annuler──▶ cancelled` ; `open ──A modérer──▶ cancelled` (motif).
-Proposition : `pending ──▶ accepted | rejected` (par le chargeur) ; `pending ──transporteur──▶ withdrawn`. L'acceptation d'une proposition refuse automatiquement les autres.
+Offre : `draft ──C publier──▶ open ──C attribuer une proposition──▶ awarded ──C transport fait──▶ closed` ; `open ──S date de clôture dépassée──▶ expired` ; `draft / open ──C annuler──▶ cancelled` ; `open ──A modérer──▶ cancelled` (motif).
+Proposition : `pending ──▶ accepted | rejected` (par le chargeur) ; `pending ──transporteur──▶ withdrawn`. L'acceptation d'une proposition refuse automatiquement les autres ; l'annulation, l'expiration ou le retrait d'une offre par l'OIC refusent ses propositions en attente.
+Camions disponibles : `open ──C plus disponible──▶ taken` ; `open ──S fin de disponibilité──▶ expired` ; `open ──A modérer (motif)──▶ cancelled`.
+
+| Transition | Action (`App\Actions\Freight`) | Permission |
+| --- | --- | --- |
+| création, modification d'un brouillon | `CreateFreightOffer`, `UpdateFreightOffer` | `draft` (structure), `update` |
+| `draft` → `open` | `PublishFreightOffer` | `publish` |
+| `draft` / `open` → `cancelled` (chargeur) | `CancelFreightOffer` | `cancel` |
+| `open` → `cancelled` (agent, motif) | `ModerateFreightOffer` | `moderate` |
+| `open` → `expired` | `ExpireFreightOffer` (système, `portail:expire-freight`) | — |
+| `awarded` → `closed` | `CloseFreightOffer` | `close` |
+| proposition créée (`pending`) | `SubmitFreightProposal` | `offerTransport` (structure active) |
+| `pending` → `accepted` (offre → `awarded`, autres → `rejected`) | `AcceptFreightProposal` | `accept` (`FreightProposalPolicy`) |
+| `pending` → `rejected` | `RejectFreightProposal` | `reject` |
+| `pending` → `withdrawn` | `WithdrawFreightProposal` | `withdraw` |
+| camions publiés (`open`) | `PublishFreightCapacity` | `offerTransport` (structure active) |
+| `open` → `taken` | `CloseFreightCapacity` | `close` (`FreightCapacityPolicy`) |
+| `open` → `expired` | `ExpireFreightCapacity` (système) | — |
+| `open` → `cancelled` (agent, motif) | `ModerateFreightCapacity` | `moderate` |
+
+Règles détaillées : `domaine.md`, « Règles de la Bourse de Fret ».
 
 ## Convois
 

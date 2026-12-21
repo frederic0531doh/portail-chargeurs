@@ -17,12 +17,14 @@ class FreightProposal extends Model
 {
     use HasFactory, HasStatus, HasUuid, SoftDeletes;
 
-    protected $attributes = ['status' => 'pending'];
+    protected $attributes = ['status' => 'pending', 'trucks_count' => 1];
 
     protected function casts(): array
     {
         return [
             'status' => FreightProposalStatus::class,
+            'price_xof' => 'integer',
+            'trucks_count' => 'integer',
         ];
     }
 
@@ -32,9 +34,19 @@ class FreightProposal extends Model
         return $this->belongsTo(FreightOffer::class, 'freight_offer_id');
     }
 
-    /** @return BelongsTo<Organization, $this> */
+    /**
+     * Structure du transporteur.
+     *
+     * @return BelongsTo<Organization, $this>
+     */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

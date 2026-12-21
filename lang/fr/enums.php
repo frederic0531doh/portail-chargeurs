@@ -42,6 +42,7 @@ return [
         'open' => 'Disponible',
         'taken' => 'Réservé',
         'expired' => 'Expiré',
+        'cancelled' => 'Retiré',
     ],
     'freight_proposal_status' => [
         'pending' => 'En attente',

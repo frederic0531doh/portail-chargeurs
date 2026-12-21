@@ -94,6 +94,17 @@ class OrganizationPolicy
         return $this->member($user, $organization, fn () => $organization->isVerified());
     }
 
+    /**
+     * Proposer des camions dans la Bourse de Fret (répondre à une offre, publier des camions disponibles) : structure
+     * transporteur (`portail.freight.carrier_profiles`), vérifiée, titulaire ou gestionnaire.
+     */
+    public function offerTransport(User $user, Organization $organization): Response
+    {
+        return $this->member($user, $organization, fn (OrganizationRole $role) => $role->canSubmit()
+            && $organization->isVerified() && $user->hasVerifiedEmail()
+            && in_array($organization->profile->value, (array) config('portail.freight.carrier_profiles'), true));
+    }
+
     /** Vérifier, refuser, suspendre, réactiver. */
     public function review(User $user, Organization $organization): bool
     {

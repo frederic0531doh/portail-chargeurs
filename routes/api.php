@@ -11,6 +11,9 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DutController;
 use App\Http\Controllers\Api\V1\EmailVerificationController;
+use App\Http\Controllers\Api\V1\FreightCapacityController;
+use App\Http\Controllers\Api\V1\FreightOfferController;
+use App\Http\Controllers\Api\V1\FreightProposalController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MyOrganizationController;
@@ -176,6 +179,46 @@ Route::name('api.v1.')->group(function () {
                     Route::post('/cancel', 'cancel')->name('cancel');
                     Route::get('/positions', 'positions')->name('positions');
                     Route::post('/share', 'share')->name('share');
+                });
+            });
+
+            // Bourse de Fret : la proposition et les camions sont publiés au nom de la structure active.
+            Route::prefix('freight')->name('freight.')->group(function () {
+                Route::controller(FreightOfferController::class)->prefix('offers')->name('offers.')->group(function () {
+                    Route::get('/', 'index')->middleware('active.organization')->name('index');
+                    Route::get('/mine', 'mine')->middleware('active.organization')->name('mine');
+                    Route::post('/', 'store')->middleware('active.organization')->name('store');
+
+                    Route::prefix('{offer}')->whereUuid('offer')->middleware('can:view,offer')->group(function () {
+                        Route::get('/', 'show')->name('show');
+                        Route::patch('/', 'update')->name('update');
+                        Route::post('/publish', 'publish')->middleware('idempotent')->name('publish');
+                        Route::post('/cancel', 'cancel')->name('cancel');
+                        Route::post('/close', 'close')->name('close');
+                        Route::get('/proposals', [FreightProposalController::class, 'index'])->name('proposals.index');
+                        Route::post('/proposals', [FreightProposalController::class, 'store'])->middleware(['active.organization', 'idempotent'])->name('proposals.store');
+                    });
+                });
+
+                Route::controller(FreightProposalController::class)->prefix('proposals')->name('proposals.')->group(function () {
+                    Route::get('/', 'mine')->middleware('active.organization')->name('mine');
+
+                    Route::prefix('{proposal}')->whereUuid('proposal')->middleware('can:view,proposal')->group(function () {
+                        Route::post('/accept', 'accept')->middleware('idempotent')->name('accept');
+                        Route::post('/reject', 'reject')->name('reject');
+                        Route::post('/withdraw', 'withdraw')->name('withdraw');
+                    });
+                });
+
+                Route::controller(FreightCapacityController::class)->prefix('capacities')->name('capacities.')->group(function () {
+                    Route::get('/', 'index')->middleware('active.organization')->name('index');
+                    Route::get('/mine', 'mine')->middleware('active.organization')->name('mine');
+                    Route::post('/', 'store')->middleware(['active.organization', 'idempotent'])->name('store');
+
+                    Route::prefix('{capacity}')->whereUuid('capacity')->middleware('can:view,capacity')->group(function () {
+                        Route::get('/', 'show')->name('show');
+                        Route::post('/close', 'close')->name('close');
+                    });
                 });
             });
 

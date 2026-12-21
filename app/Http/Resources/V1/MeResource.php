@@ -29,6 +29,7 @@ class MeResource extends UserResource
                 'publish_freight' => $submit,
                 'submit_field_request' => $submit,
                 'pay' => $submit,
+                'propose_freight' => $allows('offerTransport'),
                 'view_freight_contacts' => $allows('viewFreightContacts'),
                 'manage_members' => $allows('manageMembers'),
             ],

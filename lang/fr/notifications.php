@@ -130,6 +130,16 @@ return [
         'arrived' => ['title' => 'Convoi arrivé', 'body' => 'Le convoi :reference est arrivé à destination.'],
     ],
 
+    'freight' => [
+        'open' => 'Ouvrir la Bourse de Fret',
+        'proposal_received' => ['title' => 'Nouvelle proposition', 'body' => 'Un transporteur a fait une proposition sur votre offre :reference.'],
+        'proposal_accepted' => ['title' => 'Proposition acceptée', 'body' => 'Votre proposition sur l’offre :reference a été acceptée.'],
+        'proposal_rejected' => ['title' => 'Proposition non retenue', 'body' => 'Votre proposition sur l’offre :reference n’a pas été retenue.'],
+        'offer_expired' => ['title' => 'Offre expirée', 'body' => 'Votre offre :reference a atteint sa date de clôture sans être attribuée.'],
+        'offer_moderated' => ['title' => 'Offre retirée', 'body' => 'L’OIC a retiré votre offre :reference de la Bourse de Fret.'],
+        'capacity_moderated' => ['title' => 'Annonce retirée', 'body' => 'L’OIC a retiré votre annonce de camions disponibles (:route) de la Bourse de Fret.'],
+    ],
+
     'payment' => [
         'to_regularize' => [
             'title' => 'Paiement à régulariser',

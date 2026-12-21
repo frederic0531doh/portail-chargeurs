@@ -28,6 +28,12 @@ class OrganizationFactory extends Factory
         return $this->state(['verification_status' => VerificationStatus::Verified, 'verified_at' => now()]);
     }
 
+    /** Transporteur routier : propose des camions dans la Bourse de Fret. */
+    public function carrier(): static
+    {
+        return $this->state(['profile' => ShipperProfile::Carrier]);
+    }
+
     public function withMember(User $user, OrganizationRole $role = OrganizationRole::Owner): static
     {
         return $this->afterCreating(fn (Organization $organization) => $organization->members()

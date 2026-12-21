@@ -13,10 +13,11 @@ class FreightCapacityFactory extends Factory
     public function definition(): array
     {
         return [
-            'organization_id' => Organization::factory(),
+            'organization_id' => Organization::factory()->verified()->carrier(),
             'origin' => 'Bouaké',
             'truck_type' => TruckType::Flatbed,
             'capacity_t' => 30,
+            'trucks_count' => 1,
             'available_from' => now()->addDay(),
         ];
     }

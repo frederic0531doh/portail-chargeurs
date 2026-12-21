@@ -32,7 +32,8 @@ components:
       in: header
       description: >-
         Structure affichée par l'application. Si elle n'est plus active, réponse 409 organization.not_active.
-        Contrôlé sur /dashboard, /search, /organization…, GET et POST /bsc, /dut, /convoys et /vehicles.
+        Contrôlé sur /dashboard, /search, /organization…, GET et POST /bsc, /dut, /convoys et /vehicles, et sur les listes,
+        créations et propositions de /freight.
       schema: { type: string, format: uuid }
   schemas:
     Error:
@@ -213,6 +214,101 @@ components:
         tracked: { type: boolean, description: "Boîtier GPS attribué par l'OIC ; son identifiant n'est jamais renvoyé" }
         active_convoy: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, reference: { type: string } } }
         created_at: { type: string, format: date-time }
+    FreightContact:
+      type: [object, 'null']
+      description: "Coordonnées de la structure qui publie ou propose ; null si la structure active n'est pas vérifiée, ou pour soi-même"
+      properties:
+        legal_name: { type: string }
+        phone: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+    FreightOffer:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        client_uuid: { type: [string, 'null'], format: uuid, description: Structure de l'offre seulement }
+        reference: { type: string, example: FRET-2026-00977 }
+        is_mine: { type: boolean }
+        organization: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, legal_name: { type: string } } }
+        contact: { $ref: '#/components/schemas/FreightContact' }
+        status: { type: string, enum: [draft, open, awarded, closed, expired, cancelled] }
+        status_label: { type: string, example: Ouverte }
+        status_color: { type: string, enum: [ok, wait, info, draft] }
+        route: { type: object, properties: { origin: { type: [string, 'null'] }, destination: { type: [string, 'null'] } } }
+        goods: { type: object, properties: { type: { type: [string, 'null'] }, description: { type: [string, 'null'] }, weight_t: { type: [number, 'null'] } } }
+        truck_type: { type: [string, 'null'], enum: [container_carrier, flatbed, tipper, tanker, reefer, null] }
+        truck_type_label: { type: [string, 'null'] }
+        pickup_date: { type: [string, 'null'], format: date }
+        closing_at: { type: [string, 'null'], format: date-time }
+        budget_xof: { type: [integer, 'null'] }
+        proposals_count: { type: integer, description: Propositions non retirées }
+        cancellation_reason: { type: [string, 'null'], description: "Motif d'un retrait par l'OIC, structure de l'offre seulement" }
+        published_at: { type: [string, 'null'], format: date-time }
+        actions:
+          type: object
+          additionalProperties: { type: boolean }
+          example: { can_edit: false, can_publish: false, can_cancel: true, can_close: false, can_propose: false, can_view_proposals: true }
+        missing_fields: { type: array, items: { type: string }, description: Détail seulement }
+        my_proposal: { oneOf: [{ $ref: '#/components/schemas/FreightProposal' }, { type: 'null' }], description: "Détail : dernière proposition de la structure active" }
+        awarded_proposal: { oneOf: [{ $ref: '#/components/schemas/FreightProposal' }, { type: 'null' }], description: "Détail : structure de l'offre et transporteur retenu" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    FreightProposal:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        offer:
+          type: object
+          properties:
+            uuid: { type: string, format: uuid }
+            reference: { type: string }
+            status: { type: string }
+            route: { type: object, properties: { origin: { type: [string, 'null'] }, destination: { type: [string, 'null'] } } }
+        is_mine: { type: boolean }
+        carrier: { $ref: '#/components/schemas/FreightContact' }
+        status: { type: string, enum: [pending, accepted, rejected, withdrawn] }
+        status_label: { type: string }
+        status_color: { type: string }
+        price_xof: { type: integer }
+        trucks_count: { type: integer }
+        message: { type: [string, 'null'] }
+        actions: { type: object, additionalProperties: { type: boolean }, example: { can_accept: true, can_reject: true, can_withdraw: false } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    FreightCapacity:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        is_mine: { type: boolean }
+        organization: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, legal_name: { type: string } } }
+        contact: { $ref: '#/components/schemas/FreightContact' }
+        status: { type: string, enum: [open, taken, expired, cancelled] }
+        status_label: { type: string }
+        status_color: { type: string }
+        route: { type: object, properties: { origin: { type: string }, destination: { type: [string, 'null'] } } }
+        truck_type: { type: string, enum: [container_carrier, flatbed, tipper, tanker, reefer] }
+        truck_type_label: { type: string }
+        capacity_t: { type: number }
+        trucks_count: { type: integer }
+        available_from: { type: string, format: date }
+        available_to: { type: [string, 'null'], format: date }
+        cancellation_reason: { type: [string, 'null'] }
+        actions: { type: object, additionalProperties: { type: boolean }, example: { can_close: true } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    FreightOfferInput:
+      type: object
+      description: Tous facultatifs ; seuls les champs présents changent, null efface.
+      properties:
+        origin: { type: [string, 'null'] }
+        destination: { type: [string, 'null'] }
+        goods_type: { type: [string, 'null'], maxLength: 100 }
+        goods_description: { type: [string, 'null'] }
+        weight_t: { type: [number, 'null'] }
+        truck_type: { type: [string, 'null'], enum: [container_carrier, flatbed, tipper, tanker, reefer, null] }
+        pickup_date: { type: [string, 'null'], format: date }
+        closing_at: { type: [string, 'null'], description: "ISO 8601, ou date et heure d'Abidjan (2026-12-22T18:00)" }
+        budget_xof: { type: [integer, 'null'] }
     Token:
       type: object
       properties:
@@ -601,6 +697,206 @@ paths:
         '401': { description: "Jeton de client de télématique absent, inconnu ou inactif", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '422': { description: "Lot mal formé, refusé en entier", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '429': { description: "rate_limited", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/offers:
+    get:
+      summary: Place de marché (offres ouvertes des structures vérifiées)
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[origin]', in: query, schema: { type: string } }
+        - { name: 'filter[destination]', in: query, schema: { type: string } }
+        - { name: 'filter[goods]', in: query, description: Marchandise ou description, schema: { type: string } }
+        - { name: 'filter[truck_type]', in: query, schema: { type: string, enum: [container_carrier, flatbed, tipper, tanker, reefer] } }
+        - { name: 'filter[date]', in: query, description: "Enlèvement à partir de cette date", schema: { type: string, format: date } }
+        - { name: sort, in: query, schema: { type: string, enum: [published_at, '-published_at', closing_at, '-closing_at', pickup_date, '-pickup_date', weight_t, '-weight_t'], default: '-published_at' } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FreightOffer' } }, links: { type: object }, meta: { type: object } } } } } }
+    post:
+      summary: Nouvelle offre en brouillon (tout membre)
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/FreightOfferInput'
+                - { type: object, properties: { client_uuid: { type: [string, 'null'], format: uuid } } }
+      responses:
+        '201': { description: "Brouillon créé", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightOffer' } } } } } }
+        '200': { description: "Offre déjà créée avec ce client_uuid", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightOffer' } } } } } }
+        '403': { description: "Structure suspendue", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/offers/mine:
+    get:
+      summary: Offres de la structure active
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[status]', in: query, schema: { type: string } }
+        - { name: 'filter[q]', in: query, description: "Référence, trajet ou marchandise", schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, '-created_at', updated_at, '-updated_at', published_at, '-published_at', pickup_date, '-pickup_date', reference, '-reference'], default: '-created_at' } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FreightOffer' } }, links: { type: object }, meta: { type: object } } } } } }
+  /freight/offers/{uuid}:
+    get:
+      summary: Une offre (détail)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Offre", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightOffer' } } } } } }
+        '404': { description: "Brouillon ou offre close d'une autre structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    patch:
+      summary: Modifier un brouillon
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content: { application/json: { schema: { $ref: '#/components/schemas/FreightOfferInput' } } }
+      responses:
+        '200': { description: "Offre", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightOffer' } } } } } }
+        '409': { description: "freight.not_editable", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/offers/{uuid}/publish:
+    post:
+      summary: Publier (titulaire ou gestionnaire, structure vérifiée)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: "Offre ouverte", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightOffer' } } } } } }
+        '409': { description: "freight.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Champs exigés, date d’enlèvement passée, date de clôture invalide", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/offers/{uuid}/cancel:
+    post:
+      summary: Annuler un brouillon ou une offre ouverte (propositions en attente refusées)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Offre }
+        '409': { description: "freight.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/offers/{uuid}/close:
+    post:
+      summary: Clôturer une offre attribuée (transport fait)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Offre }
+        '409': { description: "freight.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/offers/{uuid}/proposals:
+    get:
+      summary: "Propositions : toutes pour la structure de l'offre, les siennes pour un transporteur"
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Liste sans pagination", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FreightProposal' } } } } } } }
+    post:
+      summary: Proposer un prix (transporteur vérifié, titulaire ou gestionnaire)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [price_xof], properties: { price_xof: { type: integer, minimum: 1 }, trucks_count: { type: integer, minimum: 1, maximum: 999 }, message: { type: [string, 'null'], maxLength: 2000 } } }
+      responses:
+        '201': { description: "Proposition", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightProposal' } } } } } }
+        '403': { description: "Pas transporteur, rôle insuffisant ou structure non vérifiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "freight.own_offer, freight.offer_closed, freight.proposal_exists", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/proposals:
+    get:
+      summary: Propositions de la structure active
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[status]', in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FreightProposal' } }, links: { type: object }, meta: { type: object } } } } } }
+  /freight/proposals/{uuid}/accept:
+    post:
+      summary: "Accepter (structure de l'offre) : offre attribuée, autres propositions refusées"
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: "Proposition acceptée", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightProposal' } } } } } }
+        '409': { description: "freight.invalid_transition, freight.offer_closed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/proposals/{uuid}/reject:
+    post:
+      summary: "Refuser (structure de l'offre)"
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Proposition refusée", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightProposal' } } } } } }
+        '409': { description: "freight.invalid_transition, freight.offer_closed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/proposals/{uuid}/withdraw:
+    post:
+      summary: Retirer sa proposition (transporteur)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Proposition retirée", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightProposal' } } } } } }
+        '409': { description: "freight.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/capacities:
+    get:
+      summary: Camions disponibles des structures vérifiées
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[origin]', in: query, schema: { type: string } }
+        - { name: 'filter[destination]', in: query, schema: { type: string } }
+        - { name: 'filter[truck_type]', in: query, schema: { type: string } }
+        - { name: 'filter[date]', in: query, description: Disponibles ce jour-là, schema: { type: string, format: date } }
+        - { name: sort, in: query, schema: { type: string, enum: [available_from, '-available_from', created_at, '-created_at', capacity_t, '-capacity_t'], default: available_from } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FreightCapacity' } }, links: { type: object }, meta: { type: object } } } } } }
+    post:
+      summary: Publier des camions disponibles (transporteur vérifié, titulaire ou gestionnaire)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origin, truck_type, capacity_t, available_from]
+              properties:
+                origin: { type: string }
+                destination: { type: [string, 'null'] }
+                truck_type: { type: string, enum: [container_carrier, flatbed, tipper, tanker, reefer] }
+                capacity_t: { type: number }
+                trucks_count: { type: integer, minimum: 1, maximum: 999 }
+                available_from: { type: string, format: date, description: "Aujourd'hui au plus tôt" }
+                available_to: { type: [string, 'null'], format: date }
+      responses:
+        '201': { description: "Camions publiés", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightCapacity' } } } } } }
+        '403': { description: "Pas transporteur, rôle insuffisant ou structure non vérifiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/capacities/mine:
+    get:
+      summary: Camions de la structure active
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[status]', in: query, schema: { type: string } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FreightCapacity' } }, links: { type: object }, meta: { type: object } } } } } }
+  /freight/capacities/{uuid}:
+    get:
+      summary: Une annonce de camions
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Camions", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightCapacity' } } } } } }
+        '404': { description: "Hors de la place de marché et d’une autre structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /freight/capacities/{uuid}/close:
+    post:
+      summary: Plus disponible (open → taken)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Camions", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightCapacity' } } } } } }
+        '409': { description: "freight.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /organization:
     get:
       summary: Structure active, rôle et boutons
