@@ -30,35 +30,6 @@ final class DemoData
     }
 
     /** @return list<array<string, string>> */
-    public static function freight(string $tab): array
-    {
-        // TODO portail-api : FreightOffer, FreightCapacity et publications de la structure
-        $rows = [
-            'offres' => [
-                ['Abidjan → Bouaké', '2 conteneurs 40’', '52 t', 'Départ 21 déc.', '4 propositions', 'info'],
-                ['San Pedro → Man', 'Ciment en sacs', '28 t', 'Départ 22 déc.', '1 proposition', 'info'],
-                ['Abidjan → Ouagadougou', 'Produits manufacturés', '30 t', 'Départ 23 déc.', 'Nouveau', 'ok'],
-                ['Abidjan → Bamako', 'Conteneur 20’', '24 t', 'Départ 27 déc.', 'Aucune proposition', 'draft'],
-                ['San Pedro → Abidjan', 'Cacao en sacs', '35 t', 'Départ 20 déc.', 'Clôture ce soir', 'wait'],
-            ],
-            'camions' => [
-                ['Bouaké → Abidjan', 'Porte-conteneur', '40 t', 'Dispo 20 déc.', 'Disponible', 'ok'],
-                ['Abidjan → Korhogo', 'Plateau', '3 × 30 t', 'Dispo 21 déc.', 'Disponible', 'ok'],
-                ['San Pedro → Daloa', 'Benne', '25 t', 'Dispo 22 déc.', 'Disponible', 'ok'],
-            ],
-            'publications' => [
-                ['San Pedro → Man', 'Ciment en sacs', '28 t', 'Départ 22 déc.', '3 propositions', 'info'],
-                ['Abidjan → Bouaké', 'Conteneur 40’', '26 t', 'Livré 9 déc.', 'Attribuée', 'ok'],
-            ],
-        ];
-
-        return array_map(
-            fn (array $row) => array_combine(['route', 'goods', 'weight', 'date', 'label', 'color'], $row),
-            $rows[$tab],
-        );
-    }
-
-    /** @return list<array<string, string>> */
     public static function fieldRequests(): array
     {
         // TODO portail-api : FieldRequest de la structure

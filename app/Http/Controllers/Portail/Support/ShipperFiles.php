@@ -44,7 +44,7 @@ class ShipperFiles
     }
 
     /**
-     * Un BSC, un DUT ou un convoi s'ouvre sur son dossier. Les autres écrans de détail ne lisent pas encore les vrais dossiers :
+     * Un BSC, un DUT, un convoi ou une offre de fret s'ouvre sur son dossier. Les autres écrans de détail ne lisent pas encore les vrais dossiers :
      * le lien mène à la liste du service.
      *
      * @return Row
@@ -55,7 +55,7 @@ class ShipperFiles
             $file instanceof BscRequest => ['BSC', 'bsc', route('app.bsc.show', $file)],
             $file instanceof DutDocument => ['DUT', 'dut', route('app.dut.show', $file)],
             $file instanceof FieldRequest => $this->field($file->type),
-            $file instanceof FreightOffer => ['FRET', 'fret', route('app.freight.index', ['onglet' => 'publications'])],
+            $file instanceof FreightOffer => ['FRET', 'fret', route('app.freight.offers.show', $file)],
             $file instanceof Convoy => ['GEO', 'geo', route('app.convoys.show', $file)],
         };
 
@@ -66,7 +66,7 @@ class ShipperFiles
             'date' => DisplayDate::format($file->created_at),
             'status' => $file->currentStatus(),
             'url' => $url,
-            'hint' => $file instanceof BscRequest || $file instanceof DutDocument || $file instanceof Convoy
+            'hint' => $file instanceof BscRequest || $file instanceof DutDocument || $file instanceof Convoy || $file instanceof FreightOffer
                 ? __('portail.dashboard.open_file')
                 : __('portail.dashboard.open_list', ['service' => __('portail.services.'.$service)]),
         ];

@@ -1,0 +1,73 @@
+/* Bourse de Fret (App-BourseFret.dc.html) : styles en ligne et <helmet> de la maquette regroupés en classes, plus la
+   fiche d'une offre (style des fiches BSC/DUT, documents.css). */
+.fr{display:flex;flex-direction:column;gap:22px}
+.fr-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.fr-intro{display:flex;flex-direction:column;gap:8px}
+.fr-intro .ep-sm{margin:0}
+.fr-title{font-size:46px;line-height:52px}
+
+/* Filtres */
+.ep-card.fr-filters{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:18px 20px}
+.fr-filter{flex:1 1 160px;min-width:0}
+.fr-filter--date{flex-basis:140px}
+.fr-filter-btn{min-height:50px}
+.fr-reset{align-self:center}
+
+/* Liste */
+.fr-grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.fr-list{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.fr-section{display:flex;flex-direction:column;gap:10px}
+.fr-section + .fr-section{margin-top:14px}
+.fr-count{display:flex;justify-content:space-between;align-items:center}
+.fr-count h2{margin:0}
+.of{position:relative;display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:20px 22px;border-radius:20px;background:#FFFFFF;border:1px solid #DCE5EF}
+.rt{display:flex;align-items:center;gap:12px;flex:1 1 260px;min-width:0}
+.rt b{font:600 21px/26px Jost,sans-serif;color:#061A33;overflow-wrap:anywhere}
+.pt-ic.of-ic{width:44px;height:44px}
+.of-who{display:flex;flex-direction:column;gap:4px;min-width:0}
+.of-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 260px}
+.of-end{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-left:auto}
+
+/* Fenêtre « Contacter », « Plus disponible » : <details>, sans JavaScript */
+.fr-pop{position:relative}
+.fr-pop summary{list-style:none}
+.fr-pop summary::-webkit-details-marker{display:none}
+.fr-pop summary:focus-visible{outline:3px solid #F27E2F;outline-offset:3px}
+.fr-pop-body{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(320px,80vw);display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin:0;padding:18px;border-radius:16px;background:#FFFFFF;border:1px solid #DCE5EF;box-shadow:0 18px 40px rgba(13,27,46,.16)}
+.fr-pop-body p{margin:0}
+.fr-pop-body .dc-dl{width:100%}
+
+/* Encadré « Publier » (.dk de la maquette) */
+.ep-dark.fr-dark{flex:1 1 300px;padding:26px;gap:14px;min-width:0}
+.fr-publish-title{font-size:26px;line-height:32px;margin:0}
+.fr-publish{display:flex;flex-direction:column;gap:14px;margin:0}
+.fr-publish p{margin:0}
+.fr-pair{display:flex;gap:10px}
+.fr-pair > .ep-field{flex:1;min-width:0}
+.fr-publish-btn{justify-content:center;margin-top:6px}
+.fr-dark .ep-field label{color:#FFFFFF}
+.fr-dark .ep-in{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#FFFFFF;color-scheme:dark}
+.fr-dark .ep-in::placeholder{color:rgba(255,255,255,.6)}
+.fr-dark select.ep-in option{background:#061A33;color:#FFFFFF}
+.fr-dark .ep-xs{color:#BDC8DC}
+.fr-dark .ep-err{color:#FFB4A8}
+.fr-dark .flash--error{background:#FDECEA;color:#B42318}
+
+/* Fiche d'une offre : propositions */
+.fr-proposals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.fr-proposal{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:16px;border:1px solid #DCE5EF}
+.fr-proposal.on{border-color:#46A24B;box-shadow:0 10px 24px rgba(70,162,75,.14)}
+.fr-proposal p{margin:0}
+.fr-proposal-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.fr-proposal-price{font:600 21px/26px Jost,sans-serif;color:#061A33}
+.fr-message{overflow-wrap:anywhere;white-space:pre-line}
+.fr-more summary{min-height:24px;font-size:14px;font-weight:600;color:#065495;cursor:pointer}
+.fr-more summary:focus-visible{outline:3px solid #F27E2F;outline-offset:3px}
+.fr-more .dc-dl,.fr-more .ep-xs{margin-top:10px}
+
+@media (max-width:600px){
+  .fr-title{font-size:36px;line-height:42px}
+  .fr-pair{flex-direction:column}
+  .of-end{margin-left:0}
+  .fr-pop-body{right:auto;left:0}
+}

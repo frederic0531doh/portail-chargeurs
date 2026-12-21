@@ -8,7 +8,9 @@ use App\Http\Controllers\Portail\App\ConvoyController;
 use App\Http\Controllers\Portail\App\DashboardController;
 use App\Http\Controllers\Portail\App\DutController;
 use App\Http\Controllers\Portail\App\FieldController;
+use App\Http\Controllers\Portail\App\FreightCapacityController;
 use App\Http\Controllers\Portail\App\FreightController;
+use App\Http\Controllers\Portail\App\FreightProposalController;
 use App\Http\Controllers\Portail\App\OrganizationController;
 use App\Http\Controllers\Portail\App\OrganizationDocumentController;
 use App\Http\Controllers\Portail\App\OrganizationMemberController;
@@ -132,7 +134,38 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
             Route::post('/partage', 'share')->name('share');
         });
     });
-    Route::get('/fret', [FreightController::class, 'index'])->name('freight.index');
+
+    Route::prefix('fret')->name('freight.')->group(function () {
+        Route::get('/', [FreightController::class, 'index'])->name('index');
+
+        Route::controller(FreightController::class)->prefix('offres')->name('offers.')->group(function () {
+            Route::get('/nouvelle', 'create')->name('create');
+            Route::post('/nouvelle', 'store')->middleware(CheckShownOrganization::class)->name('store');
+
+            // Une offre : 404 à qui ne peut pas la lire (FreightOfferPolicy::view) ; propositions cherchées dans l'offre
+            Route::prefix('{offer}')->whereUuid('offer')->middleware('can:view,offer')->scopeBindings()->group(function () {
+                Route::get('/', 'show')->name('show');
+                Route::get('/modification', 'edit')->name('edit');
+                Route::put('/modification', 'update')->name('update');
+                Route::post('/publication', 'publish')->name('publish');
+                Route::post('/annulation', 'cancel')->name('cancel');
+                Route::post('/cloture', 'close')->name('close');
+
+                Route::controller(FreightProposalController::class)->prefix('propositions')->name('proposals.')->group(function () {
+                    Route::post('/', 'store')->middleware(CheckShownOrganization::class)->name('store');
+                    Route::post('/{proposal}/acceptation', 'accept')->whereUuid('proposal')->name('accept');
+                    Route::post('/{proposal}/refus', 'reject')->whereUuid('proposal')->name('reject');
+                    Route::post('/{proposal}/retrait', 'withdraw')->whereUuid('proposal')->name('withdraw');
+                });
+            });
+        });
+
+        Route::controller(FreightCapacityController::class)->prefix('camions')->name('capacities.')->group(function () {
+            Route::post('/', 'store')->middleware(CheckShownOrganization::class)->name('store');
+            Route::post('/{capacity}/cloture', 'close')->whereUuid('capacity')->middleware('can:view,capacity')->name('close');
+        });
+    });
+
     Route::get('/terrain/{type?}', [FieldController::class, 'index'])->whereIn('type', array_keys(FieldController::TYPES))->name('field.index');
     Route::get('/carte', [CardController::class, 'show'])->name('card');
     Route::get('/seminaires', [CardController::class, 'seminars'])->name('seminars.index');

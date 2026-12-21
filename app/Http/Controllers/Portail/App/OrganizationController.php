@@ -109,6 +109,7 @@ class OrganizationController extends Controller
             'bsc' => [$organization->bscRequests(), 'app.bsc.show'],
             'dut' => [$organization->dutDocuments(), 'app.dut.show'],
             'convoy' => [$organization->convoys(), 'app.convoys.show'],
+            'freight' => [$organization->freightOffers(), 'app.freight.offers.show'],
         ];
 
         foreach ($types as $type => [$files, $route]) {
