@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\ParkingController;
 use App\Http\Controllers\Admin\SearchController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TelemetryClientController;
 use App\Http\Controllers\Admin\WarehouseLotController;
@@ -222,6 +223,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::post('/mission/depart', [EscortMissionController::class, 'start'])->name('mission.start');
                     Route::post('/mission/fin', [EscortMissionController::class, 'finish'])->name('mission.finish');
                 });
+            });
+
+            // Fiches services : les 12 fiches du portail, en consultation (aucune action métier d'écriture encore)
+            Route::prefix('services')->name('services.')->middleware('can:admin.services')->group(function () {
+                Route::get('/', [ServiceController::class, 'index'])->name('index');
+                Route::get('/{service}', [ServiceController::class, 'show'])->name('show');
             });
 
             // Agents
