@@ -44,10 +44,9 @@ class ServiceFaqController extends Controller
 
     public function update(SaveFaqRequest $request, Service $service, Faq $faq, SaveFaq $action): RedirectResponse
     {
-        $before = $faq->only(array_keys(SaveFaq::rules()));
         $faq = $action->handle($faq, $request->user(), $request->validated());
 
-        return $this->backToSheet($service, $faq->only(array_keys(SaveFaq::rules())) !== $before, 'Question enregistrée.', 'questions');
+        return $this->backToSheet($service, $faq->wasRecentlyCreated || $faq->wasChanged(), 'Question enregistrée.', 'questions');
     }
 
     public function destroy(Request $request, Service $service, Faq $faq, DeleteFaq $action): RedirectResponse

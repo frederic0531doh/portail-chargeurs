@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\FreightCapacityController;
 use App\Http\Controllers\Admin\FreightOfferController;
 use App\Http\Controllers\Admin\FreightStatisticsController;
 use App\Http\Controllers\Admin\InboxController;
+use App\Http\Controllers\Admin\NoticeController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\ParkingController;
 use App\Http\Controllers\Admin\SearchController;
@@ -37,6 +38,7 @@ use App\Models\DutDocument;
 use App\Models\FieldRequest;
 use App\Models\FreightCapacity;
 use App\Models\FreightOffer;
+use App\Models\Notice;
 use App\Models\Service;
 use App\Models\Vehicle;
 use Illuminate\Auth\Middleware\Authorize;
@@ -263,6 +265,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     });
 
                     Route::put('/questions/ordre', [ServiceFaqController::class, 'reorder'])->middleware('can:reorder,'.Service::class)->name('faqs.reorder');
+                });
+            });
+
+            // Avis et informations : avis datés de l'espace invité (App\Actions\Notice), créés non publiés, envoi push unique.
+            Route::prefix('avis')->name('notices.')->middleware('can:admin.notices')->group(function () {
+                Route::get('/', [NoticeController::class, 'index'])->middleware('can:viewAny,'.Notice::class)->name('index');
+                Route::get('/nouveau', [NoticeController::class, 'create'])->middleware('can:create,'.Notice::class)->name('create');
+                Route::post('/', [NoticeController::class, 'store'])->middleware('can:create,'.Notice::class)->name('store');
+
+                Route::prefix('{notice}')->whereUuid('notice')->group(function () {
+                    Route::get('/', [NoticeController::class, 'show'])->middleware('can:viewAny,'.Notice::class)->name('show');
+                    Route::get('/modifier', [NoticeController::class, 'edit'])->middleware('can:update,notice')->name('edit');
+                    Route::put('/', [NoticeController::class, 'update'])->middleware('can:update,notice')->name('update');
+                    Route::post('/publication', [NoticeController::class, 'publish'])->middleware('can:publish,notice')->name('publish');
+                    Route::post('/depublication', [NoticeController::class, 'unpublish'])->middleware('can:publish,notice')->name('unpublish');
+                    Route::delete('/', [NoticeController::class, 'destroy'])->middleware('can:delete,notice')->name('destroy');
+                    Route::post('/envoi-push', [NoticeController::class, 'sendPush'])->middleware('can:sendPush,notice')->name('push');
                 });
             });
 
