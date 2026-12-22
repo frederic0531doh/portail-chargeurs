@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ServiceCategory;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\HasUuid;
+use App\Models\Concerns\LogsActivity;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Service extends Model
 {
     /** @use HasFactory<ServiceFactory> */
-    use HasFactory, HasTranslations, HasUuid, SoftDeletes;
+    use HasFactory, HasTranslations, HasUuid, LogsActivity, SoftDeletes;
 
     protected function casts(): array
     {
@@ -48,10 +49,10 @@ class Service extends Model
         return $this->hasMany(ServiceStep::class)->orderBy('position');
     }
 
-    /** @return HasMany<ServiceRequirement, $this> */
+    /** @return HasMany<ServiceRequirement, $this> pièces à fournir, dans l'ordre de création */
     public function requirements(): HasMany
     {
-        return $this->hasMany(ServiceRequirement::class);
+        return $this->hasMany(ServiceRequirement::class)->orderBy('id');
     }
 
     /** @return HasMany<Faq, $this> */

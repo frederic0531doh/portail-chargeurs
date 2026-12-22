@@ -118,4 +118,10 @@ return [
     'payment_invalid_signature' => 'Invalid signature.',
     'payment_unavailable' => 'Online payment is not available at the moment.',
     'guce_unavailable' => 'Transmission to the GUCE is not available at the moment.',
+    'service_order_incomplete' => 'The list must contain each item exactly once, without adding or leaving any out. Reload the page and try again.',
+    'service_item_unknown' => 'This line no longer belongs to the service sheet. Reload the page and try again.',
+    'service_cover_missing' => 'This file is not among the uploaded images.',
+    'service_requirement_locked' => 'The document “:label” is checked when requests are submitted: it cannot be removed or made optional here. Only its label can be changed.',
+    'service_document_elsewhere' => 'This document is already attached to another service sheet. Detach it from that sheet first.',
+    'faq_not_answered' => 'This question cannot be published: the French question and answer must be complete, with no text in square brackets.',
 ];

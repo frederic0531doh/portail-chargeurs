@@ -118,4 +118,10 @@ return [
     'payment_invalid_signature' => 'Signature non valide.',
     'payment_unavailable' => 'Le paiement en ligne n’est pas disponible pour le moment.',
     'guce_unavailable' => 'La transmission au GUCE n’est pas disponible pour le moment.',
+    'service_order_incomplete' => 'La liste doit reprendre chaque élément une seule fois, sans en ajouter ni en oublier. Rechargez la page, puis recommencez.',
+    'service_item_unknown' => 'Cette ligne n’appartient plus à la fiche. Rechargez la page, puis recommencez.',
+    'service_cover_missing' => 'Ce fichier n’existe pas parmi les images déposées.',
+    'service_requirement_locked' => 'La pièce « :label » est contrôlée à la soumission des demandes : elle ne peut être ni retirée ni rendue facultative ici. Seul son libellé se modifie.',
+    'service_document_elsewhere' => 'Ce document est déjà rattaché à une autre fiche. Détachez-le d’abord de cette fiche.',
+    'faq_not_answered' => 'Cette question ne peut pas être publiée : la question et la réponse en français doivent être complètes, sans passage entre crochets.',
 ];
