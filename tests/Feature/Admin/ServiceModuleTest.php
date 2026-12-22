@@ -81,7 +81,7 @@ test('la fiche montre les textes FR et EN, les étapes, les pièces, les questio
         ->assertSee('Guide du BSC')
         ->assertSee('Fichier à fournir')
         ->assertSee('À fournir')
-        ->assertSee('Consultation seulement')
+        ->assertDontSee('Consultation seulement')
         ->assertSeeHtml('href="'.route('services.show', $service).'"');
 });
 

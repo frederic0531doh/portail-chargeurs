@@ -9,15 +9,17 @@
     $pendingFr = ServiceSheet::pending($service, 'fr');
     $pendingEn = ServiceSheet::pending($service, 'en');
     $portalUrl = $service->is_published ? route('services.show', $service) : null;
+    $canUpdate = auth()->user()->can('update', $service);
+    $canPublish = auth()->user()->can('publish', $service);
+    $canReorder = auth()->user()->can('reorder', App\Models\Service::class);
 @endphp
 
 @section('content')
     <x-admin.record-layout eyebrow="Fiche service · {{ $service->code }}" :title="$service->title_fr" :back="route('admin.services.index')"
         back-label="Retour aux fiches" aside-label="Publication de la fiche" :next="$next ? route('admin.services.show', $next) : null">
 
-        @include('admin.services.partials.read-only')
-
-        <x-admin.panel title="Présentation">
+        <x-admin.panel id="presentation">
+            @include('admin.services.partials.panel-heading', ['heading' => 'Présentation', 'link' => $canUpdate ? route('admin.services.edit', $service) : null, 'linkLabel' => 'Modifier les textes'])
             <div class="overflow-x-auto">
                 <table class="table">
                     <caption class="sr-only">Textes de la fiche en français et en anglais</caption>
@@ -38,7 +40,8 @@
             </div>
         </x-admin.panel>
 
-        <x-admin.panel title="Comment l’obtenir">
+        <x-admin.panel id="etapes">
+            @include('admin.services.partials.panel-heading', ['heading' => 'Comment l’obtenir', 'link' => $canUpdate ? route('admin.services.steps.edit', $service) : null, 'linkLabel' => 'Modifier les étapes'])
             @if ($service->steps->isEmpty())
                 <p class="text-base-content/70">Aucune étape enregistrée.</p>
             @else
@@ -64,7 +67,8 @@
             @endif
         </x-admin.panel>
 
-        <x-admin.panel title="Pièces à fournir">
+        <x-admin.panel id="pieces">
+            @include('admin.services.partials.panel-heading', ['heading' => 'Pièces à fournir', 'link' => $canUpdate ? route('admin.services.requirements.edit', $service) : null, 'linkLabel' => 'Modifier les pièces'])
             @if ($service->requirements->isEmpty())
                 <p class="text-base-content/70">Aucune pièce enregistrée.</p>
             @else
@@ -89,15 +93,17 @@
             @endif
         </x-admin.panel>
 
-        <x-admin.panel title="Questions fréquentes">
+        <x-admin.panel id="questions">
+            @include('admin.services.partials.panel-heading', ['heading' => 'Questions fréquentes', 'link' => $canUpdate ? route('admin.services.faqs.create', $service) : null, 'linkLabel' => 'Ajouter une question', 'linkIcon' => 'plus'])
             @if ($service->faqs->isEmpty())
                 <p class="text-base-content/70">Aucune question enregistrée.</p>
             @else
-                <p class="text-sm text-base-content/70">Sur le portail, une question publiée n’apparaît que si la question et la réponse sont complètes.</p>
+                <p class="text-sm text-base-content/70">Sur le portail, une question publiée n’apparaît que si la question et la réponse sont complètes. Elle ne se publie que complète en français, sans passage entre crochets.</p>
                 <ol class="divide-y divide-base-300">
                     @foreach ($service->faqs as $faq)
                         <li class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                             <p class="flex flex-wrap items-center gap-2">
+                                <span class="badge badge-primary badge-outline badge-sm tabular-nums" aria-label="Question {{ $loop->iteration }}">{{ $loop->iteration }}</span>
                                 {!! $published($faq->is_published) !!}
                                 @unless ($faq->isAnswered())
                                     <span class="badge badge-warning badge-outline badge-sm">Incomplète : non affichée</span>
@@ -112,13 +118,54 @@
                                     </div>
                                 @endforeach
                             </div>
+                            @if ($canUpdate || $canPublish)
+                                <div class="flex flex-wrap items-center gap-2">
+                                    @if ($canUpdate)
+                                        <a class="btn btn-sm btn-outline btn-primary" href="{{ route('admin.services.faqs.edit', [$service, $faq]) }}"><x-admin.icon name="pencil" class="size-4" />Modifier<span class="sr-only"> la question {{ $loop->iteration }}</span></a>
+                                    @endif
+                                    @if ($canPublish)
+                                        @if ($faq->is_published)
+                                            <form method="post" action="{{ route('admin.services.faqs.unpublish', [$service, $faq]) }}" data-once>
+                                                @csrf
+                                                <button class="btn btn-sm btn-outline">Masquer<span class="sr-only"> la question {{ $loop->iteration }}</span></button>
+                                            </form>
+                                        @else
+                                            @php($answered = $faq->isAnswered('fr'))
+                                            <form method="post" action="{{ route('admin.services.faqs.publish', [$service, $faq]) }}" data-once>
+                                                @csrf
+                                                <button class="btn btn-sm btn-success" @disabled(! $answered) @unless ($answered) aria-describedby="question-{{ $faq->uuid }}-incomplete" @endunless>Publier<span class="sr-only"> la question {{ $loop->iteration }}</span></button>
+                                            </form>
+                                            @unless ($answered)
+                                                <span id="question-{{ $faq->uuid }}-incomplete" class="text-sm text-base-content/70">Publication impossible : question ou réponse française à compléter.</span>
+                                            @endunless
+                                        @endif
+                                    @endif
+                                    @if ($canUpdate)
+                                        <button type="button" class="btn btn-sm btn-ghost text-error" data-dialog-open="retirer-question-{{ $faq->uuid }}"><x-admin.icon name="trash" class="size-4" />Retirer<span class="sr-only"> la question {{ $loop->iteration }}</span></button>
+                                        <x-admin.confirm-modal id="retirer-question-{{ $faq->uuid }}" title="Retirer cette question ?" method="delete"
+                                            :action="route('admin.services.faqs.destroy', [$service, $faq])" submit="Retirer la question" style="error"
+                                            warning="La question disparaît de la fiche, du portail et de l’application. Les questions suivantes remontent d’un rang." />
+                                    @endif
+                                </div>
+                            @endif
                         </li>
                     @endforeach
                 </ol>
+                @if ($canReorder && $service->faqs->count() > 1)
+                    @include('admin.services.partials.order-form', [
+                        'id' => 'ordre-des-questions',
+                        'title' => 'Modifier l’ordre des questions',
+                        'help' => 'Ordre d’affichage des questions de cette fiche. Déplacez-les avec Monter et Descendre, puis enregistrez.',
+                        'submit' => 'Enregistrer l’ordre des questions',
+                        'action' => route('admin.services.faqs.reorder', $service),
+                        'items' => $service->faqs->map(fn ($faq) => ['uuid' => $faq->uuid, 'label' => $faq->question_fr, 'detail' => $faq->is_published ? 'Publiée' : 'Masquée'])->values()->all(),
+                    ])
+                @endif
             @endif
         </x-admin.panel>
 
-        <x-admin.panel title="Documents liés">
+        <x-admin.panel id="documents">
+            @include('admin.services.partials.panel-heading', ['heading' => 'Documents liés'])
             @if ($service->documents->isEmpty())
                 <p class="text-base-content/70">Aucun document lié à cette fiche.</p>
             @else
@@ -126,7 +173,7 @@
                     <table class="table table-zebra">
                         <caption class="sr-only">Documents liés</caption>
                         <thead>
-                            <tr><th scope="col">Titre</th><th scope="col">Type</th><th scope="col">Publication</th><th scope="col">Fichier</th></tr>
+                            <tr><th scope="col">Titre</th><th scope="col">Type</th><th scope="col">Publication</th><th scope="col">Fichier</th>@if ($canUpdate)<th scope="col"><span class="sr-only">Actions</span></th>@endif</tr>
                         </thead>
                         <tbody>
                             @foreach ($service->documents as $document)
@@ -151,11 +198,33 @@
                                             Déposé{{ ($size = ServiceSheet::size($document->size)) ? ' ('.$size.')' : '' }}
                                         @endif
                                     </td>
+                                    @if ($canUpdate)
+                                        <td class="text-right">
+                                            <button type="button" class="btn btn-sm btn-ghost" data-dialog-open="detacher-{{ $document->uuid }}">Détacher<span class="sr-only"> {{ $document->title_fr }}</span></button>
+                                            <x-admin.confirm-modal id="detacher-{{ $document->uuid }}" title="Détacher ce document de la fiche ?" method="delete"
+                                                :action="route('admin.services.documents.unlink', [$service, $document])" submit="Détacher" style="neutral"
+                                                warning="Le document n’apparaît plus sur cette fiche. Il reste dans la bibliothèque des documents, avec son fichier et sa publication." />
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
+            @endif
+            @if ($canUpdate)
+                <form method="post" action="{{ route('admin.services.documents.link', $service) }}" class="flex flex-wrap items-end gap-3 border-t border-base-300 pt-4" data-once>
+                    @csrf
+                    @if ($unlinkedDocuments->isEmpty())
+                        <p class="text-sm text-base-content/70">Aucun document sans fiche à lier. Le dépôt des fichiers relève du module Documents.</p>
+                    @else
+                        <div class="min-w-0 flex-1">
+                            <x-admin.form-field name="document" type="select" label="Lier un document sans fiche" placeholder="Choisir un document" required
+                                :options="$unlinkedDocuments->mapWithKeys(fn ($document) => [$document->uuid => $document->title_fr.' — '.($document->kind?->label() ?? 'Type non renseigné').($document->path === null ? ' (fichier à fournir)' : '')])->all()" />
+                        </div>
+                        <button class="btn btn-primary">Lier à la fiche</button>
+                    @endif
+                </form>
             @endif
         </x-admin.panel>
 
@@ -173,9 +242,25 @@
                 @else
                     <p class="text-sm text-base-content/70">Fiche masquée : absente de l’accueil, des menus et de l’application mobile.</p>
                 @endif
+                @if ($canPublish)
+                    @if ($service->is_published)
+                        <button type="button" class="btn btn-outline" data-dialog-open="depublier-fiche">Masquer la fiche</button>
+                        <x-admin.confirm-modal id="depublier-fiche" title="Masquer « {{ $service->title_fr }} » ?" :action="route('admin.services.unpublish', $service)"
+                            submit="Masquer la fiche" style="neutral"
+                            warning="La fiche disparaît de l’accueil, des menus, de l’aide et de l’application mobile. Ses pièces restent exigées pour le BSC." />
+                    @else
+                        <button type="button" class="btn btn-accent font-bold" data-dialog-open="publier-fiche">Publier la fiche</button>
+                        <x-admin.confirm-modal id="publier-fiche" title="Publier « {{ $service->title_fr }} » ?" :action="route('admin.services.publish', $service)"
+                            submit="Publier la fiche" style="success"
+                            :warning="$pendingFr === [] ? null : 'Rubriques encore à fournir en français : '.implode(', ', $pendingFr).'. Elles paraîtront telles quelles.'">
+                            <p>La fiche apparaîtra sur l’accueil, dans les menus et dans l’application mobile.</p>
+                        </x-admin.confirm-modal>
+                    @endif
+                @endif
             </x-admin.panel>
 
-            <x-admin.panel title="Informations pratiques">
+            <x-admin.panel>
+                @include('admin.services.partials.panel-heading', ['heading' => 'Informations pratiques', 'link' => $canUpdate ? route('admin.services.edit', $service).'#reglages' : null, 'linkLabel' => 'Modifier'])
                 <dl class="grid gap-3">
                     <div class="min-w-0 break-words"><dt class="text-sm text-base-content/70">Frais</dt><dd>@include('admin.services.partials.text', ['text' => $service->fee_note])</dd></div>
                     <div class="min-w-0 break-words"><dt class="text-sm text-base-content/70">Délai</dt><dd>@include('admin.services.partials.text', ['text' => $service->delay_note])</dd></div>

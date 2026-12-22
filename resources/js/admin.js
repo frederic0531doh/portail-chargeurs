@@ -90,5 +90,44 @@ Alpine.data('feeDecision', (decision, amount) => ({
   },
 }));
 
+// Liste envoyée complète, dans l'ordre affiché : lignes d'une fiche service (étapes, pièces) ou éléments à réordonner
+// (fiches, questions). `blank` : nouvelle ligne. Le serveur refait tous les contrôles.
+Alpine.data('rowList', (rows = [], blank = {}) => ({
+  rows: rows.map((row, index) => ({ errors: {}, ...row, key: index })),
+  counter: rows.length,
+  announcement: '',
+  label(row, index) {
+    return row.label || row.title_fr || row.label_fr || `Ligne ${index + 1}`;
+  },
+  focusRow(key, selector) {
+    this.$nextTick(() => {
+      const row = this.$root.querySelector(`[data-row-key="${key}"]`);
+      (row?.querySelector(selector) ?? row?.querySelector('input:not([type="hidden"]), textarea, button:not(:disabled)'))?.focus();
+    });
+  },
+  add() {
+    const row = { errors: {}, ...structuredClone(blank), key: this.counter++ };
+    this.rows.push(row);
+    this.announcement = `Ligne ${this.rows.length} ajoutée.`;
+    this.focusRow(row.key, 'input:not([type="hidden"]), textarea');
+  },
+  remove(index) {
+    const [row] = this.rows.splice(index, 1);
+    this.announcement = `« ${this.label(row, index)} » retirée de la liste. Enregistrez pour confirmer.`;
+    const next = this.rows[Math.min(index, this.rows.length - 1)];
+    if (next) this.focusRow(next.key, '[data-remove]');
+    else this.$nextTick(() => this.$root.querySelector('[data-add]')?.focus());
+  },
+  move(index, offset) {
+    const target = index + offset;
+    if (target < 0 || target >= this.rows.length) return;
+    const [row] = this.rows.splice(index, 1);
+    this.rows.splice(target, 0, row);
+    this.announcement = `« ${this.label(row, target)} » en position ${target + 1} sur ${this.rows.length}.`;
+    const edge = (offset < 0 && target === 0) || (offset > 0 && target === this.rows.length - 1);
+    this.focusRow(row.key, `[data-move="${(offset < 0) !== edge ? 'up' : 'down'}"]`);
+  },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();

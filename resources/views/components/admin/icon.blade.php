@@ -42,6 +42,9 @@
         'download' => '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
         'inbox' => '<path d="M3 13l3-9h12l3 9v6a1 1 0 01-1 1H4a1 1 0 01-1-1zM3 13h5l1 3h6l1-3h5"/>',
         'check' => '<path d="M5 12l5 5 9-10"/>',
+        'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'trash' => '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>',
+        'pencil' => '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
     ];
 @endphp
 <svg {{ $attributes->class(['size-5 shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$name] ?? $paths['file'] !!}</svg>

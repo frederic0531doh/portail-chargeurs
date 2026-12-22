@@ -10,7 +10,16 @@
     <x-admin.page-header eyebrow="Contenus" title="Fiches services"
         subtitle="Les 12 services de l’OIC, dans l’ordre de l’accueil et du menu du portail. Un texte entre crochets reste à fournir par l’OIC." />
 
-    @include('admin.services.partials.read-only')
+    @can('reorder', App\Models\Service::class)
+        @include('admin.services.partials.order-form', [
+            'id' => 'ordre-des-fiches',
+            'title' => 'Modifier l’ordre d’affichage',
+            'help' => 'Ordre de l’accueil et du menu du portail, pour les 12 fiches, publiées ou masquées. Déplacez les fiches avec Monter et Descendre, puis enregistrez.',
+            'submit' => 'Enregistrer l’ordre',
+            'action' => route('admin.services.reorder'),
+            'items' => $order->map(fn ($service) => ['uuid' => $service->uuid, 'label' => $service->title_fr, 'detail' => $service->code])->values()->all(),
+        ])
+    @endcan
 
     <x-admin.data-table id="fiches" caption="Fiches services" :rows="$services"
         :empty="$filtered ? 'Aucune fiche ne correspond à ces critères.' : 'Aucune fiche service enregistrée.'"

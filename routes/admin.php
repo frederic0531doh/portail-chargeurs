@@ -22,6 +22,10 @@ use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\ParkingController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\ServiceDocumentController;
+use App\Http\Controllers\Admin\ServiceFaqController;
+use App\Http\Controllers\Admin\ServiceRequirementController;
+use App\Http\Controllers\Admin\ServiceStepController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TelemetryClientController;
 use App\Http\Controllers\Admin\WarehouseLotController;
@@ -33,6 +37,7 @@ use App\Models\DutDocument;
 use App\Models\FieldRequest;
 use App\Models\FreightCapacity;
 use App\Models\FreightOffer;
+use App\Models\Service;
 use App\Models\Vehicle;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Support\Facades\Route;
@@ -225,10 +230,40 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 });
             });
 
-            // Fiches services : les 12 fiches du portail, en consultation (aucune action métier d'écriture encore)
+            // Fiches services : les 12 fiches du portail (App\Actions\Service) — textes, ordre, publication, étapes,
+            // pièces, questions et documents liés. Aucune fiche ne se crée ni ne se supprime.
             Route::prefix('services')->name('services.')->middleware('can:admin.services')->group(function () {
                 Route::get('/', [ServiceController::class, 'index'])->name('index');
-                Route::get('/{service}', [ServiceController::class, 'show'])->name('show');
+                Route::put('/ordre', [ServiceController::class, 'reorder'])->middleware('can:reorder,'.Service::class)->name('reorder');
+
+                Route::prefix('{service}')->scopeBindings()->group(function () {
+                    Route::get('/', [ServiceController::class, 'show'])->name('show');
+
+                    Route::middleware('can:update,service')->group(function () {
+                        Route::get('/modifier', [ServiceController::class, 'edit'])->name('edit');
+                        Route::put('/', [ServiceController::class, 'update'])->name('update');
+                        Route::get('/etapes/modifier', [ServiceStepController::class, 'edit'])->name('steps.edit');
+                        Route::put('/etapes', [ServiceStepController::class, 'update'])->name('steps.update');
+                        Route::get('/pieces/modifier', [ServiceRequirementController::class, 'edit'])->name('requirements.edit');
+                        Route::put('/pieces', [ServiceRequirementController::class, 'update'])->name('requirements.update');
+                        Route::post('/documents', [ServiceDocumentController::class, 'store'])->name('documents.link');
+                        Route::delete('/documents/{document}', [ServiceDocumentController::class, 'destroy'])->whereUuid('document')->name('documents.unlink');
+                        Route::get('/questions/nouvelle', [ServiceFaqController::class, 'create'])->name('faqs.create');
+                        Route::post('/questions', [ServiceFaqController::class, 'store'])->name('faqs.store');
+                        Route::get('/questions/{faq}/modifier', [ServiceFaqController::class, 'edit'])->whereUuid('faq')->name('faqs.edit');
+                        Route::put('/questions/{faq}', [ServiceFaqController::class, 'update'])->whereUuid('faq')->name('faqs.update');
+                        Route::delete('/questions/{faq}', [ServiceFaqController::class, 'destroy'])->whereUuid('faq')->name('faqs.destroy');
+                    });
+
+                    Route::middleware('can:publish,service')->group(function () {
+                        Route::post('/publication', [ServiceController::class, 'publish'])->name('publish');
+                        Route::post('/depublication', [ServiceController::class, 'unpublish'])->name('unpublish');
+                        Route::post('/questions/{faq}/publication', [ServiceFaqController::class, 'publish'])->whereUuid('faq')->name('faqs.publish');
+                        Route::post('/questions/{faq}/depublication', [ServiceFaqController::class, 'unpublish'])->whereUuid('faq')->name('faqs.unpublish');
+                    });
+
+                    Route::put('/questions/ordre', [ServiceFaqController::class, 'reorder'])->middleware('can:reorder,'.Service::class)->name('faqs.reorder');
+                });
             });
 
             // Agents
