@@ -124,4 +124,10 @@ return [
     'service_requirement_locked' => 'La pièce « :label » est contrôlée à la soumission des demandes : elle ne peut être ni retirée ni rendue facultative ici. Seul son libellé se modifie.',
     'service_document_elsewhere' => 'Ce document est déjà rattaché à une autre fiche. Détachez-le d’abord de cette fiche.',
     'faq_not_answered' => 'Cette question ne peut pas être publiée : la question et la réponse en français doivent être complètes, sans passage entre crochets.',
+    'notice_ends_before_start' => 'La fin de validité doit être postérieure au début.',
+    'notice_expired' => 'Cet avis est échu : sa fin de validité est passée. Modifiez-la pour le publier.',
+    'notice_push_unpublished' => 'Publiez l’avis avant de l’envoyer en notification push.',
+    'notice_push_expired' => 'Cet avis est échu : il ne peut plus être envoyé en notification push.',
+    'notice_push_already_sent' => 'Cet avis a déjà été envoyé en notification push. Pour une nouvelle annonce, créez un nouvel avis.',
+    'notice_push_no_recipients' => 'Aucun chargeur ne correspond à ce ciblage : rien n’a été envoyé.',
 ];

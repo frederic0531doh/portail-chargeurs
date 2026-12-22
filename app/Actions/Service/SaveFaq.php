@@ -31,6 +31,8 @@ class SaveFaq
      * @param  Faq|null  $faq  null : nouvelle question
      * @param  array<string, mixed>  $data  champs de rules()
      * @param  Service|null  $service  fiche d'une nouvelle question ; null : question générale. Ignoré en modification.
+     * @return Faq création : `wasRecentlyCreated` vrai ; modification : `wasChanged()` vrai si la question a été
+     *             enregistrée, faux si rien n'a changé (les modifications non enregistrées du modèle passé sont abandonnées)
      */
     public function handle(?Faq $faq, User $by, array $data, ?Service $service = null): Faq
     {
@@ -53,7 +55,7 @@ class SaveFaq
             $fields = array_keys(Arr::only($faq->getDirty(), array_keys(self::rules())));
 
             if (! $creating && $fields === []) {
-                return $faq;
+                return $faq->discardChanges(); // wasChanged() : faux
             }
 
             $faq->save();

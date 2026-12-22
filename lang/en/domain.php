@@ -124,4 +124,10 @@ return [
     'service_requirement_locked' => 'The document “:label” is checked when requests are submitted: it cannot be removed or made optional here. Only its label can be changed.',
     'service_document_elsewhere' => 'This document is already attached to another service sheet. Detach it from that sheet first.',
     'faq_not_answered' => 'This question cannot be published: the French question and answer must be complete, with no text in square brackets.',
+    'notice_ends_before_start' => 'The end of validity must be after its start.',
+    'notice_expired' => 'This notice has expired: its end of validity has passed. Change it to publish the notice.',
+    'notice_push_unpublished' => 'Publish the notice before sending it as a push notification.',
+    'notice_push_expired' => 'This notice has expired: it can no longer be sent as a push notification.',
+    'notice_push_already_sent' => 'This notice has already been sent as a push notification. For a new announcement, create a new notice.',
+    'notice_push_no_recipients' => 'No shipper matches this targeting: nothing was sent.',
 ];

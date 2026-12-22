@@ -124,7 +124,7 @@ Le bloc `actions` indique à l'application quels boutons afficher : il est calcu
 | Convoi : départ, point de passage, arrêt prolongé, sortie de corridor, arrivée | Structure du convoi | `type=convoy`, `uuid` |
 | Demande de terrain confirmée ou refusée | Créateur | `type=field_request`, `uuid` |
 | Carte du chargeur à renouveler (J-60, J-30, J-7) | `owner` | `type=shipper_card` |
-| Avis publié avec envoi push | Tous ou un profil | `type=notice`, `uuid` |
+| Avis publié avec envoi push (un seul envoi par avis) | Tous les chargeurs, un profil ou une structure | `type=notice`, `uuid`, `kind` |
 
 Envoi via une file d'attente ; un jeton refusé par FCM est supprimé de `devices`. Paquet proposé (sur accord) : `laravel-notification-channels/fcm` ou `kreait/laravel-firebase`.
 

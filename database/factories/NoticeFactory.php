@@ -17,4 +17,10 @@ class NoticeFactory extends Factory
             'is_published' => true,
         ];
     }
+
+    /** Avis non publié (brouillon). */
+    public function unpublished(): static
+    {
+        return $this->state(['is_published' => false]);
+    }
 }

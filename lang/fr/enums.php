@@ -171,6 +171,11 @@ return [
         'training' => 'Formation',
         'alert' => 'Alerte',
     ],
+    'notice_push_target' => [
+        'all' => 'Tous les chargeurs',
+        'profile' => 'Un profil de chargeur',
+        'organization' => 'Une structure',
+    ],
     'bsc_document_kind' => [
         'bill_of_lading' => 'Connaissement (Bill of Lading)',
         'commercial_invoice' => 'Facture commerciale',

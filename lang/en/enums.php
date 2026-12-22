@@ -171,6 +171,11 @@ return [
         'training' => 'Training',
         'alert' => 'Alert',
     ],
+    'notice_push_target' => [
+        'all' => 'All shippers',
+        'profile' => 'A shipper profile',
+        'organization' => 'One organisation',
+    ],
     'bsc_document_kind' => [
         'bill_of_lading' => 'Bill of lading',
         'commercial_invoice' => 'Commercial invoice',
