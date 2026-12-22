@@ -31,6 +31,7 @@ use App\Exceptions\ActionRefused;
 use App\Exceptions\InvalidTransition;
 use App\Models\ActivityLog;
 use App\Models\Convoy;
+use App\Models\FieldRequest;
 use App\Models\Organization;
 use App\Models\Parking;
 use App\Models\User;
@@ -281,3 +282,18 @@ test('l’e-mail de la Bourse de Fret mène à l’offre, ou aux publications po
     expect($offer)->toContain('/espace/fret/offres/uuid-offre')
         ->and($capacity)->toContain('/espace/fret?onglet=publications')->not->toContain('uuid-camions');
 });
+
+test('l’e-mail d’une demande de terrain confirmée ou refusée mène à la fiche de la demande', function (FieldRequestStatus $status, ?string $reason) {
+    $request = FieldRequest::factory()->for($this->organization)->create([
+        'type' => FieldRequestType::Transit, 'status' => $status, 'reference' => 'TRANS-2026-00001', 'amount_xof' => null,
+    ]);
+    $notification = new FieldRequestUpdated($request, $status, $reason);
+
+    expect($notification->toMail($this->owner)->render()->toHtml())
+        ->toContain('/espace/terrain/demandes/'.$request->uuid)->not->toContain('/espace/terrain/transit')
+        ->and($notification->toArray($this->owner))->toMatchArray(['type' => 'field_request', 'uuid' => $request->uuid, 'status' => $status->value])
+        ->and($notification->toPush($this->owner)->data)->toBe(['type' => 'field_request', 'uuid' => $request->uuid, 'status' => $status->value]);
+})->with([
+    'confirmée' => [FieldRequestStatus::Confirmed, null],
+    'refusée' => [FieldRequestStatus::Rejected, 'Pièce manquante'],
+]);

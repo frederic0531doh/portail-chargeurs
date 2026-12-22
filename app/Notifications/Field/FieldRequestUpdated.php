@@ -43,7 +43,7 @@ class FieldRequestUpdated extends Notification implements ShouldQueue
             ->line($this->text('body'))
             ->lineIf($amount !== null, __('notifications.field.amount', ['amount' => $amount ? Money::xof((int) $amount) : '']))
             ->lineIf($this->reason !== null, __('notifications.reason', ['reason' => $this->reason]))
-            ->action(__('notifications.field.open'), PortailUrl::to('espace/terrain/'.$this->request->type->segment(), app()->getLocale()))
+            ->action(__('notifications.field.open'), PortailUrl::to($this->path(), app()->getLocale()))
             ->salutation(__('notifications.salutation'));
     }
 
@@ -67,6 +67,12 @@ class FieldRequestUpdated extends Notification implements ShouldQueue
         return new PushMessage($this->text('title'), $this->text('body'), [
             'type' => 'field_request', 'uuid' => $this->request->uuid, 'status' => $this->status->value,
         ]);
+    }
+
+    /** Fiche de la demande dans l'espace chargeur (`app.field.show`, écran de portail-web) : motif, montant, paiement. */
+    public function path(): string
+    {
+        return 'espace/terrain/demandes/'.$this->request->uuid;
     }
 
     private function text(string $part): string

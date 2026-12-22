@@ -131,7 +131,7 @@ return [
     ],
 
     'field' => [
-        'open' => 'View my field requests',
+        'open' => 'View my request',
         'open_admin' => 'Open the administration',
         'amount' => 'Amount to pay: :amount.',
         'confirmed' => ['title' => 'Request confirmed', 'body' => 'The OIC has confirmed your request :reference (:service).'],

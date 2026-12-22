@@ -131,7 +131,7 @@ return [
     ],
 
     'field' => [
-        'open' => 'Voir mes demandes de terrain',
+        'open' => 'Voir ma demande',
         'open_admin' => 'Ouvrir l’administration',
         'amount' => 'Montant à régler : :amount.',
         'confirmed' => ['title' => 'Demande confirmée', 'body' => 'L’OIC a confirmé votre demande :reference (:service).'],

@@ -165,11 +165,12 @@ test('positions depuis une date, par véhicule, sans les points d’un autre con
 test('détail : points de passage franchis et derniers événements', function () {
     $zone = Checkpoint::factory()->create(['name' => 'Yamoussoukro']);
     $convoy = convoyWith($this->organization, [], ['status' => ConvoyStatus::Stopped]);
-    ConvoyEvent::factory()->for($convoy)->create(['type' => ConvoyEventType::CheckpointPassed, 'checkpoint_id' => $zone->id, 'occurred_at' => now()->subHour()]);
+    $passedAt = now()->subHour()->startOfSecond();
+    ConvoyEvent::factory()->for($convoy)->create(['type' => ConvoyEventType::CheckpointPassed, 'checkpoint_id' => $zone->id, 'occurred_at' => $passedAt]);
     ConvoyEvent::factory()->for($convoy)->create(['type' => ConvoyEventType::LongStop, 'checkpoint_id' => $zone->id, 'data' => ['minutes' => 42], 'occurred_at' => now()]);
 
     $this->getJson("/api/v1/convoys/{$convoy->uuid}")->assertOk()
-        ->assertJsonPath('data.checkpoints', [['uuid' => $zone->uuid, 'name' => 'Yamoussoukro', 'kind' => 'city', 'passed_at' => now()->subHour()->startOfSecond()->toIso8601String()]])
+        ->assertJsonPath('data.checkpoints', [['uuid' => $zone->uuid, 'name' => 'Yamoussoukro', 'kind' => 'city', 'passed_at' => $passedAt->toIso8601String()]])
         ->assertJsonPath('data.events.0.type', 'long_stop')->assertJsonPath('data.events.0.minutes', 42)->assertJsonPath('data.events.1.minutes', null);
 });
 
