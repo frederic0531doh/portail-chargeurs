@@ -1,0 +1,32 @@
+/* Services de terrain (App-ServicesTerrain.dc.html) : styles en ligne de la maquette regroupés en classes. La fiche
+   d'une demande reprend celle des BSC et DUT (documents.css). */
+.fd{display:flex;flex-direction:column;gap:22px}
+.fd-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.fd-intro{display:flex;flex-direction:column;gap:8px}
+.fd-title{font-size:46px;line-height:52px}
+.fd-grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+
+/* Formulaire du service */
+.ep-card.fd-form{flex:999 1 520px;min-width:0;padding:28px;gap:20px}
+.fd-form-head{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.fd-form-title{display:flex;flex-direction:column;gap:4px;flex:1 1 240px;min-width:0}
+.fd-form-title .ep-h3{margin:0}
+.fd-saved{margin-left:auto}
+.fd-form .flash,.fd-form .ep-xs,.fd-form .ep-sm{margin:0}
+.fd-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+
+/* Encadrés de droite */
+.fd-side{flex:1 1 300px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.ep-card.fd-box{padding:22px;gap:10px}
+.fd-box-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ep-panel.fd-tips{padding:22px;gap:10px}
+
+/* Historique */
+.ep-card.fd-history{padding:24px;gap:14px}
+.fd-history .ep-h3{margin:0}
+.fd-history .ref a{color:inherit}
+
+@media (max-width:640px){
+  .fd-title{font-size:36px;line-height:42px}
+  .ep-card.fd-form{padding:22px}
+}

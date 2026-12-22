@@ -166,7 +166,21 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
         });
     });
 
-    Route::get('/terrain/{type?}', [FieldController::class, 'index'])->whereIn('type', array_keys(FieldController::TYPES))->name('field.index');
+    Route::controller(FieldController::class)->prefix('terrain')->name('field.')->group(function () {
+        Route::get('/{type?}', 'index')->whereIn('type', array_keys(FieldController::TYPES))->name('index');
+        Route::post('/{type}', 'store')->whereIn('type', array_keys(FieldController::TYPES))->middleware(CheckShownOrganization::class)->name('store');
+
+        // Une demande : 404 hors de la structure (FieldRequestPolicy::view) ; paiements cherchés dans cette demande
+        Route::prefix('demandes/{fieldRequest}')->whereUuid('fieldRequest')->middleware('can:view,fieldRequest')->scopeBindings()->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::get('/modification', 'edit')->name('edit');
+            Route::put('/modification', 'update')->name('update');
+            Route::post('/envoi', 'submit')->name('submit');
+            Route::post('/annulation', 'cancel')->name('cancel');
+            Route::post('/paiement', 'pay')->name('pay');
+            Route::get('/paiements/{payment}/recu', 'receipt')->whereUuid('payment')->name('receipt'); // adresse signée
+        });
+    });
     Route::get('/carte', [CardController::class, 'show'])->name('card');
     Route::get('/seminaires', [CardController::class, 'seminars'])->name('seminars.index');
 

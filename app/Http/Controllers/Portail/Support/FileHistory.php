@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portail\Support;
 use App\Enums\UserType;
 use App\Models\BscRequest;
 use App\Models\DutDocument;
+use App\Models\FieldRequest;
 use App\Models\StatusHistory;
 use Illuminate\Support\Collection;
 
@@ -17,7 +18,7 @@ final class FileHistory
      * @param  string  $created  libellé de la création
      * @return Collection<int, array{label: string, by: string, date: string, comment: ?string}>
      */
-    public static function of(BscRequest|DutDocument $file, string $created): Collection
+    public static function of(BscRequest|DutDocument|FieldRequest $file, string $created): Collection
     {
         return $file->statusHistories->toBase()->map(fn (StatusHistory $history) => [
             'label' => $file->status::from($history->to)->label(),

@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Portail\Support;
 
-use App\Enums\FieldRequestType;
-use App\Http\Controllers\Portail\App\FieldController;
 use App\Models\BscRequest;
 use App\Models\Convoy;
 use App\Models\DutDocument;
@@ -44,19 +42,18 @@ class ShipperFiles
     }
 
     /**
-     * Un BSC, un DUT, un convoi ou une offre de fret s'ouvre sur son dossier. Les autres écrans de détail ne lisent pas encore les vrais dossiers :
-     * le lien mène à la liste du service.
+     * Chaque dossier s'ouvre sur sa fiche.
      *
      * @return Row
      */
     private function row(Model $file): array
     {
-        [$code, $service, $url] = match (true) {
-            $file instanceof BscRequest => ['BSC', 'bsc', route('app.bsc.show', $file)],
-            $file instanceof DutDocument => ['DUT', 'dut', route('app.dut.show', $file)],
-            $file instanceof FieldRequest => $this->field($file->type),
-            $file instanceof FreightOffer => ['FRET', 'fret', route('app.freight.offers.show', $file)],
-            $file instanceof Convoy => ['GEO', 'geo', route('app.convoys.show', $file)],
+        [$code, $url] = match (true) {
+            $file instanceof BscRequest => ['BSC', route('app.bsc.show', $file)],
+            $file instanceof DutDocument => ['DUT', route('app.dut.show', $file)],
+            $file instanceof FieldRequest => [$file->type->referencePrefix(), route('app.field.show', $file)],
+            $file instanceof FreightOffer => ['FRET', route('app.freight.offers.show', $file)],
+            $file instanceof Convoy => ['GEO', route('app.convoys.show', $file)],
         };
 
         return [
@@ -66,17 +63,7 @@ class ShipperFiles
             'date' => DisplayDate::format($file->created_at),
             'status' => $file->currentStatus(),
             'url' => $url,
-            'hint' => $file instanceof BscRequest || $file instanceof DutDocument || $file instanceof Convoy || $file instanceof FreightOffer
-                ? __('portail.dashboard.open_file')
-                : __('portail.dashboard.open_list', ['service' => __('portail.services.'.$service)]),
+            'hint' => __('portail.dashboard.open_file'),
         ];
-    }
-
-    /** @return array{string, string, string} */
-    private function field(FieldRequestType $type): array
-    {
-        $key = ShipperCounters::menuKey($type);
-
-        return [$type->referencePrefix(), $key, route('app.field.index', array_search($key, FieldController::TYPES, true))];
     }
 }

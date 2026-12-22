@@ -9,6 +9,7 @@ use App\Enums\OrganizationRole;
 use App\Enums\VerificationStatus;
 use App\Models\BscRequest;
 use App\Models\DutDocument;
+use App\Models\FieldRequest;
 use App\Models\Payment;
 use App\Models\User;
 use App\Support\Bsc\BscAbilities;
@@ -146,7 +147,7 @@ class BscScreen
     }
 
     /** « Brouillon enregistré à 10 h 42 », avec la date si ce n'est pas aujourd'hui. */
-    public static function saved(BscRequest|DutDocument $file): string
+    public static function saved(BscRequest|DutDocument|FieldRequest $file): string
     {
         return DisplayDate::format($file->updated_at) === DisplayDate::format(now())
             ? __('portail.bsc.saved_at', ['time' => self::time($file->updated_at)])
