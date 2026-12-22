@@ -5,6 +5,7 @@ namespace App\Support\Admin;
 use App\Models\BscRequest;
 use App\Models\Convoy;
 use App\Models\DutDocument;
+use App\Models\FieldRequest;
 use App\Models\FreightCapacity;
 use App\Models\FreightOffer;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,7 @@ final class RecordUrl
             $record instanceof FreightOffer => route('admin.freight.show', $record),
             $record instanceof FreightCapacity => route('admin.freight.capacities.show', $record),
             $record instanceof Convoy => route('admin.convoys.show', $record),
+            $record instanceof FieldRequest => route('admin.field.show', $record),
             default => null,
         };
     }

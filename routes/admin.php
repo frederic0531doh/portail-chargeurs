@@ -12,19 +12,24 @@ use App\Http\Controllers\Admin\ConvoyController;
 use App\Http\Controllers\Admin\ConvoyVehicleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DutController;
+use App\Http\Controllers\Admin\EscortMissionController;
+use App\Http\Controllers\Admin\FieldRequestController;
 use App\Http\Controllers\Admin\FreightCapacityController;
 use App\Http\Controllers\Admin\FreightOfferController;
 use App\Http\Controllers\Admin\FreightStatisticsController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\OrganizationController;
+use App\Http\Controllers\Admin\ParkingController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TelemetryClientController;
+use App\Http\Controllers\Admin\WarehouseLotController;
 use App\Http\Middleware\Admin\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\Admin\ReturnToAgentAfterPassword;
 use App\Models\ApiClient;
 use App\Models\Convoy;
 use App\Models\DutDocument;
+use App\Models\FieldRequest;
 use App\Models\FreightCapacity;
 use App\Models\FreightOffer;
 use App\Models\Vehicle;
@@ -160,6 +165,62 @@ Route::prefix('admin')->name('admin.')->group(function () {
                         Route::post('/', [TelemetryClientController::class, 'store'])->name('store');
                     });
                     Route::post('/{client}/desactivation', [TelemetryClientController::class, 'deactivate'])->whereNumber('client')->name('deactivate');
+                });
+            });
+
+            // Services de terrain : une file par service (parcs, entrepôt, transit, escorte), une fiche commune
+            Route::prefix('terrain')->middleware(Authorize::using('viewAny', FieldRequest::class))->group(function () {
+                Route::prefix('parcs')->name('parking.')->middleware('can:admin.parking')->group(function () {
+                    Route::get('/', [FieldRequestController::class, 'index'])->defaults('type', 'parking')->name('index');
+                    Route::get('/export', [FieldRequestController::class, 'export'])->defaults('type', 'parking')->name('export');
+
+                    Route::prefix('sites')->name('sites.')->group(function () {
+                        Route::get('/', [ParkingController::class, 'index'])->name('index');
+                        Route::get('/nouveau', [ParkingController::class, 'create'])->name('create');
+                        Route::post('/', [ParkingController::class, 'store'])->name('store');
+
+                        Route::prefix('{parking}')->whereUuid('parking')->group(function () {
+                            Route::get('/', [ParkingController::class, 'show'])->name('show');
+                            Route::get('/modifier', [ParkingController::class, 'edit'])->name('edit');
+                            Route::put('/', [ParkingController::class, 'update'])->name('update');
+                            Route::get('/export', [ParkingController::class, 'export'])->name('export');
+                            Route::post('/entrees', [ParkingController::class, 'checkIn'])->name('check-in');
+                        });
+                    });
+
+                    Route::post('/passages/{stay}/sortie', [ParkingController::class, 'checkOut'])->whereUuid('stay')->name('stays.check-out');
+                });
+
+                Route::prefix('entrepot')->name('warehouse.')->middleware('can:admin.warehouse')->group(function () {
+                    Route::get('/', [FieldRequestController::class, 'index'])->defaults('type', 'bonded_warehouse')->name('index');
+                    Route::get('/export', [FieldRequestController::class, 'export'])->defaults('type', 'bonded_warehouse')->name('export');
+                    Route::get('/lots', [WarehouseLotController::class, 'index'])->name('lots');
+                });
+
+                Route::prefix('transit')->name('transit.')->middleware('can:admin.transit')->group(function () {
+                    Route::get('/', [FieldRequestController::class, 'index'])->defaults('type', 'transit')->name('index');
+                    Route::get('/export', [FieldRequestController::class, 'export'])->defaults('type', 'transit')->name('export');
+                });
+
+                Route::prefix('escorte')->name('escort.')->middleware('can:admin.escort')->group(function () {
+                    Route::get('/', [FieldRequestController::class, 'index'])->defaults('type', 'escort')->name('index');
+                    Route::get('/export', [FieldRequestController::class, 'export'])->defaults('type', 'escort')->name('export');
+                    Route::get('/planning', [EscortMissionController::class, 'planning'])->name('planning');
+                });
+
+                // Fiche d'une demande, quel que soit son service (lien de l'e-mail FieldRequestToReview).
+                Route::prefix('demandes/{fieldRequest}')->name('field.')->whereUuid('fieldRequest')->group(function () {
+                    Route::get('/', [FieldRequestController::class, 'show'])->name('show');
+                    Route::post('/prise-en-charge', [FieldRequestController::class, 'take'])->name('take');
+                    Route::post('/attribution', [FieldRequestController::class, 'assign'])->name('assign');
+                    Route::post('/confirmation', [FieldRequestController::class, 'confirm'])->name('confirm');
+                    Route::post('/refus', [FieldRequestController::class, 'reject'])->name('reject');
+                    Route::post('/realisation', [FieldRequestController::class, 'complete'])->name('complete');
+                    Route::post('/lots', [WarehouseLotController::class, 'store'])->name('lots.store');
+                    Route::post('/lots/{lot}/sortie', [WarehouseLotController::class, 'release'])->whereUuid('lot')->name('lots.release');
+                    Route::put('/mission', [EscortMissionController::class, 'update'])->name('mission.update');
+                    Route::post('/mission/depart', [EscortMissionController::class, 'start'])->name('mission.start');
+                    Route::post('/mission/fin', [EscortMissionController::class, 'finish'])->name('mission.finish');
                 });
             });
 
