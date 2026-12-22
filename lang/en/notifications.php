@@ -130,6 +130,15 @@ return [
         'arrived' => ['title' => 'Convoy arrived', 'body' => 'Convoy :reference has reached its destination.'],
     ],
 
+    'field' => [
+        'open' => 'View my field requests',
+        'open_admin' => 'Open the administration',
+        'amount' => 'Amount to pay: :amount.',
+        'confirmed' => ['title' => 'Request confirmed', 'body' => 'The OIC has confirmed your request :reference (:service).'],
+        'rejected' => ['title' => 'Request rejected', 'body' => 'The OIC has rejected your request :reference (:service).'],
+        'to_review' => ['title' => 'Field request to review', 'body' => 'Request :reference (:service) is waiting to be taken in charge.'],
+    ],
+
     'freight' => [
         'open' => 'Open the freight exchange',
         'proposal_received' => ['title' => 'New proposal', 'body' => 'A carrier has made a proposal on your offer :reference.'],

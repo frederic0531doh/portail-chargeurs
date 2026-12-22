@@ -130,6 +130,15 @@ return [
         'arrived' => ['title' => 'Convoi arrivé', 'body' => 'Le convoi :reference est arrivé à destination.'],
     ],
 
+    'field' => [
+        'open' => 'Voir mes demandes de terrain',
+        'open_admin' => 'Ouvrir l’administration',
+        'amount' => 'Montant à régler : :amount.',
+        'confirmed' => ['title' => 'Demande confirmée', 'body' => 'L’OIC a confirmé votre demande :reference (:service).'],
+        'rejected' => ['title' => 'Demande refusée', 'body' => 'L’OIC a refusé votre demande :reference (:service).'],
+        'to_review' => ['title' => 'Demande de terrain à étudier', 'body' => 'La demande :reference (:service) attend sa prise en charge.'],
+    ],
+
     'freight' => [
         'open' => 'Ouvrir la Bourse de Fret',
         'proposal_received' => ['title' => 'Nouvelle proposition', 'body' => 'Un transporteur a fait une proposition sur votre offre :reference.'],

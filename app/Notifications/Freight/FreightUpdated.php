@@ -49,7 +49,7 @@ class FreightUpdated extends Notification implements ShouldQueue
             ->greeting(__('notifications.greeting', ['name' => $notifiable->name]))
             ->line($this->text('body'))
             ->lineIf($this->reason !== null, __('notifications.reason', ['reason' => $this->reason]))
-            ->action(__('notifications.freight.open'), PortailUrl::to('espace/fret', app()->getLocale()))
+            ->action(__('notifications.freight.open'), PortailUrl::to($this->path(), app()->getLocale()))
             ->salutation(__('notifications.salutation'));
     }
 
@@ -70,6 +70,12 @@ class FreightUpdated extends Notification implements ShouldQueue
     public function toPush(User $notifiable): PushMessage
     {
         return new PushMessage($this->text('title'), $this->text('body'), ['type' => 'freight', 'uuid' => $this->uuid, 'event' => $this->event]);
+    }
+
+    /** Fiche de l'offre ; publications de la structure pour des camions retirés (écrans de portail-web). */
+    public function path(): string
+    {
+        return $this->event === 'capacity_moderated' ? 'espace/fret?onglet=publications' : 'espace/fret/offres/'.$this->uuid;
     }
 
     private function text(string $part): string

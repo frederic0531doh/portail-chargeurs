@@ -289,3 +289,23 @@ Points d'accès ouverts : `/freight…`. Ajouts compatibles : `POST /freight/off
 | `code` ajouté | Statut |
 | --- | --- |
 | `freight.invalid_transition`, `freight.not_editable`, `freight.own_offer`, `freight.offer_closed`, `freight.proposal_exists` | 409 |
+
+## Précisions du module Services de terrain (2026-12-22)
+
+Points d'accès ouverts : `/field-requests…` et `/parkings`. Ajouts compatibles : `GET /field-requests/{uuid}/history`, `payable_type` = `field_request` dans `POST /payments`. Règles : `domaine.md`, « Règles des services de terrain ».
+
+- **`X-Organization` contrôlé** sur `GET /field-requests` et `POST /field-requests`.
+- **Saisie** : `POST /field-requests` reçoit `type` (`parking`, `bonded_warehouse`, `transit`, `escort`, obligatoire, jamais modifié ensuite), `requested_for` (date souhaitée : `2026-12-22`, `2026-12-22T06:00`, heure d'Abidjan, ou ISO 8601 avec fuseau), `details` (objet) et `client_uuid`. `PATCH /field-requests/{uuid}` : `requested_for` et `details`, un brouillon seulement (`409` `field_request.not_editable`). Seules les clés présentes changent, `null` efface ; une clé d'un autre type et tout autre champ (`status`, `amount_xof`…) sont ignorés. Erreurs sur `requested_for` et `details.<clé>`.
+- **`details` par type** — `parking` : `parking_uuid` (voir `GET /parkings`), `trucks_count`, `plates` (liste, ou texte séparé par des virgules ; format du DUT, mis en majuscules), `dut_uuid` ; `bonded_warehouse` : `goods`, `weight_t`, `volume_m3`, `duration` (`one_month`, `three_months`, `six_months`, `over_six_months`), `bsc_uuid` ; `transit` : `declaration_number`, `from_location`, `to_warehouse`, `containers_count`, `bsc_uuid` ; `escort` : `from`, `to`, `vehicles_count`, `goods`, `convoy_uuid`, `dut_uuid`. Liens : DUT émis ou en route, BSC envoyé et ni refusé ni annulé, convoi pas encore parti et sans autre demande d'escorte ouverte, de la même structure ; parc ouvert.
+- **Réponse** : `uuid`, `client_uuid`, `reference` (`PARC-`, `ERD-`, `TRS-`, `ESC-`), `organization`, `type`, `type_label`, `status`, `status_label`, `status_color`, `requested_for`, `details` (valeurs enregistrées, sans les liens ; `duration_label`), `parking` (`null` ou `uuid`, `name`, `site`, `site_label`), `bsc`, `dut`, `convoy` (`null` ou `uuid`, `reference`), `amount_xof` (fixé par l'OIC à la confirmation ; `null` = rien à payer en ligne), `rejection_reason`, `actions` (`can_edit`, `can_submit`, `can_cancel`, `can_pay`), `submitted_at`, `confirmed_at`, `created_at`, `updated_at`. Le détail ajoute `missing_fields` (`requested_for`, `details.<clé>`), `payment` (dernier paiement ou `null`), `escort_mission` (`null` ou `status`, `status_label`, `status_color`, `team_label`, `departure_at`, `route` ; jamais le rapport), `parking_stays` (`uuid`, `plate`, `checked_in_at`, `checked_out_at`) et `warehouse_lots` (`uuid`, `description`, `weight_t`, `volume_m3`, `entered_at`, `released_at`, `released` : totaux sortis, `batches`).
+- **Liste** : `filter[type]`, `filter[status]` (valeurs séparées par des virgules), `filter[q]` (référence, marchandise, trajet, déclaration, entrepôt), `sort` = `created_at`, `updated_at`, `submitted_at`, `requested_for` ou `reference` (défaut `-created_at`), pagination `?page=`.
+- **`POST /field-requests/{uuid}/submit`** : en-tête `Idempotency-Key` obligatoire ; titulaire ou gestionnaire, structure vérifiée. `422` par champ exigé, `requested_for` passé, plus d'immatriculations que de camions, lien devenu invalide.
+- **`POST /field-requests/{uuid}/cancel`** : brouillon (tout membre) ; demande envoyée ou confirmée (titulaire ou gestionnaire) avant le jour souhaité. `409` `field_request.past_due`, `field_request.started` (prestation commencée), `payment.already_paid`, `field_request.invalid_transition`.
+- **`GET /field-requests/{uuid}/history`** : comme pour le BSC.
+- **`GET /parkings`** (sans jeton d'accès) : parcs ouverts, `uuid`, `name`, `site`, `site_label`, `address`, `lat`, `lng`, `opening_hours`, `capacity`, `occupied`, `available`. `capacity` et `available` sont `null` tant que l'OIC n'a pas fourni la capacité.
+- **Paiement** : `POST /payments` avec `payable_type` = `field_request`, quand `actions.can_pay` est vrai. Un paiement confirmé ne change pas le statut de la demande.
+- **Push** : `type=field_request`, `uuid` et `status` (`confirmed`, `rejected`), au créateur (ou aux titulaires et gestionnaires s'il n'est plus membre).
+
+| `code` ajouté | Statut |
+| --- | --- |
+| `field_request.invalid_transition`, `field_request.not_editable`, `field_request.past_due`, `field_request.started` | 409 |

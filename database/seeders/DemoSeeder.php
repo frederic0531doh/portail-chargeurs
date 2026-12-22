@@ -12,6 +12,7 @@ use App\Enums\FreightOfferStatus;
 use App\Enums\NoticeKind;
 use App\Enums\OrganizationRole;
 use App\Enums\Packaging;
+use App\Enums\ParkingSite;
 use App\Enums\SeminarKind;
 use App\Enums\ShipperCardStatus;
 use App\Enums\ShipperProfile;
@@ -24,6 +25,7 @@ use App\Models\FieldRequest;
 use App\Models\FreightOffer;
 use App\Models\Notice;
 use App\Models\Organization;
+use App\Models\Parking;
 use App\Models\SeminarSession;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -183,11 +185,12 @@ class DemoSeeder extends Seeder
     private function fieldRequests(array $owned): void
     {
         $convoy = Convoy::query()->where('reference', 'CV-0412')->firstOrFail();
+        $sanPedro = Parking::query()->where('site', ParkingSite::SanPedroPort)->value('id'); // ParkingSeeder, s'il a été lancé
 
         foreach ([
             ['ESC-2026-00341', FieldRequestType::Escort, FieldRequestStatus::Submitted, '2026-12-19 06:00:00', ['from' => 'Abidjan', 'to' => 'Bouaké', 'vehicles_count' => 5], $convoy->id],
-            ['PARC-2026-02210', FieldRequestType::Parking, FieldRequestStatus::Confirmed, '2026-12-18 08:00:00', ['trucks_count' => 4], null],
-            ['ERD-2026-00188', FieldRequestType::BondedWarehouse, FieldRequestStatus::InReview, '2027-01-08 08:00:00', ['goods' => 'Pièces détachées', 'duration' => '90 jours'], null],
+            ['PARC-2026-02210', FieldRequestType::Parking, FieldRequestStatus::Confirmed, '2026-12-18 08:00:00', array_filter(['parking_id' => $sanPedro, 'trucks_count' => 4]), null],
+            ['ERD-2026-00188', FieldRequestType::BondedWarehouse, FieldRequestStatus::InReview, '2027-01-08 08:00:00', ['goods' => 'Pièces détachées', 'duration' => 'three_months'], null],
             ['TRS-2026-00412', FieldRequestType::Transit, FieldRequestStatus::Draft, '2027-01-09 08:00:00', [], null],
         ] as [$reference, $type, $status, $date, $details, $convoyId]) {
             $request = $this->record(FieldRequest::class, $reference, [...$owned,

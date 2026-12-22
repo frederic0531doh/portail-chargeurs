@@ -33,7 +33,7 @@ components:
       description: >-
         Structure affichée par l'application. Si elle n'est plus active, réponse 409 organization.not_active.
         Contrôlé sur /dashboard, /search, /organization…, GET et POST /bsc, /dut, /convoys et /vehicles, et sur les listes,
-        créations et propositions de /freight.
+        créations et propositions de /freight, et sur GET et POST /field-requests.
       schema: { type: string, format: uuid }
   schemas:
     Error:
@@ -309,6 +309,84 @@ components:
         pickup_date: { type: [string, 'null'], format: date }
         closing_at: { type: [string, 'null'], description: "ISO 8601, ou date et heure d'Abidjan (2026-12-22T18:00)" }
         budget_xof: { type: [integer, 'null'] }
+    FieldRequestInput:
+      type: object
+      description: "Seules les clés présentes changent, null efface. Clés de details selon le type ; celles d'un autre type sont ignorées."
+      properties:
+        requested_for: { type: [string, 'null'], description: "Date souhaitée : 2026-12-22, 2026-12-22T06:00 (heure d'Abidjan) ou ISO 8601" }
+        details:
+          type: object
+          properties:
+            parking_uuid: { type: [string, 'null'], format: uuid, description: parking }
+            trucks_count: { type: [integer, 'null'], description: parking }
+            plates: { type: [array, 'null'], items: { type: string }, description: parking }
+            goods: { type: [string, 'null'], description: "bonded_warehouse, escort" }
+            weight_t: { type: [number, 'null'], description: bonded_warehouse }
+            volume_m3: { type: [number, 'null'], description: bonded_warehouse }
+            duration: { type: [string, 'null'], enum: [one_month, three_months, six_months, over_six_months, null], description: bonded_warehouse }
+            declaration_number: { type: [string, 'null'], description: transit }
+            from_location: { type: [string, 'null'], description: transit }
+            to_warehouse: { type: [string, 'null'], description: transit }
+            containers_count: { type: [integer, 'null'], description: transit }
+            from: { type: [string, 'null'], description: escort }
+            to: { type: [string, 'null'], description: escort }
+            vehicles_count: { type: [integer, 'null'], description: escort }
+            bsc_uuid: { type: [string, 'null'], format: uuid, description: "bonded_warehouse, transit" }
+            dut_uuid: { type: [string, 'null'], format: uuid, description: "parking, escort" }
+            convoy_uuid: { type: [string, 'null'], format: uuid, description: escort }
+    FieldRequest:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        client_uuid: { type: [string, 'null'], format: uuid }
+        reference: { type: string, example: PARC-2026-02210 }
+        organization: { type: object, properties: { uuid: { type: string, format: uuid }, legal_name: { type: string } } }
+        type: { type: string, enum: [parking, bonded_warehouse, transit, escort] }
+        type_label: { type: string }
+        status: { type: string, enum: [draft, submitted, in_review, confirmed, done, rejected, cancelled] }
+        status_label: { type: string, example: À confirmer }
+        status_color: { type: string, enum: [ok, wait, info, draft] }
+        requested_for: { type: [string, 'null'], format: date-time }
+        details: { type: object, description: "Valeurs enregistrées, sans les liens ; duration_label pour l'entrepôt" }
+        parking: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, name: { type: string }, site: { type: string }, site_label: { type: string } } }
+        bsc: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, reference: { type: string } } }
+        dut: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, reference: { type: string } } }
+        convoy: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, reference: { type: string } } }
+        amount_xof: { type: [integer, 'null'], description: "Fixé par l'OIC à la confirmation ; null = rien à payer en ligne" }
+        rejection_reason: { type: [string, 'null'] }
+        actions: { type: object, additionalProperties: { type: boolean }, example: { can_edit: true, can_submit: true, can_cancel: true, can_pay: false } }
+        missing_fields: { type: array, items: { type: string }, description: "Détail seulement : requested_for, details.<clé>" }
+        payment: { type: [object, 'null'], description: Détail seulement, dernier paiement }
+        escort_mission:
+          type: [object, 'null']
+          description: Détail seulement, sans le rapport
+          properties:
+            status: { type: string, enum: [planned, in_progress, done, cancelled] }
+            status_label: { type: string }
+            status_color: { type: string }
+            team_label: { type: [string, 'null'] }
+            departure_at: { type: [string, 'null'], format: date-time }
+            route: { type: array, items: { type: string } }
+        parking_stays: { type: array, description: Détail seulement, items: { type: object, properties: { uuid: { type: string, format: uuid }, plate: { type: string }, checked_in_at: { type: [string, 'null'], format: date-time }, checked_out_at: { type: [string, 'null'], format: date-time } } } }
+        warehouse_lots: { type: array, description: Détail seulement, items: { type: object } }
+        submitted_at: { type: [string, 'null'], format: date-time }
+        confirmed_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Parking:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        name: { type: string }
+        site: { type: string, enum: [abidjan_port, san_pedro_port] }
+        site_label: { type: string }
+        address: { type: [string, 'null'] }
+        lat: { type: [number, 'null'] }
+        lng: { type: [number, 'null'] }
+        opening_hours: { type: [string, 'null'] }
+        capacity: { type: [integer, 'null'], description: "null : [à fournir]" }
+        occupied: { type: integer }
+        available: { type: [integer, 'null'] }
     Token:
       type: object
       properties:
@@ -897,6 +975,87 @@ paths:
       responses:
         '200': { description: "Camions", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FreightCapacity' } } } } } }
         '409': { description: "freight.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /parkings:
+    get:
+      security: []
+      summary: Parcs de stationnement ouverts et places disponibles
+      responses:
+        '200': { description: "Liste sans pagination", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Parking' } } } } } } }
+  /field-requests:
+    get:
+      summary: Demandes de terrain de la structure active
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[type]', in: query, schema: { type: string, enum: [parking, bonded_warehouse, transit, escort] } }
+        - { name: 'filter[status]', in: query, schema: { type: string } }
+        - { name: 'filter[q]', in: query, description: "Référence, marchandise, trajet, déclaration, entrepôt", schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, '-created_at', updated_at, '-updated_at', submitted_at, '-submitted_at', requested_for, '-requested_for', reference, '-reference'], default: '-created_at' } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FieldRequest' } }, links: { type: object }, meta: { type: object } } } } } }
+        '409': { description: "organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      summary: Nouvelle demande en brouillon (tout membre)
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/FieldRequestInput'
+                - { type: object, required: [type], properties: { type: { type: string, enum: [parking, bonded_warehouse, transit, escort] }, client_uuid: { type: [string, 'null'], format: uuid } } }
+      responses:
+        '201': { description: "Brouillon créé", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FieldRequest' } } } } } }
+        '200': { description: "Demande déjà créée avec ce client_uuid", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FieldRequest' } } } } } }
+        '403': { description: "Structure suspendue", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation (type, requested_for, details.<clé>)", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /field-requests/{uuid}:
+    get:
+      summary: Une demande (détail)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Demande", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FieldRequest' } } } } } }
+        '404': { description: "Demande d'une autre structure", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    patch:
+      summary: Modifier un brouillon
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content: { application/json: { schema: { $ref: '#/components/schemas/FieldRequestInput' } } }
+      responses:
+        '200': { description: "Demande", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FieldRequest' } } } } } }
+        '409': { description: "field_request.not_editable", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Validation", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /field-requests/{uuid}/submit:
+    post:
+      summary: Envoyer à l'OIC (titulaire ou gestionnaire, structure vérifiée)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: "Envoyée", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FieldRequest' } } } } } }
+        '403': { description: "Rôle agent ou structure non vérifiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "field_request.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "Champs exigés, date passée, immatriculations, liens", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /field-requests/{uuid}/cancel:
+    post:
+      summary: Annuler un brouillon, ou une demande envoyée ou confirmée avant le jour souhaité
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Annulée", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/FieldRequest' } } } } } }
+        '409': { description: "field_request.invalid_transition, field_request.past_due, field_request.started, payment.already_paid", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /field-requests/{uuid}/history:
+    get:
+      summary: Changements de statut
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "from, to, to_label, comment, by, created_at" }
   /organization:
     get:
       summary: Structure active, rôle et boutons

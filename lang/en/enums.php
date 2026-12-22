@@ -70,6 +70,7 @@ return [
         'planned' => 'Planned',
         'in_progress' => 'In progress',
         'done' => 'Completed',
+        'cancelled' => 'Cancelled',
     ],
     'shipper_card_status' => [
         'pending' => 'Pending',
@@ -193,6 +194,12 @@ return [
         'bonded_warehouse' => 'Bonded warehouse',
         'transit' => 'Transit',
         'escort' => 'Escort',
+    ],
+    'warehouse_duration' => [
+        'one_month' => '1 month',
+        'three_months' => '3 months',
+        'six_months' => '6 months',
+        'over_six_months' => 'More than 6 months',
     ],
     'parking_site' => [
         'abidjan_port' => 'Abidjan port area',

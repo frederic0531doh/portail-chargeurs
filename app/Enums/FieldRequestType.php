@@ -22,4 +22,15 @@ enum FieldRequestType: string
             self::Escort => 'ESC',
         };
     }
+
+    /** Segment des adresses de l'espace chargeur (`/espace/terrain/{segment}`, docs/portail/ecrans.md). */
+    public function segment(): string
+    {
+        return match ($this) {
+            self::Parking => 'parcs',
+            self::BondedWarehouse => 'entrepot',
+            self::Transit => 'transit',
+            self::Escort => 'escorte',
+        };
+    }
 }

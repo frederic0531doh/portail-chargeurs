@@ -160,9 +160,29 @@ draft ──C envoyer──▶ submitted ──A étudier──▶ in_review ─
                                                └──A refuser (motif)──▶ rejected
 draft / submitted / confirmed ──C annuler──▶ cancelled (avant l'échéance)
 ```
-- Parc : `confirmed` réserve une place ; l'entrée et la sortie (`parking_stays`) se saisissent dans l'admin, ce qui met à jour l'occupation.
-- Escorte : `confirmed` crée une `escort_mission` et lie le convoi.
+- Parc : `confirmed` réserve une place (aucune place n'est comptée tant que les capacités sont `[à fournir]`) ; l'entrée et la sortie (`parking_stays`) se saisissent dans l'admin, ce qui met à jour l'occupation.
+- Escorte : `confirmed` crée une `escort_mission` et lie le convoi. La fin de la mission réalise la demande.
 - Entrepôt : `confirmed` puis lots et sorties fractionnées.
+- Annulation par le chargeur : avant le jour souhaité, et tant que la prestation n'a pas commencé ni été payée.
+
+Mission d'escorte : `planned ──A départ──▶ in_progress ──A fin (rapport)──▶ done` ; `planned ──C annulation de la demande──▶ cancelled`.
+
+| Transition | Action (`App\Actions\Field`) | Permission (`FieldRequestPolicy`) |
+| --- | --- | --- |
+| création, modification d'un brouillon | `CreateFieldRequest`, `UpdateFieldRequest` | `draft` (structure), `update` |
+| `draft` → `submitted` | `SubmitFieldRequest` | `submit` |
+| `draft` / `submitted` / `confirmed` → `cancelled` | `CancelFieldRequest` | `cancel` |
+| `submitted` → `in_review` | `TakeFieldRequest` | `take` |
+| (assignation) | `AssignFieldRequest` | `assign` |
+| `in_review` → `confirmed` (montant facultatif ; escorte : mission et convoi) | `ConfirmFieldRequest` | `confirm` |
+| `in_review` → `rejected` (motif) | `RejectFieldRequest` | `reject` |
+| `confirmed` → `done` (parc, entrepôt, transit) | `CompleteFieldRequest` | `complete` |
+| lots, sorties fractionnées | `AddWarehouseLot`, `ReleaseWarehouseLot` | `manageLots` |
+| mission : équipe, départ, `planned` → `in_progress` → `done` | `UpdateEscortMission`, `StartEscortMission`, `FinishEscortMission` | `manageMission` |
+| parcs (création, modification) | `SaveParking` | `manage` (`ParkingPolicy`) |
+| entrée, sortie d'un camion | `CheckInTruck`, `CheckOutTruck` | `checkIn` (`ParkingPolicy`), `checkOut` (`ParkingStayPolicy`) |
+
+Règles détaillées : `domaine.md`, « Règles des services de terrain ».
 
 ## Carte du chargeur
 

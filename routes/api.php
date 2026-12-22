@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DutController;
 use App\Http\Controllers\Api\V1\EmailVerificationController;
+use App\Http\Controllers\Api\V1\FieldRequestController;
 use App\Http\Controllers\Api\V1\FreightCapacityController;
 use App\Http\Controllers\Api\V1\FreightOfferController;
 use App\Http\Controllers\Api\V1\FreightProposalController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationDocumentController;
 use App\Http\Controllers\Api\V1\OrganizationInvitationController;
 use App\Http\Controllers\Api\V1\OrganizationMemberController;
+use App\Http\Controllers\Api\V1\ParkingController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
@@ -44,6 +46,7 @@ Route::name('api.v1.')->group(function () {
     Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
     Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
     Route::get('/verify/dut/{token}', [VerificationController::class, 'dut'])->whereAlphaNumeric('token')->name('verify.dut');
+    Route::get('/parkings', [ParkingController::class, 'index'])->name('parkings.index');
     Route::get('/track/{token}', ConvoyTrackingController::class)->where('token', ConvoyShareLink::PATTERN)->name('track');
 
     // Machines : la signature du prestataire tient lieu d'authentification
@@ -219,6 +222,19 @@ Route::name('api.v1.')->group(function () {
                         Route::get('/', 'show')->name('show');
                         Route::post('/close', 'close')->name('close');
                     });
+                });
+            });
+
+            Route::controller(FieldRequestController::class)->prefix('field-requests')->name('field-requests.')->group(function () {
+                Route::get('/', 'index')->middleware('active.organization')->name('index');
+                Route::post('/', 'store')->middleware('active.organization')->name('store');
+
+                Route::prefix('{fieldRequest}')->whereUuid('fieldRequest')->middleware('can:view,fieldRequest')->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::patch('/', 'update')->name('update');
+                    Route::post('/submit', 'submit')->middleware('idempotent')->name('submit');
+                    Route::post('/cancel', 'cancel')->name('cancel');
+                    Route::get('/history', 'history')->name('history');
                 });
             });
 

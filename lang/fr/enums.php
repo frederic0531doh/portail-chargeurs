@@ -70,6 +70,7 @@ return [
         'planned' => 'Planifiée',
         'in_progress' => 'En cours',
         'done' => 'Terminée',
+        'cancelled' => 'Annulée',
     ],
     'shipper_card_status' => [
         'pending' => 'En attente',
@@ -193,6 +194,12 @@ return [
         'bonded_warehouse' => 'Entrepôt réel sous douane',
         'transit' => 'Transit',
         'escort' => 'Escorte',
+    ],
+    'warehouse_duration' => [
+        'one_month' => '1 mois',
+        'three_months' => '3 mois',
+        'six_months' => '6 mois',
+        'over_six_months' => 'Plus de 6 mois',
     ],
     'parking_site' => [
         'abidjan_port' => 'Zone portuaire d’Abidjan',

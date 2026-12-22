@@ -16,6 +16,7 @@ class InvalidTransition extends PortailException
         'freight_offer' => 'freight',
         'freight_proposal' => 'freight',
         'freight_capacity' => 'freight',
+        'escort_mission' => 'field_request',
     ];
 
     public function __construct(Model $subject, public readonly Status $from, public readonly Status $to)
