@@ -153,6 +153,25 @@
                 <div class="alert alert-warning" role="note"><span class="font-medium">Aucune pièce n’est jointe à cette structure. Aucune n’est exigée aujourd’hui : la vérification reste possible, sous votre responsabilité.</span></div>
             @endif
             <x-admin.action-panel :actions="$actions" title="Décision" empty="Aucune décision possible : le chargeur doit d’abord corriger ses informations et renvoyer sa demande." />
+            @can('admin.cards')
+                <x-admin.panel title="Carte du chargeur">
+                    @if ($card && ! $card->isRefused())
+                        <p class="flex flex-wrap items-center gap-2"><x-admin.status-badge :status="$card->status" />{{ $card->number ? 'N° '.$card->number : 'Demande en cours' }}</p>
+                        <a class="link link-primary" href="{{ route('admin.cards.show', $card) }}">Ouvrir la fiche de la carte</a>
+                    @else
+                        @if ($card)
+                            <p class="text-sm">Dernière demande refusée. <a class="link link-primary" href="{{ route('admin.cards.show', $card) }}">Voir la carte</a></p>
+                        @else
+                            <p class="text-sm text-base-content/70">Aucune carte pour cette structure.</p>
+                        @endif
+                        @if ($counter)
+                            <div class="flex flex-col gap-2"><x-admin.action-buttons :actions="[$counter]" /></div>
+                        @elseif ($status !== VerificationStatus::Verified)
+                            <p class="text-sm text-base-content/70">La carte au guichet s’émet une fois la structure vérifiée.</p>
+                        @endif
+                    @endif
+                </x-admin.panel>
+            @endcan
         </x-slot:aside>
     </x-admin.record-layout>
 @endsection

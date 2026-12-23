@@ -15,7 +15,9 @@
 
 @section('content')
     <x-admin.page-header eyebrow="Chargeurs" title="Cartes du chargeur"
-        subtitle="Demandes et renouvellements les plus anciens en tête. Tarif, durée de validité et format du numéro : [à fournir] par l’OIC." />
+        subtitle="Demandes et renouvellements les plus anciens en tête. Tarif, durée de validité et format du numéro : [à fournir] par l’OIC.">
+        <x-admin.action-buttons :actions="[$counter]" />
+    </x-admin.page-header>
 
     <x-admin.queue-tabs :statuses="\App\Support\Admin\CardQueue::cases()" :counts="$counts" :current="$tab->value" :all="false" />
 

@@ -3,6 +3,7 @@
 @php
     $min = \App\Support\Admin\ReferenceSearch::MIN_LENGTH;
     $what = auth()->user()->can('admin.dut') ? 'référence ou immatriculation' : 'référence';
+    $what .= auth()->user()->can('admin.cards') ? ' ou numéro de carte' : '';
     $limit = \App\Support\Admin\ReferenceSearch::LIMIT;
 @endphp
 

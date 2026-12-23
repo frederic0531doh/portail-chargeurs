@@ -262,19 +262,22 @@ function adminCardRoutes(ShipperCard $card): array
         'renew' => ['post', route('admin.cards.renew', $card)],
         'suspend' => ['post', route('admin.cards.suspend', $card)],
         'reactivate' => ['post', route('admin.cards.reactivate', $card)],
+        'refuse' => ['post', route('admin.cards.refuse', $card)],
+        'close-renewal' => ['post', route('admin.cards.close-renewal', $card)],
+        'counter' => ['post', route('admin.cards.counter')],
     ];
 }
 
-test('un éditeur ou un agent BSC reçoit un refus sur chaque route, un invité va à la connexion', function () {
+test('un éditeur, un agent de la formation ou un agent BSC reçoit un refus sur chaque route, un invité va à la connexion', function () {
     $card = cardAt(ShipperCardStatus::Active, $this->organization, ['number' => 'C-1']);
     $routes = adminCardRoutes($card);
-    $data = ['number' => 'PIRATE', 'expires_on' => '2030-01-01', 'reason' => 'Pirate'];
+    $data = ['number' => 'PIRATE', 'expires_on' => '2030-01-01', 'reason' => 'Pirate', 'organization' => $this->organization->uuid];
 
     foreach ($routes as [$method, $url]) {
         $this->{$method}($url, $data)->assertRedirect(route('admin.login'));
     }
 
-    foreach ([StaffRole::Editor, StaffRole::BscOfficer] as $role) {
+    foreach ([StaffRole::Editor, StaffRole::TrainingOfficer, StaffRole::BscOfficer] as $role) {
         $this->actingAs(confirmedAgent($role));
 
         foreach ($routes as $name => [$method, $url]) {
@@ -290,4 +293,95 @@ test('le super administrateur ouvre le module', function () {
     $card = cardAt(ShipperCardStatus::Pending, $this->organization);
 
     $this->actingAs(confirmedAgent(StaffRole::SuperAdmin))->get(route('admin.cards.show', $card))->assertOk()->assertSee('Émettre la carte');
+});
+
+test('l’agent refuse une première demande avec un motif lu par le chargeur', function () {
+    $card = cardAt(ShipperCardStatus::Pending, $this->organization);
+    $this->actingAs($this->officer)->from(route('admin.cards.show', $card));
+
+    $this->get(route('admin.cards.show', $card))->assertSee('Refuser la demande');
+    $this->post(route('admin.cards.refuse', $card), ['_action' => 'refuse', 'reason' => ''])
+        ->assertSessionHasErrors(['reason' => 'Saisissez le motif : le chargeur le lira.']);
+    expect($card->fresh()->status)->toBe(ShipperCardStatus::Pending);
+
+    $this->post(route('admin.cards.refuse', $card), ['_action' => 'refuse', 'reason' => 'Pièces illisibles'])
+        ->assertRedirect(route('admin.cards.show', $card))->assertSessionHas('success');
+
+    expect($card->fresh())->status->toBe(ShipperCardStatus::Refused)->refusal_reason->toBe('Pièces illisibles')->requested_at->toBeNull()
+        ->and($card->statusHistories()->where('to', 'refused')->where('comment', 'Pièces illisibles')->exists())->toBeTrue();
+    Notification::assertSentTo($this->owner, ShipperCardUpdated::class, fn ($notification) => $notification->change === ShipperCardChanged::REFUSED);
+
+    $this->get(route('admin.cards.show', $card))->assertSee('Motif communiqué au chargeur : Pièces illisibles')->assertSee('Créer une carte au guichet');
+    $this->get(route('admin.cards.index', ['statut' => 'refusees']))->assertSee('Ivoire Négoce')
+        ->assertSeeHtml('Refusées <span class="badge badge-sm tabular-nums">1</span>');
+});
+
+test('une demande payée ne se refuse pas : bouton masqué, refus en message', function () {
+    $card = cardAt(ShipperCardStatus::Pending, $this->organization, ['amount_xof' => 15000]);
+    adminCardPaid($card, $this->owner);
+    $this->actingAs($this->officer)->from(route('admin.cards.show', $card));
+
+    $this->get(route('admin.cards.show', $card))->assertDontSee('Refuser la demande');
+    $this->post(route('admin.cards.refuse', $card), ['reason' => 'Trop tard'])->assertSessionHas('error', __('domain.payment_already_paid'));
+    expect($card->fresh()->status)->toBe(ShipperCardStatus::Pending);
+});
+
+test('l’agent clôt un renouvellement demandé non payé, sans changer la carte', function () {
+    $card = cardAt(ShipperCardStatus::Active, $this->organization, ['number' => 'C-9', 'requested_at' => now()->subDay()]);
+    $expiry = $card->expires_at;
+    $this->actingAs($this->officer)->from(route('admin.cards.show', $card));
+
+    $this->get(route('admin.cards.show', $card))->assertSee('Clore le renouvellement');
+    $this->post(route('admin.cards.close-renewal', $card), ['_action' => 'close-renewal', 'reason' => ''])->assertSessionHasErrors('reason');
+    $this->post(route('admin.cards.close-renewal', $card), ['_action' => 'close-renewal', 'reason' => 'Demande en double'])->assertSessionHas('success');
+
+    expect($card->fresh())->status->toBe(ShipperCardStatus::Active)->requested_at->toBeNull()->refusal_reason->toBe('Demande en double')
+        ->and($card->fresh()->expires_at->equalTo($expiry))->toBeTrue()
+        ->and(adminCardLogged('shipper_card.renewal_closed', $card, $this->officer))->toBeTrue();
+    Notification::assertSentTo($this->owner, ShipperCardUpdated::class, fn ($notification) => $notification->change === ShipperCardChanged::RENEWAL_CLOSED);
+
+    $this->get(route('admin.cards.show', $card))->assertSee('Dernier renouvellement demandé clos')->assertSee('Renouvellement demandé clos')->assertDontSee('Clore le renouvellement');
+    $this->post(route('admin.cards.close-renewal', $card), ['reason' => 'Encore'])->assertSessionHas('error', __('domain.shipper_card_no_open_request'));
+});
+
+test('l’agent crée une carte au guichet depuis la file ou la fiche de la structure', function () {
+    Queue::fake([GenerateShipperCardPdfJob::class]);
+    $pending = Organization::factory()->create(['legal_name' => 'Structure Non Vérifiée']);
+    $withCard = Organization::factory()->verified()->create(['legal_name' => 'Structure Équipée']);
+    cardAt(ShipperCardStatus::Active, $withCard);
+    $this->actingAs($this->officer)->from(route('admin.cards.index'));
+
+    $this->get(route('admin.cards.index'))->assertSee('Créer une carte au guichet')->assertSeeHtml('value="'.$this->organization->uuid.'"')
+        ->assertDontSeeHtml('value="'.$pending->uuid.'"')->assertDontSeeHtml('value="'.$withCard->uuid.'"');
+
+    $this->post(route('admin.cards.counter'), ['_action' => 'counter', 'organization' => $this->organization->uuid, 'number' => '', 'expires_on' => ''])
+        ->assertSessionHasErrors(['number', 'expires_on']);
+    $this->post(route('admin.cards.counter'), ['_action' => 'counter', 'organization' => $pending->uuid, 'number' => 'G-0', 'expires_on' => '2028-01-09'])
+        ->assertSessionHas('error', __('domain.shipper_card_organization_not_verified'));
+    $this->post(route('admin.cards.counter'), ['_action' => 'counter', 'organization' => $withCard->uuid, 'number' => 'G-0', 'expires_on' => '2029-01-09'])
+        ->assertSessionHas('error', __('domain.shipper_card_already_exists'));
+
+    $this->post(route('admin.cards.counter'), ['_action' => 'counter', 'organization' => $this->organization->uuid, 'number' => 'G-001', 'expires_on' => '2028-01-09'])
+        ->assertSessionHas('success');
+
+    $card = $this->organization->shipperCards()->sole();
+    expect($card)->status->toBe(ShipperCardStatus::Active)->number->toBe('G-001')->amount_xof->toBeNull()->qr_token->not->toBeNull()
+        ->and(ActivityLog::query()->where('action', 'shipper_card.issued')->whereMorphedTo('subject', $card)->value('changes'))->toMatchArray(['via' => 'counter']);
+    Notification::assertSentTo($this->owner, ShipperCardUpdated::class, fn ($notification) => $notification->change === ShipperCardChanged::ISSUED);
+    $this->get(route('admin.cards.show', $card))->assertSee('Émise au guichet, sans demande en ligne');
+
+    $other = Organization::factory()->verified()->create(['legal_name' => 'Structure Au Guichet']);
+    $this->get(route('admin.organizations.show', $other))->assertOk()->assertSee('Aucune carte pour cette structure.')->assertSee('Créer une carte au guichet')
+        ->assertSeeHtml('name="organization" value="'.$other->uuid.'"');
+    $this->get(route('admin.organizations.show', $this->organization))->assertSee('N° G-001')->assertDontSee('Créer une carte au guichet');
+});
+
+test('la recherche globale trouve une carte émise par son numéro', function () {
+    $card = cardAt(ShipperCardStatus::Active, $this->organization, ['number' => 'OIC-2027-0042']);
+    cardAt(ShipperCardStatus::Pending, Organization::factory()->verified()->create());
+
+    $this->actingAs($this->officer)->get(route('admin.search', ['q' => '2027-0042']))->assertOk()
+        ->assertSee('OIC-2027-0042')->assertSeeHtml('href="'.route('admin.cards.show', $card).'"')->assertSee('Ivoire Négoce');
+
+    $this->actingAs(confirmedAgent(StaffRole::BscOfficer))->get(route('admin.search', ['q' => '2027-0042']))->assertDontSee('OIC-2027-0042');
 });

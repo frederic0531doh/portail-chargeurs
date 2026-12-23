@@ -18,6 +18,7 @@ enum CardQueue: string
     case Active = 'actives';
     case Expired = 'expirees';
     case Suspended = 'suspendues';
+    case Refused = 'refusees';
 
     /** Statuts d'une carte émise dont le renouvellement peut être conclu (RequestShipperCardRenewal::FROM). */
     private const RENEWABLE = [ShipperCardStatus::Active, ShipperCardStatus::Expiring, ShipperCardStatus::Expired];
@@ -31,6 +32,7 @@ enum CardQueue: string
             self::Active => 'Actives',
             self::Expired => 'Expirées',
             self::Suspended => 'Suspendues',
+            self::Refused => 'Refusées',
         };
     }
 
@@ -44,6 +46,7 @@ enum CardQueue: string
             self::Active => $query->where('status', ShipperCardStatus::Active),
             self::Expired => $query->where('status', ShipperCardStatus::Expired),
             self::Suspended => $query->where('status', ShipperCardStatus::Suspended),
+            self::Refused => $query->where('status', ShipperCardStatus::Refused),
         };
     }
 
@@ -54,7 +57,7 @@ enum CardQueue: string
             self::Requests, self::Renewals => ['requested_at', 'asc'],
             self::Expiring, self::Active => ['expires_at', 'asc'],
             self::Expired => ['expires_at', 'desc'],
-            self::Suspended => ['updated_at', 'desc'],
+            self::Suspended, self::Refused => ['updated_at', 'desc'],
         };
     }
 

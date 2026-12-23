@@ -10,6 +10,7 @@
     $title = $card->number ? 'Carte n° '.$card->number : 'Carte de '.$name;
     $date = fn ($value, string $format = 'DD/MM/YYYY HH:mm') => DisplayDate::format($value, $format);
     $status = $card->status;
+    $refusal = $status === ShipperCardStatus::Refused ? $card->statusHistories->firstWhere('to', ShipperCardStatus::Refused->value) : null;
     $suspension = $status === ShipperCardStatus::Suspended ? $card->statusHistories->firstWhere('to', ShipperCardStatus::Suspended->value) : null;
     $verificationUrl = $card->verificationUrl();
 @endphp
@@ -25,6 +26,23 @@
                 <div class="min-w-0">
                     <p class="font-semibold">Carte suspendue{{ $suspension ? ' le '.$date($suspension->created_at) : '' }}</p>
                     <p class="break-words whitespace-pre-line">Motif communiqué au chargeur : {{ $card->suspension_reason ?? 'non renseigné' }}</p>
+                </div>
+            </div>
+        @endif
+
+        @if ($status === ShipperCardStatus::Refused)
+            <div class="alert alert-error items-start" role="note">
+                <div class="min-w-0">
+                    <p class="font-semibold">Demande refusée{{ $refusal ? ' le '.$date($refusal->created_at) : '' }}</p>
+                    <p class="break-words whitespace-pre-line">Motif communiqué au chargeur : {{ $card->refusal_reason ?? 'non renseigné' }}</p>
+                    <p class="text-sm">La structure peut faire une nouvelle demande ; l’OIC peut aussi lui émettre la carte au guichet.</p>
+                </div>
+            </div>
+        @elseif ($card->isIssued() && filled($card->refusal_reason))
+            <div class="alert items-start" role="note">
+                <div class="min-w-0">
+                    <p class="font-semibold">Dernier renouvellement demandé clos</p>
+                    <p class="break-words whitespace-pre-line">Motif communiqué au chargeur : {{ $card->refusal_reason }}</p>
                 </div>
             </div>
         @endif

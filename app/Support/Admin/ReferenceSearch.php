@@ -7,14 +7,16 @@ use App\Models\Convoy;
 use App\Models\DutDocument;
 use App\Models\FieldRequest;
 use App\Models\FreightOffer;
+use App\Models\ShipperCard;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
- * Recherche globale par référence (BSC-…, DUT-…, CV-…), limitée aux dossiers que l'agent peut consulter. Un DUT se trouve
- * aussi par immatriculation, transporteur ou trajet. Aucun brouillon de BSC, de DUT, d'offre de fret ni de demande de terrain.
+ * Recherche globale par référence (BSC-…, DUT-…, CV-…) ou numéro de carte du chargeur, limitée aux dossiers que l'agent
+ * peut consulter. Un DUT se trouve aussi par immatriculation, transporteur ou trajet. Aucun brouillon de BSC, de DUT,
+ * d’offre de fret ni de demande de terrain ; aucune carte non émise.
  */
 class ReferenceSearch
 {
@@ -29,6 +31,7 @@ class ReferenceSearch
         [AdminModule::Convoys, Convoy::class],
         [AdminModule::Parking, FieldRequest::class], // même rôle pour les quatre services de terrain
         [AdminModule::Tickets, Ticket::class],
+        [AdminModule::Cards, ShipperCard::class], // par numéro, cartes émises seulement
     ];
 
     /** @return Collection<int, Model> */
@@ -47,6 +50,7 @@ class ReferenceSearch
                 DutDocument::class => DutRegister::issued()->search($term),
                 FreightOffer::class => FreightRegister::offers()->where('reference', 'like', "%{$term}%"),
                 FieldRequest::class => FieldQueue::received()->where('reference', 'like', "%{$term}%"),
+                ShipperCard::class => ShipperCard::query()->searchNumber($term),
                 default => $entry[1]::query()->where('reference', 'like', "%{$term}%"),
             })
                 ->with('organization')

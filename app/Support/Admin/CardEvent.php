@@ -15,6 +15,7 @@ enum CardEvent: string
     case Issued = 'shipper_card.issued';
     case Renewed = 'shipper_card.renewed';
     case Reactivated = 'shipper_card.reactivated';
+    case RenewalClosed = 'shipper_card.renewal_closed';
     case ReminderSent = 'shipper_card.reminder_sent';
     case PdfGenerated = 'shipper_card.pdf_generated';
     case PdfFailed = 'shipper_card.pdf_failed';
@@ -28,6 +29,7 @@ enum CardEvent: string
             self::Issued => 'Carte émise',
             self::Renewed => 'Carte renouvelée',
             self::Reactivated => 'Carte réactivée',
+            self::RenewalClosed => 'Renouvellement demandé clos',
             self::ReminderSent => 'Rappel de renouvellement envoyé',
             self::PdfGenerated => 'PDF préparé',
             self::PdfFailed => 'Échec de la préparation du PDF',
@@ -47,10 +49,16 @@ enum CardEvent: string
         $date = fn (string $value) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? implode('/', array_reverse(explode('-', $value))) : $value;
 
         return array_values(array_filter([
+            ($changes['via'] ?? null) === 'counter' ? 'Émise au guichet, sans demande en ligne' : null,
             isset($changes['number']) ? 'Numéro : '.$changes['number'] : null,
             isset($changes['expires_at']) ? 'Échéance : '.$date((string) $changes['expires_at']) : null,
             array_key_exists('amount_xof', $changes) ? 'Montant : '.($changes['amount_xof'] ? Money::xof((int) $changes['amount_xof']) : 'sans paiement en ligne') : null,
             isset($changes['days']) ? 'Rappel à '.$changes['days'].' jours de l’échéance' : null,
+            match ($changes['cause'] ?? null) {
+                'agent' => 'Clos par un agent, avec un motif communiqué au chargeur',
+                'suspended' => 'Clos par la suspension de la carte',
+                default => null,
+            },
         ]));
     }
 }

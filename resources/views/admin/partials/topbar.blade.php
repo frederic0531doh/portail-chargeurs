@@ -16,7 +16,7 @@
         <label class="input w-full">
             <x-admin.icon name="search" class="size-4" />
             <span class="sr-only">{{ auth()->user()->can('admin.dut') ? 'Rechercher une référence ou une immatriculation' : 'Rechercher une référence' }}</span>
-            <input type="search" name="q" value="{{ request()->routeIs('admin.search') ? ($term ?? '') : '' }}" placeholder="{{ auth()->user()->can('admin.dut') ? 'Référence ou immatriculation' : 'BSC-…, DUT-…, CV-…' }}" minlength="{{ \App\Support\Admin\ReferenceSearch::MIN_LENGTH }}" maxlength="40" required>
+            <input type="search" name="q" value="{{ request()->routeIs('admin.search') ? ($term ?? '') : '' }}" placeholder="{{ auth()->user()->can('admin.dut') ? 'Référence ou immatriculation' : (auth()->user()->can('admin.cards') ? 'Référence ou n° de carte' : 'BSC-…, DUT-…, CV-…') }}" minlength="{{ \App\Support\Admin\ReferenceSearch::MIN_LENGTH }}" maxlength="40" required>
         </label>
     </form>
     <button type="button" class="btn btn-ghost btn-square" data-theme-toggle aria-label="Changer de thème (clair ou sombre)"><x-admin.icon name="theme" /></button>

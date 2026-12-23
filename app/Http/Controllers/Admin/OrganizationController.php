@@ -21,6 +21,7 @@ use App\Models\OrganizationDocument;
 use App\Models\User;
 use App\Support\Admin\Attachment;
 use App\Support\Admin\BscQueue;
+use App\Support\Admin\CardCounter;
 use App\Support\Admin\DutRegister;
 use App\Support\Admin\OrganizationEvent;
 use App\Support\Admin\OrganizationQueue;
@@ -95,6 +96,8 @@ class OrganizationController extends Controller
             'files' => $this->files($organization),
             'actions' => $this->actions($organization, $blocker !== null),
             'next' => $next ? route('admin.organizations.show', $next) : null,
+            'card' => $organization->shipperCards()->first(),
+            'counter' => request()->user()->can('admin.cards') && CardCounter::eligible($organization) ? CardCounter::action($organization) : null,
             'kinds' => $kinds,
             'memberNames' => $organization->members->pluck('name', 'uuid')->all(),
             'events' => ActivityLog::query()->with('user')->whereIn('action', OrganizationEvent::cases())
