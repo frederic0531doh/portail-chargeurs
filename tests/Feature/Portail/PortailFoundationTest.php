@@ -27,7 +27,6 @@ beforeEach(function () {
 
 dataset('pages publiques', [
     '/', '/aide', '/connexion', '/inscription', '/mot-de-passe-oublie',
-    '/verifier/carte/apercu',
     '/services/bsc', '/services/dut', '/services/fret', '/services/geolocalisation', '/services/parcs', '/services/entrepot-sous-douane',
     '/services/transit', '/services/escorte', '/services/carte-chargeur', '/services/sysanev', '/services/seminaires', '/services/observatoire',
 ]);
@@ -66,9 +65,10 @@ test('un identifiant inconnu donne une page introuvable', function (string $url)
     'http://localhost/en/services/inconnu',
 ]);
 
-test('l’aperçu de vérification QR est refusé en production', function () {
-    $this->app->detectEnvironment(fn () => 'production');
+test('l’ancien jeton d’aperçu de la carte n’ouvre plus rien, quel que soit l’environnement', function () {
+    $this->get('/verifier/carte/apercu')->assertNotFound()->assertSee('Carte inconnue');
 
+    $this->app->detectEnvironment(fn () => 'production');
     $this->get('/verifier/carte/apercu')->assertNotFound();
 });
 

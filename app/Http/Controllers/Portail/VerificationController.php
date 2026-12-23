@@ -4,14 +4,11 @@ namespace App\Http\Controllers\Portail;
 
 use App\Http\Controllers\Controller;
 use App\Support\Dut\DutVerification;
-use Illuminate\Contracts\View\View;
+use App\Support\ShipperCard\CardVerification;
 use Illuminate\Http\Response;
 
 class VerificationController extends Controller
 {
-    /** Jeton d'aperçu, accepté en local et dans les tests seulement. Il n'affiche jamais un document « valide ». */
-    private const PREVIEW_TOKEN = 'apercu';
-
     /** Adresse du QR code imprimé. Un jeton inconnu a la même page, qui invite à la prudence (404). */
     public function dut(string $token): Response
     {
@@ -20,11 +17,14 @@ class VerificationController extends Controller
         return response()->view('portail.verify-dut', ['dut' => $dut], $dut ? 200 : 404)->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
-    public function card(string $token): View
+    /**
+     * QR code de la carte du chargeur : seuls les champs de CardVerification sont montrés. Un jeton inconnu a la même
+     * page, qui invite à la prudence (404).
+     */
+    public function card(string $token): Response
     {
-        // TODO portail-api : recherche par qr_token (ShipperCard). D'ici là, tout jeton est inconnu.
-        abort_unless($token === self::PREVIEW_TOKEN && app()->environment('local', 'testing'), 404);
+        $card = CardVerification::find($token);
 
-        return view('portail.verify', ['type' => 'card']);
+        return response()->view('portail.verify', ['card' => $card], $card ? 200 : 404)->header('X-Robots-Tag', 'noindex, nofollow');
     }
 }

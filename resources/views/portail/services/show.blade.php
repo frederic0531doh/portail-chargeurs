@@ -146,7 +146,7 @@
                         <div class="ep-card sv-card">
                             <h2 class="ep-label">{{ __('portail.service.documents') }}</h2>
                             @forelse ($documents as $document)
-                                <a href="{{ route('services.document', [$service, $document]) }}" class="ep-row sv-doc"><x-portail.translated :model="$document" field="title" class="ep-sm" /><span class="ep-chip ep-chip--tint">{{ \Illuminate\Support\Str::upper(pathinfo($document->path, PATHINFO_EXTENSION)) ?: $document->kind->label() }}</span></a>
+                                <a href="{{ route('documents.download', $document) }}" class="ep-row sv-doc"><x-portail.translated :model="$document" field="title" class="ep-sm" /><span class="ep-chip ep-chip--tint">{{ \Illuminate\Support\Str::upper(pathinfo($document->path, PATHINFO_EXTENSION)) ?: $document->kind->label() }}</span></a>
                             @empty
                                 <p class="ep-sm">{{ __('portail.service.documents_none') }} <span lang="fr">[à fournir]</span></p>
                             @endforelse

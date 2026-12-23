@@ -46,7 +46,8 @@ Route::get('/aide', HelpController::class)->name('help');
 Route::get('/verifier/dut/{token}', [VerificationController::class, 'dut'])->middleware([KeepAddressPrivate::class, 'throttle:60,1,verify-dut'])->name('verify.dut');
 // Suivi partagé d'un convoi (ShareConvoy) : mêmes précautions que le QR code d'un DUT.
 Route::get('/suivi/{token}', TrackingController::class)->middleware([KeepAddressPrivate::class, 'throttle:60,1,track-convoy'])->name('track');
-Route::get('/verifier/carte/{token}', [VerificationController::class, 'card'])->name('verify.card');
+// QR code de la carte du chargeur : mêmes précautions que celui d'un DUT (une carte peut être suspendue).
+Route::get('/verifier/carte/{token}', [VerificationController::class, 'card'])->middleware([KeepAddressPrivate::class, 'throttle:60,1,verify-card'])->name('verify.card');
 Route::get('/langue/{locale}', LocaleController::class)->whereIn('locale', ['fr', 'en'])->name('locale.switch');
 
 // Accès : pages seulement, les envois sont traités par Fortify (config/fortify.php)
@@ -184,7 +185,15 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
             Route::get('/paiements/{payment}/recu', 'receipt')->whereUuid('payment')->name('receipt'); // adresse signée
         });
     });
+    // Carte de la structure active (une par structure) : aucune adresse ne désigne la carte d'une autre structure.
     Route::get('/carte', [CardController::class, 'show'])->name('card');
+    Route::controller(CardController::class)->prefix('carte')->name('card.')->group(function () {
+        Route::post('/demande', 'store')->middleware(CheckShownOrganization::class)->name('store');
+        Route::post('/renouvellement', 'renew')->middleware(CheckShownOrganization::class)->name('renew');
+        Route::post('/paiement', 'pay')->middleware(CheckShownOrganization::class)->name('pay');
+        Route::get('/pdf', 'pdf')->name('pdf'); // adresse signée
+        Route::get('/paiements/{payment}/recu', 'receipt')->whereUuid('payment')->name('receipt'); // adresse signée
+    });
     Route::get('/seminaires', [CardController::class, 'seminars'])->name('seminars.index');
 
     Route::view('/notifications', 'portail.app.notifications')->name('notifications');

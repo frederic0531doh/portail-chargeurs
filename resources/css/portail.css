@@ -16,4 +16,5 @@
 @import "./portail/pages/geolocalisation.css";
 @import "./portail/pages/fret.css";
 @import "./portail/pages/terrain.css";
+@import "./portail/pages/carte.css";
 /* … une feuille par écran pour les styles propres à la page */

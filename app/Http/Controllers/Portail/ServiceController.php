@@ -53,7 +53,7 @@ class ServiceController extends Controller
             'missing' => array_keys($provided, false, true),
             'audience' => $this->audience((string) $service->t('audience')),
             'faqs' => $service->faqs->filter(Catalog::isAnswered(...))->values(),
-            'documents' => $service->documents->filter($this->isAvailable(...)),
+            'documents' => $service->documents->filter(fn (Document $document) => $document->isDownloadable())->values(),
             'others' => $catalog->all()->where('category', $service->category)->whereNotIn('id', [$service->id]),
             'cover' => $this->cover($service),
             'visitor' => match (true) {
@@ -65,19 +65,15 @@ class ServiceController extends Controller
         ]);
     }
 
-    /** Téléchargement d'un document publié. Le fichier n'est jamais ouvert dans la page du portail. */
+    /**
+     * Ancienne adresse de téléchargement, gardée pour les liens déjà diffusés : le fichier est lu sur son disque
+     * (Document::download()). La fiche service lie désormais vers `documents.download`.
+     */
     public function document(Service $service, Document $document): StreamedResponse
     {
-        abort_unless($service->is_published && $document->is_published && $this->isAvailable($document), 404);
+        abort_unless($service->is_published && $document->service_id === $service->id && $document->isDownloadable(), 404);
 
-        $extension = pathinfo($document->path, PATHINFO_EXTENSION);
-
-        return Storage::disk('public')->download($document->path, rtrim(Str::slug($document->t('title')).'.'.$extension, '.'));
-    }
-
-    private function isAvailable(Document $document): bool
-    {
-        return filled($document->path) && Storage::disk('public')->exists($document->path);
+        return $document->download();
     }
 
     /**

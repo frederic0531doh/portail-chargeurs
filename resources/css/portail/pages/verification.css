@@ -1,4 +1,4 @@
-/* Contrôle d'un DUT par son QR code : lisible en plein soleil sur un téléphone. Aucune maquette : fond des pages d'accès. */
+/* Contrôle d'un DUT ou d'une carte du chargeur par son QR code : lisible en plein soleil sur un téléphone. Aucune maquette : fond des pages d'accès. */
 .vd{min-height:100vh;padding:0 16px 32px;background:#061A33;color:#1F2A37}
 .vd-bar{max-width:680px;min-height:0;padding:16px 0;flex-wrap:nowrap;gap:12px}
 .vd-bar .pt-brand{min-width:0;gap:10px}

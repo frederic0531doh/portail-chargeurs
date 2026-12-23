@@ -41,8 +41,8 @@ class HomeController extends Controller
             'tabs' => $this->tabs($services),
             'shortNames' => self::SHORT_NAMES,
             'quickLinks' => array_intersect(self::QUICK_LINKS, $catalog->pluck('slug')->all()),
-            // Les plus récents d'abord ; sans date de début, la date de création fait foi.
-            'notices' => Notice::current()->orderByRaw('coalesce(starts_at, created_at) desc')->orderBy('id')->limit(self::MAX_NOTICES)->get(),
+            // Les plus récents d'abord, selon la date affichée (Notice::displayedAt()).
+            'notices' => Notice::current()->latestFirst()->limit(self::MAX_NOTICES)->get(),
         ]);
     }
 

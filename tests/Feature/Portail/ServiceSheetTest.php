@@ -172,7 +172,7 @@ test('seuls les documents publiés et présents sont proposés au téléchargeme
     $empty = $service->documents()->whereNull('path')->first();
     $url = fn (Document $document, string $slug = 'bsc') => FICHES."{$slug}/documents/{$document->uuid}";
 
-    $html = $this->get(FICHES.'bsc')->assertSee('Guide prêt / 2026')->assertSee('href="'.$url($ready).'"', false)
+    $html = $this->get(FICHES.'bsc')->assertSee('Guide prêt / 2026')->assertSee('href="http://localhost/documents/'.$ready->uuid.'"', false)
         ->assertDontSee('Guide masqué')->assertDontSee('Guide perdu')->assertDontSee('Procédure d’obtention')
         ->assertDontSee('Aucun document disponible')->getContent();
     expect(substr_count($html, 'sv-doc"'))->toBe(1)->and($html)->toContain('ep-chip--tint">PDF<');
@@ -183,6 +183,21 @@ test('seuls les documents publiés et présents sont proposés au téléchargeme
     }
     $service->update(['is_published' => false]);
     $this->get($url($ready))->assertNotFound();
+});
+
+test('un document déposé depuis l’administration (disque privé) apparaît sur la fiche une fois publié', function () {
+    Storage::fake('private');
+    $service = Service::firstWhere('slug', 'dut');
+    $published = Document::factory()->for($service)->stored()->create(['title_fr' => 'Guide du DUT déposé']);
+    $draft = Document::factory()->for($service)->stored()->unpublished()->create(['title_fr' => 'Guide en préparation']);
+
+    $this->get(FICHES.'dut')->assertOk()
+        ->assertSee('Guide du DUT déposé')->assertSee('href="'.route('documents.download', $published).'"', false)
+        ->assertDontSee('Guide en préparation')->assertDontSee(route('documents.download', $draft));
+
+    $this->get(route('documents.download', $published))->assertOk()->assertDownload('guide-du-dut-depose.pdf');
+    $this->get(FICHES."dut/documents/{$published->uuid}")->assertOk(); // ancienne adresse, lue sur le bon disque
+    $this->get(FICHES."dut/documents/{$draft->uuid}")->assertNotFound();
 });
 
 test('le bouton dépend du visiteur', function () {

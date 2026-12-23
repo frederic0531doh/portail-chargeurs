@@ -157,7 +157,7 @@
                     {{-- Un avis avec un texte se déplie sur place. --}}
                     @php
                         $hasBody = filled($notice->t('body'));
-                        $date = $notice->starts_at ?? $notice->created_at;
+                        $date = $notice->displayedAt();
                     @endphp
                     <{{ $hasBody ? 'details' : 'div' }} class="hm-notice rv">
                         <{{ $hasBody ? 'summary' : 'div' }} class="ep-row">

@@ -78,6 +78,16 @@ test('seuls les avis publiés et en cours sont affichés, le plus récent d’ab
         ->assertDontSee('Avis périmé')->assertDontSee('Avis futur')->assertDontSee('Avis non publié');
 });
 
+test('les avis suivent la date affichée : début de validité, sinon première publication', function () {
+    $this->travelTo('2026-12-19 12:00:00');
+    Notice::factory()->create(['title_fr' => 'Avis publié hier', 'published_at' => '2026-12-18 09:00:00', 'created_at' => '2026-11-01 09:00:00']);
+    Notice::factory()->create(['title_fr' => 'Avis du 10', 'starts_at' => '2026-12-10 08:00:00', 'published_at' => '2026-12-17 08:00:00']);
+    Notice::factory()->create(['title_fr' => 'Avis créé tôt', 'created_at' => '2026-12-05 08:00:00']);
+
+    $this->get('http://localhost/')
+        ->assertSeeInOrder(['Avis publié hier', '18 déc. 2026', 'Avis du 10', '10 déc. 2026', 'Avis créé tôt', '5 déc. 2026']);
+});
+
 test('en anglais, les contenus non traduits restent en français avec lang="fr"', function () {
     Service::where('slug', 'dut')->update(['title_en' => 'DUT online — translated', 'summary_en' => 'Translated summary']);
     Notice::factory()->create(['title_fr' => 'Avis sans traduction']);

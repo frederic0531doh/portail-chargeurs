@@ -1,0 +1,37 @@
+/* Carte du chargeur (App-CarteChargeur.dc.html) : styles en ligne de la maquette regroupés en classes. */
+.cc-top{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+
+/* Visuel de la carte */
+.ep-dark.cc-card{flex:1 1 420px;min-width:0;min-height:280px;padding:30px;justify-content:space-between;box-shadow:0 30px 60px rgba(6,26,51,.25)}
+.cc-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.cc-logo{height:48px;width:auto}
+.ep-dark .cc-eyebrow{color:#FFA765}
+.cc-card-body{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.cc-id{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cc-name{font-family:Jost,sans-serif;font-weight:700;font-size:28px;line-height:32px;overflow-wrap:anywhere}
+.cc-number{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:20px;letter-spacing:.14em;color:#D5DEEA;overflow-wrap:anywhere}
+.cc-meta{font-size:13.5px;color:#BDC8DC}
+.cc-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.cc-days{font-size:13px;font-weight:600;color:#FFFFFF}
+.cc-qr{flex:none;width:120px;height:120px;padding:8px;border-radius:12px;background:#FFFFFF;box-sizing:border-box}
+.cc-qr--empty{display:inline-flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-size:12.5px;line-height:17px;font-weight:600;color:#4A4C4E;background:rgba(255,255,255,.88)}
+.cc-stripes{display:flex;gap:6px;height:4px}
+.cc-stripes span{width:40px;border-radius:4px;background:#F27E2F}
+.cc-stripes span:nth-child(2){background:#FFFFFF}
+.cc-stripes span:nth-child(3){background:#46A24B}
+.cc-card--muted .cc-qr,.cc-card--muted .cc-number{opacity:.6}
+
+/* Statut de la carte */
+.ep-card.cc-status{flex:1 1 320px;min-width:0;padding:28px;gap:14px;scroll-margin-top:20px}
+.cc-status-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cc-status-head .ep-h3{margin:0}
+.cc-status p{margin:0}
+.cc-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:14px}
+.cc-dl dt{color:#4A4C4E}
+.cc-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.cc-actions{margin-top:auto}
+
+@media (max-width:640px){
+  .ep-dark.cc-card{padding:24px}
+  .cc-name{font-size:24px;line-height:28px}
+}
