@@ -1,11 +1,12 @@
 {{--
     Onglets de statut d'une file. `statuses` : cas de l'enum, dans l'ordre voulu ; `counts` : valeur => nombre ;
     `current` : valeur active, ou null pour « Tous ». Paramètre d'URL : ?statut=.
-    Libellé de l'onglet : `tabLabel()` du cas s'il existe, sinon `label()`.
+    Libellé de l'onglet : `tabLabel()` du cas s'il existe, sinon `label()`. `total` : nombre de « Tous », s'il n'est pas
+    la somme des onglets (onglet hors de « Tous », comme les publications retirées).
 --}}
-@props(['statuses', 'counts' => [], 'current' => null, 'param' => 'statut', 'all' => true])
+@props(['statuses', 'counts' => [], 'current' => null, 'param' => 'statut', 'all' => true, 'total' => null])
 @php
-    $tabs = $all ? [['value' => null, 'label' => 'Tous', 'count' => array_sum($counts)]] : [];
+    $tabs = $all ? [['value' => null, 'label' => 'Tous', 'count' => $total ?? array_sum($counts)]] : [];
     foreach ($statuses as $status) {
         $tabs[] = ['value' => $status->value, 'label' => method_exists($status, 'tabLabel') ? $status->tabLabel() : $status->label(), 'count' => $counts[$status->value] ?? 0];
     }

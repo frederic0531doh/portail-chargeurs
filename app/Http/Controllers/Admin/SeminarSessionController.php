@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Seminar\CancelSeminarSession;
 use App\Actions\Seminar\CreateSeminarSession;
+use App\Actions\Seminar\DeleteSeminarSession;
 use App\Actions\Seminar\ExportSeminarRegistrations;
 use App\Actions\Seminar\PublishSeminarSession;
 use App\Actions\Seminar\RecordSeminarAttendance;
@@ -92,6 +93,8 @@ class SeminarSessionController extends Controller
             'counts' => $counts,
             'taken' => $session->activeRegistrations()->count(),
             'registrations' => $registrations,
+            // Brouillon créé par erreur : jamais publié, non annulé, sans aucune inscription (DeleteSeminarSession contrôle).
+            'deletable' => ! $session->is_published && ! $session->isCancelled() && array_sum($counts) === 0 && $request->user()->can('delete', $session),
             'canRecordAttendance' => $session->hasStarted() && ! $session->isCancelled() && $request->user()->can('recordAttendance', $session),
             'actions' => $this->actions($session, (int) (($counts[SeminarRegistrationStatus::Pending->value] ?? 0) + ($counts[SeminarRegistrationStatus::Confirmed->value] ?? 0))),
             'events' => ActivityLog::query()->with('user')->whereMorphedTo('subject', $session)
@@ -158,6 +161,18 @@ class SeminarSessionController extends Controller
                 default => $count.' participants marqués présents. Leurs attestations sont en préparation.',
             };
         }, back: true);
+    }
+
+    /** Refus `seminar.session_published`, `seminar.session_cancelled` et `seminar.session_has_registrations` : retour à la fiche. */
+    public function destroy(Request $request, SeminarSession $session, DeleteSeminarSession $action): RedirectResponse
+    {
+        try {
+            $action->handle($session, $request->user());
+        } catch (PortailException $e) {
+            return redirect()->route('admin.seminars.show', $session)->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('admin.seminars.index')->with('success', 'Brouillon « '.$session->title_fr.' » supprimé.');
     }
 
     /** CSV en flux, écrit par l'action (journal sans contenu). */

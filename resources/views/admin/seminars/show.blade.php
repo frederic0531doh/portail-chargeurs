@@ -199,6 +199,16 @@
             <x-admin.action-panel :actions="$actions" title="Décisions"
                 :empty="$session->isCancelled() ? 'Session annulée : plus aucune décision possible.' : 'Aucune décision possible pour cette session avec vos droits.'" />
 
+            @if ($deletable)
+                <x-admin.panel title="Brouillon">
+                    <p class="text-sm text-base-content/70">Session jamais publiée et sans inscription : vous pouvez la supprimer si elle a été créée par erreur.</p>
+                    <button type="button" class="btn btn-ghost text-error self-start" data-dialog-open="supprimer-session" aria-haspopup="dialog"><x-admin.icon name="trash" class="size-4" />Supprimer le brouillon</button>
+                    <x-admin.confirm-modal id="supprimer-session" title="Supprimer « {{ $session->title_fr }} » ?" :action="route('admin.seminars.destroy', $session)" method="delete"
+                        submit="Supprimer le brouillon" style="error" dismiss="Ne pas supprimer"
+                        warning="La session disparaît de la liste des séminaires. Une session publiée ne se supprime pas : elle se retire du calendrier ou s’annule." />
+                </x-admin.panel>
+            @endif
+
             <x-admin.panel title="Inscriptions">
                 <dl class="grid grid-cols-2 gap-3">
                     @foreach (SeminarRegistrationStatus::cases() as $case)

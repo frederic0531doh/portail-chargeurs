@@ -5,7 +5,6 @@ namespace App\Support\Admin;
 use App\Enums\FieldRequestStatus;
 use App\Enums\FieldRequestType;
 use App\Enums\SeminarRegistrationStatus;
-use App\Enums\TicketStatus;
 use App\Enums\VerificationStatus;
 use App\Models\BscRequest;
 use App\Models\FieldRequest;
@@ -54,7 +53,7 @@ class QueueCounts
             AdminModule::Transit->value => (int) ($field[FieldRequestType::Transit->value] ?? 0),
             AdminModule::Escort->value => (int) ($field[FieldRequestType::Escort->value] ?? 0),
             AdminModule::Seminars->value => SeminarRegistration::query()->where('status', SeminarRegistrationStatus::Pending)->count(),
-            AdminModule::Tickets->value => Ticket::query()->whereIn('status', [TicketStatus::Received, TicketStatus::InProgress])->count(),
+            AdminModule::Tickets->value => Ticket::query()->open()->count(),
         ];
     }
 }

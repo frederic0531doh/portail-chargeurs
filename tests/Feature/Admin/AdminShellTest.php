@@ -79,9 +79,9 @@ test('les badges comptent les dossiers à traiter, selon le rôle', function () 
 });
 
 test('un module non livré est « à venir » et sans lien', function () {
-    expect(AdminModule::Payments->url())->toBeNull();
-    $html = $this->actingAs(confirmedAgent(StaffRole::Finance))->get('/admin')->assertSee('à venir')->getContent();
-    expect($html)->not->toContain('href="'.url('/admin/paiements'));
+    expect(AdminModule::Settings->url())->toBeNull();
+    $html = $this->actingAs(confirmedAgent(StaffRole::SuperAdmin))->get('/admin')->assertSee('à venir')->getContent();
+    expect($html)->not->toContain('href="'.url('/admin/parametres'));
 });
 
 test('le tableau de bord ne donne que les chiffres du rôle', function () {

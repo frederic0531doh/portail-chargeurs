@@ -12,6 +12,7 @@ enum PublicationEvent: string
     case FileReplaced = 'observatory_publication.file_replaced';
     case Published = 'observatory_publication.published';
     case Unpublished = 'observatory_publication.unpublished';
+    case Restored = 'observatory_publication.restored';
 
     public const FIELDS = [
         'kind' => 'type', 'title_fr' => 'titre (français)', 'title_en' => 'titre (anglais)',
@@ -26,6 +27,7 @@ enum PublicationEvent: string
             self::FileReplaced => 'Fichier remplacé',
             self::Published => 'Publication publiée',
             self::Unpublished => 'Publication retirée de la publication',
+            self::Restored => 'Publication rétablie, non publiée',
         };
     }
 
@@ -45,6 +47,7 @@ enum PublicationEvent: string
             ! empty($changes['fields']) ? 'Champs modifiés : '.collect($changes['fields'])->map(fn ($field) => self::FIELDS[$field] ?? $field)->join(', ') : null,
             array_key_exists('kind', $changes['after'] ?? []) ? 'Type : '.$kind($changes['before']['kind'] ?? null).' → '.$kind($changes['after']['kind']) : null,
             array_key_exists('is_public', $changes['after'] ?? []) ? 'Visibilité : '.$visibility($changes['before']['is_public'] ?? false).' → '.$visibility($changes['after']['is_public']) : null,
+            $this === self::Restored && ($changes['was_published'] ?? false) ? 'Elle était publiée avant son retrait' : null,
             $this === self::FileReplaced ? $size($changes['before'] ?? null).' → '.$size($changes['after'] ?? null) : null,
         ]));
     }

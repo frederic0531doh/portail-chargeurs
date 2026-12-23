@@ -21,9 +21,11 @@ use App\Http\Controllers\Admin\FreightStatisticsController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\IndicatorController;
 use App\Http\Controllers\Admin\NoticeController;
+use App\Http\Controllers\Admin\NotificationBroadcastController;
 use App\Http\Controllers\Admin\ObservatoryPublicationController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\ParkingController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SeminarRegistrationController;
 use App\Http\Controllers\Admin\SeminarSessionController;
@@ -35,6 +37,7 @@ use App\Http\Controllers\Admin\ServiceStepController;
 use App\Http\Controllers\Admin\ShipperCardController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TelemetryClientController;
+use App\Http\Controllers\Admin\TicketController;
 use App\Http\Controllers\Admin\WarehouseLotController;
 use App\Http\Middleware\Admin\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\Admin\ReturnToAgentAfterPassword;
@@ -47,10 +50,13 @@ use App\Models\FreightCapacity;
 use App\Models\FreightOffer;
 use App\Models\Indicator;
 use App\Models\Notice;
+use App\Models\NotificationBroadcast;
 use App\Models\ObservatoryPublication;
+use App\Models\Payment;
 use App\Models\SeminarSession;
 use App\Models\Service;
 use App\Models\ShipperCard;
+use App\Models\Ticket;
 use App\Models\Vehicle;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Support\Facades\Route;
@@ -343,6 +349,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::get('/', [SeminarSessionController::class, 'show'])->name('show');
                     Route::get('/modifier', [SeminarSessionController::class, 'edit'])->middleware('can:update,session')->name('edit');
                     Route::put('/', [SeminarSessionController::class, 'update'])->middleware('can:update,session')->name('update');
+                    Route::delete('/', [SeminarSessionController::class, 'destroy'])->middleware('can:delete,session')->name('destroy');
                     Route::post('/publication', [SeminarSessionController::class, 'publish'])->middleware('can:publish,session')->name('publish');
                     Route::post('/depublication', [SeminarSessionController::class, 'unpublish'])->middleware('can:publish,session')->name('unpublish');
                     Route::post('/annulation', [SeminarSessionController::class, 'cancel'])->middleware('can:cancel,session')->name('cancel');
@@ -364,6 +371,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::get('/', [ObservatoryPublicationController::class, 'index'])->name('index');
                     Route::get('/publications/nouvelle', [ObservatoryPublicationController::class, 'create'])->middleware('can:create,'.ObservatoryPublication::class)->name('publications.create');
                     Route::post('/publications', [ObservatoryPublicationController::class, 'store'])->middleware('can:create,'.ObservatoryPublication::class)->name('publications.store');
+
+                    // Publication retirée (`deleted_at`) : rétablie non publiée.
+                    Route::post('/publications/{publication}/retablissement', [ObservatoryPublicationController::class, 'restore'])->whereUuid('publication')
+                        ->withTrashed()->middleware('can:restore,publication')->name('publications.restore');
 
                     Route::prefix('publications/{publication}')->name('publications.')->whereUuid('publication')->group(function () {
                         Route::get('/', [ObservatoryPublicationController::class, 'show'])->name('show');
@@ -387,6 +398,43 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::get('/{indicator}/modifier', [IndicatorController::class, 'edit'])->whereUuid('indicator')->middleware('can:update,indicator')->name('edit');
                     Route::put('/{indicator}', [IndicatorController::class, 'update'])->whereUuid('indicator')->middleware('can:update,indicator')->name('update');
                     Route::delete('/{indicator}', [IndicatorController::class, 'destroy'])->whereUuid('indicator')->middleware('can:delete,indicator')->name('destroy');
+                });
+            });
+
+            // Assistance : tickets des chargeurs et des invités, fil complet avec les notes internes (App\Actions\Ticket).
+            Route::prefix('tickets')->name('tickets.')->middleware(['can:admin.tickets', Authorize::using('viewAny', Ticket::class)])->group(function () {
+                Route::get('/', [TicketController::class, 'index'])->name('index');
+
+                // Lien de l'e-mail TicketToHandle : admin/tickets/{uuid}.
+                Route::prefix('{ticket}')->whereUuid('ticket')->group(function () {
+                    Route::get('/', [TicketController::class, 'show'])->name('show');
+                    Route::get('/piece-jointe', [TicketController::class, 'attachment'])->name('attachment');
+                    Route::get('/messages/{message}/piece-jointe', [TicketController::class, 'messageAttachment'])->whereUuid('message')->name('messages.attachment');
+                    Route::post('/prise-en-charge', [TicketController::class, 'take'])->name('take');
+                    Route::post('/attribution', [TicketController::class, 'assign'])->name('assign');
+                    Route::post('/reponse', [TicketController::class, 'answer'])->name('answer');
+                    Route::post('/note', [TicketController::class, 'note'])->name('note');
+                    Route::post('/resolution', [TicketController::class, 'resolve'])->name('resolve');
+                });
+            });
+
+            // Notifications : envois ciblés de l'OIC en push et par e-mail, et leur historique (SendNotificationBroadcast).
+            Route::prefix('notifications')->name('notifications.')->middleware(['can:admin.notifications', Authorize::using('viewAny', NotificationBroadcast::class)])->group(function () {
+                Route::get('/', [NotificationBroadcastController::class, 'index'])->name('index');
+                Route::post('/', [NotificationBroadcastController::class, 'store'])->middleware('can:create,'.NotificationBroadcast::class)->name('store');
+                Route::get('/{broadcast}', [NotificationBroadcastController::class, 'show'])->whereUuid('broadcast')->middleware('can:view,broadcast')->name('show');
+            });
+
+            // Paiements : transactions, journal du prestataire, reçus, remboursements enregistrés, export comptable.
+            Route::prefix('paiements')->name('payments.')->middleware(['can:admin.payments', Authorize::using('viewAny', Payment::class)])->group(function () {
+                Route::get('/', [PaymentController::class, 'index'])->name('index');
+                Route::get('/export', [PaymentController::class, 'export'])->middleware('can:export,'.Payment::class)->name('export');
+
+                // Lien de l'e-mail PaymentNeedsRegularization : admin/paiements/{uuid}.
+                Route::prefix('{payment}')->whereUuid('payment')->group(function () {
+                    Route::get('/', [PaymentController::class, 'show'])->middleware('can:view,payment')->name('show');
+                    Route::get('/recu', [PaymentController::class, 'receipt'])->name('receipt');
+                    Route::post('/remboursement', [PaymentController::class, 'refund'])->name('refund');
                 });
             });
 

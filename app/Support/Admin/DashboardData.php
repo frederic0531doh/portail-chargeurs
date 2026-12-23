@@ -6,7 +6,6 @@ use App\Actions\Bsc\AssignBscRequest;
 use App\Enums\FieldRequestStatus;
 use App\Enums\FieldRequestType;
 use App\Enums\FreightOfferStatus;
-use App\Enums\TicketStatus;
 use App\Models\ConvoyEvent;
 use App\Models\FieldRequest;
 use App\Models\FreightOffer;
@@ -78,8 +77,7 @@ class DashboardData
         }
 
         if (AdminModule::Tickets->allows($user)) {
-            $records = $records->concat(Ticket::query()->with('organization')->where('assigned_to', $user->getKey())
-                ->whereIn('status', [TicketStatus::Received, TicketStatus::InProgress])
+            $records = $records->concat(Ticket::query()->with('organization')->where('assigned_to', $user->getKey())->open()
                 ->oldest()->limit($limit)->get());
         }
 

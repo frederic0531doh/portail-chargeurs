@@ -6,6 +6,7 @@ use App\Actions\Observatory\CreatePublication;
 use App\Actions\Observatory\DeletePublication;
 use App\Actions\Observatory\PublishPublication;
 use App\Actions\Observatory\ReplacePublicationFile;
+use App\Actions\Observatory\RestorePublication;
 use App\Actions\Observatory\UnpublishPublication;
 use App\Actions\Observatory\UpdatePublication;
 use App\Enums\PublicationKind;
@@ -44,6 +45,7 @@ class ObservatoryPublicationController extends Controller
             ->when($term !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->whereRaw("title_fr like ? escape '!'", ["%{$term}%"])
                 ->orWhereRaw("title_en like ? escape '!'", ["%{$term}%"])))
+            ->when($state === PublicationState::Withdrawn, fn (Builder $query) => $query->orderByDesc('deleted_at'))
             ->orderByRaw('published_at is null desc')->orderByDesc('published_at')->orderByDesc('id')
             ->paginate(self::PER_PAGE)->withQueryString();
 
@@ -140,5 +142,15 @@ class ObservatoryPublicationController extends Controller
         $action->handle($publication, $request->user());
 
         return redirect()->route('admin.observatory.index')->with('success', 'Publication « '.$publication->title_fr.' » supprimée.');
+    }
+
+    /** Publication retirée (liée avec `withTrashed()`), rétablie **non publiée** : l'éditeur la republie explicitement. */
+    public function restore(Request $request, ObservatoryPublication $publication, RestorePublication $action): RedirectResponse
+    {
+        $restored = $action->handle($publication, $request->user());
+
+        return redirect()->route('admin.observatory.publications.show', $publication)->with($restored ? 'success' : 'info', $restored
+            ? 'Publication « '.$publication->title_fr.' » rétablie, non publiée : elle n’est proposée à personne tant que vous ne la publiez pas de nouveau.'
+            : 'Aucune modification : la publication n’était pas retirée.');
     }
 }

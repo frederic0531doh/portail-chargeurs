@@ -34,6 +34,13 @@
                 <div class="border-b border-base-300 py-2 text-sm">
                     <p class="font-medium">{{ $notification->data['title'] ?? 'Notification' }}</p>
                     <p>{{ $notification->data['body'] ?? '' }}</p>
+                    @php($uuid = is_string($notification->data['uuid'] ?? null) && \Illuminate\Support\Str::isUuid($notification->data['uuid']) ? $notification->data['uuid'] : null)
+                    @php($link = $uuid === null ? null : match ($notification->data['type'] ?? null) {
+                        'ticket' => Route::has('admin.tickets.show') && auth()->user()->can('admin.tickets') ? route('admin.tickets.show', $uuid) : null,
+                        'payment' => Route::has('admin.payments.show') && auth()->user()->can('admin.payments') ? route('admin.payments.show', $uuid) : null,
+                        default => null,
+                    })
+                    @if ($link)<a class="link link-primary" href="{{ $link }}">Ouvrir {{ $notification->data['reference'] ?? 'le dossier' }}</a>@endif
                     <p class="text-base-content/70">{{ \App\Support\DisplayDate::format($notification->created_at, 'DD/MM/YYYY HH:mm') }}</p>
                 </div>
             @empty

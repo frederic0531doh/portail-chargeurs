@@ -9,6 +9,7 @@ use App\Models\FieldRequest;
 use App\Models\FreightCapacity;
 use App\Models\FreightOffer;
 use App\Models\ShipperCard;
+use App\Models\Ticket;
 use Illuminate\Database\Eloquent\Model;
 
 /** Fiche d'un dossier dans l'administration, ou null tant que son module n'est pas livré. */
@@ -24,6 +25,7 @@ final class RecordUrl
             $record instanceof Convoy => route('admin.convoys.show', $record),
             $record instanceof FieldRequest => route('admin.field.show', $record),
             $record instanceof ShipperCard => route('admin.cards.show', $record),
+            $record instanceof Ticket => route('admin.tickets.show', $record),
             default => null,
         };
     }
