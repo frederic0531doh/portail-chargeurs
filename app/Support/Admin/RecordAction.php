@@ -83,6 +83,9 @@ final readonly class RecordAction
      * @param  string  $reasonHint  destinataire du motif, affiché à côté du champ
      * @param  string|null  $form  vue des champs propres à cette action, ajoutés dans la modale ; elle reçoit `action` et `formData`
      * @param  array<string, mixed>  $formData
+     * @param  array<string, string>  $fields  champs cachés envoyés avec la décision
+     * @param  array<int, mixed>|null  $arguments  arguments de la permission, si ce n'est pas le dossier lui-même
+     *                                             (`[ShipperCard::class, $organization]`)
      */
     public static function permitted(
         string $key,
@@ -96,8 +99,15 @@ final readonly class RecordAction
         string $reasonHint = 'communiqué au chargeur',
         ?string $form = null,
         array $formData = [],
+        ?string $reasonHelp = null,
+        ?string $warning = null,
+        array $fields = [],
+        string $dismiss = 'Annuler',
+        int $reasonMax = 2000,
+        ?array $arguments = null,
     ): self {
-        return new self($key, $label, $url, $style, $reason, $confirm, Gate::allows($ability, $record), $reasonHint, form: $form, formData: $formData);
+        return new self($key, $label, $url, $style, $reason, $confirm, Gate::allows($ability, $arguments ?? $record), $reasonHint, $reasonHelp, $warning,
+            $fields, $form, $formData, $dismiss, $reasonMax);
     }
 
     public function needsDialog(): bool

@@ -19,10 +19,14 @@ use App\Http\Controllers\Admin\FreightCapacityController;
 use App\Http\Controllers\Admin\FreightOfferController;
 use App\Http\Controllers\Admin\FreightStatisticsController;
 use App\Http\Controllers\Admin\InboxController;
+use App\Http\Controllers\Admin\IndicatorController;
 use App\Http\Controllers\Admin\NoticeController;
+use App\Http\Controllers\Admin\ObservatoryPublicationController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\ParkingController;
 use App\Http\Controllers\Admin\SearchController;
+use App\Http\Controllers\Admin\SeminarRegistrationController;
+use App\Http\Controllers\Admin\SeminarSessionController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\ServiceDocumentController;
 use App\Http\Controllers\Admin\ServiceFaqController;
@@ -41,7 +45,10 @@ use App\Models\DutDocument;
 use App\Models\FieldRequest;
 use App\Models\FreightCapacity;
 use App\Models\FreightOffer;
+use App\Models\Indicator;
 use App\Models\Notice;
+use App\Models\ObservatoryPublication;
+use App\Models\SeminarSession;
 use App\Models\Service;
 use App\Models\ShipperCard;
 use App\Models\Vehicle;
@@ -93,9 +100,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 });
             });
 
-            // Cartes du chargeur : émission, renouvellement, suspension, réactivation et PDF (App\Actions\ShipperCard).
+            // Cartes du chargeur : émission (en ligne ou au guichet), refus, renouvellement, clôture d'un renouvellement,
+            // suspension, réactivation et PDF (App\Actions\ShipperCard).
             Route::prefix('cartes')->name('cards.')->middleware(['can:admin.cards', Authorize::using('viewAny', ShipperCard::class)])->group(function () {
                 Route::get('/', [ShipperCardController::class, 'index'])->name('index');
+                Route::post('/guichet', [ShipperCardController::class, 'counter'])->name('counter');
 
                 Route::prefix('{card}')->whereUuid('card')->group(function () {
                     Route::get('/', [ShipperCardController::class, 'show'])->name('show');
@@ -105,6 +114,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::post('/renouvellement', [ShipperCardController::class, 'renew'])->name('renew');
                     Route::post('/suspension', [ShipperCardController::class, 'suspend'])->name('suspend');
                     Route::post('/reactivation', [ShipperCardController::class, 'reactivate'])->name('reactivate');
+                    Route::post('/refus', [ShipperCardController::class, 'refuse'])->name('refuse');
+                    Route::post('/cloture-renouvellement', [ShipperCardController::class, 'closeRenewal'])->name('close-renewal');
                 });
             });
 
@@ -319,6 +330,63 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::post('/publication', [DocumentController::class, 'publish'])->middleware('can:publish,document')->name('publish');
                     Route::post('/depublication', [DocumentController::class, 'unpublish'])->middleware('can:publish,document')->name('unpublish');
                     Route::delete('/', [DocumentController::class, 'destroy'])->middleware('can:delete,document')->name('destroy');
+                });
+            });
+
+            // Séminaires de formation : sessions, inscriptions, présence, attestations et export CSV (App\Actions\Seminar).
+            Route::prefix('seminaires')->name('seminars.')->middleware(['can:admin.seminars', Authorize::using('viewAny', SeminarSession::class)])->group(function () {
+                Route::get('/', [SeminarSessionController::class, 'index'])->name('index');
+                Route::get('/nouvelle', [SeminarSessionController::class, 'create'])->middleware('can:create,'.SeminarSession::class)->name('create');
+                Route::post('/', [SeminarSessionController::class, 'store'])->middleware('can:create,'.SeminarSession::class)->name('store');
+
+                Route::prefix('{session}')->whereUuid('session')->group(function () {
+                    Route::get('/', [SeminarSessionController::class, 'show'])->name('show');
+                    Route::get('/modifier', [SeminarSessionController::class, 'edit'])->middleware('can:update,session')->name('edit');
+                    Route::put('/', [SeminarSessionController::class, 'update'])->middleware('can:update,session')->name('update');
+                    Route::post('/publication', [SeminarSessionController::class, 'publish'])->middleware('can:publish,session')->name('publish');
+                    Route::post('/depublication', [SeminarSessionController::class, 'unpublish'])->middleware('can:publish,session')->name('unpublish');
+                    Route::post('/annulation', [SeminarSessionController::class, 'cancel'])->middleware('can:cancel,session')->name('cancel');
+                    Route::post('/presence', [SeminarSessionController::class, 'recordAttendance'])->middleware('can:recordAttendance,session')->name('attendance');
+                    Route::get('/export', [SeminarSessionController::class, 'export'])->middleware('can:export,session')->name('export');
+
+                    Route::prefix('inscriptions/{registration}')->name('registrations.')->whereUuid('registration')->scopeBindings()->group(function () {
+                        Route::post('/confirmation', [SeminarRegistrationController::class, 'confirm'])->middleware('can:confirm,registration')->name('confirm');
+                        Route::post('/refus', [SeminarRegistrationController::class, 'refuse'])->middleware('can:refuse,registration')->name('refuse');
+                        Route::post('/attestation', [SeminarRegistrationController::class, 'regenerateCertificate'])->middleware('can:regenerateCertificate,registration')->name('certificate.regenerate');
+                        Route::get('/attestation', [SeminarRegistrationController::class, 'certificate'])->name('certificate');
+                    });
+                });
+            });
+
+            // Observatoire des Transports et de la Logistique : publications PDF et indicateurs (App\Actions\Observatory).
+            Route::prefix('observatoire')->name('observatory.')->middleware('can:admin.observatory')->group(function () {
+                Route::middleware(Authorize::using('viewAny', ObservatoryPublication::class))->group(function () {
+                    Route::get('/', [ObservatoryPublicationController::class, 'index'])->name('index');
+                    Route::get('/publications/nouvelle', [ObservatoryPublicationController::class, 'create'])->middleware('can:create,'.ObservatoryPublication::class)->name('publications.create');
+                    Route::post('/publications', [ObservatoryPublicationController::class, 'store'])->middleware('can:create,'.ObservatoryPublication::class)->name('publications.store');
+
+                    Route::prefix('publications/{publication}')->name('publications.')->whereUuid('publication')->group(function () {
+                        Route::get('/', [ObservatoryPublicationController::class, 'show'])->name('show');
+                        Route::get('/fichier', [ObservatoryPublicationController::class, 'download'])->middleware('can:view,publication')->name('download');
+                        Route::get('/modifier', [ObservatoryPublicationController::class, 'edit'])->middleware('can:update,publication')->name('edit');
+                        Route::put('/', [ObservatoryPublicationController::class, 'update'])->middleware('can:update,publication')->name('update');
+                        Route::put('/fichier', [ObservatoryPublicationController::class, 'replaceFile'])->middleware('can:update,publication')->name('file');
+                        Route::post('/publication', [ObservatoryPublicationController::class, 'publish'])->middleware('can:publish,publication')->name('publish');
+                        Route::post('/depublication', [ObservatoryPublicationController::class, 'unpublish'])->middleware('can:publish,publication')->name('unpublish');
+                        Route::delete('/', [ObservatoryPublicationController::class, 'destroy'])->middleware('can:delete,publication')->name('destroy');
+                    });
+                });
+
+                Route::prefix('indicateurs')->name('indicators.')->middleware(Authorize::using('viewAny', Indicator::class))->group(function () {
+                    Route::get('/', [IndicatorController::class, 'index'])->name('index');
+                    Route::get('/nouveau', [IndicatorController::class, 'create'])->middleware('can:create,'.Indicator::class)->name('create');
+                    Route::post('/', [IndicatorController::class, 'store'])->middleware('can:create,'.Indicator::class)->name('store');
+                    Route::get('/import', [IndicatorController::class, 'import'])->middleware('can:import,'.Indicator::class)->name('import');
+                    Route::post('/import', [IndicatorController::class, 'preview'])->middleware('can:import,'.Indicator::class)->name('preview');
+                    Route::post('/import/enregistrement', [IndicatorController::class, 'apply'])->middleware('can:import,'.Indicator::class)->name('apply');
+                    Route::get('/{indicator}/modifier', [IndicatorController::class, 'edit'])->whereUuid('indicator')->middleware('can:update,indicator')->name('edit');
+                    Route::put('/{indicator}', [IndicatorController::class, 'update'])->whereUuid('indicator')->middleware('can:update,indicator')->name('update');
+                    Route::delete('/{indicator}', [IndicatorController::class, 'destroy'])->whereUuid('indicator')->middleware('can:delete,indicator')->name('destroy');
                 });
             });
 

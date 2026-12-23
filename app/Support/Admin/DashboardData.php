@@ -36,7 +36,8 @@ class DashboardData
             [AdminModule::Tickets, 'Tickets ouverts', 'reçus ou en cours'],
         ] as [$module, $label, $hint]) {
             if ($module->allows($user)) {
-                $stats[] = ['label' => $label, 'value' => (int) $this->queues->for($module), 'hint' => $hint, 'icon' => $module->icon(), 'url' => $module->url()];
+                $stats[] = ['label' => $label, 'value' => (int) $this->queues->for($module), 'hint' => $hint, 'icon' => $module->icon(), 'url' => $module === AdminModule::Seminars && $module->url()
+                    ? route('admin.seminars.index', ['statut' => SeminarQueue::ToConfirm->value]) : $module->url()];
             }
         }
 
