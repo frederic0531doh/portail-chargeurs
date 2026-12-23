@@ -179,7 +179,11 @@
                             @foreach ($service->documents as $document)
                                 <tr class="align-top">
                                     <td class="min-w-48 break-words">
-                                        @include('admin.services.partials.text', ['text' => $document->title_fr])
+                                        @can('viewAny', App\Models\Document::class)
+                                            <a class="link link-hover font-semibold" href="{{ route('admin.documents.show', $document) }}">@include('admin.services.partials.text', ['text' => $document->title_fr])</a>
+                                        @else
+                                            @include('admin.services.partials.text', ['text' => $document->title_fr])
+                                        @endcan
                                         @if (filled($document->title_en))
                                             <span class="block text-sm text-base-content/70" lang="en">{{ $document->title_en }}</span>
                                         @endif

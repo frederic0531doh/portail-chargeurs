@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ConvoyAlertController;
 use App\Http\Controllers\Admin\ConvoyController;
 use App\Http\Controllers\Admin\ConvoyVehicleController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\DutController;
 use App\Http\Controllers\Admin\EscortMissionController;
 use App\Http\Controllers\Admin\FieldRequestController;
@@ -34,6 +35,7 @@ use App\Http\Middleware\Admin\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\Admin\ReturnToAgentAfterPassword;
 use App\Models\ApiClient;
 use App\Models\Convoy;
+use App\Models\Document;
 use App\Models\DutDocument;
 use App\Models\FieldRequest;
 use App\Models\FreightCapacity;
@@ -282,6 +284,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::post('/depublication', [NoticeController::class, 'unpublish'])->middleware('can:publish,notice')->name('unpublish');
                     Route::delete('/', [NoticeController::class, 'destroy'])->middleware('can:delete,notice')->name('destroy');
                     Route::post('/envoi-push', [NoticeController::class, 'sendPush'])->middleware('can:sendPush,notice')->name('push');
+                });
+            });
+
+            // Documents à télécharger : procédures, guides, formulaires, textes (App\Actions\Document), déposés non publiés.
+            Route::prefix('documents')->name('documents.')->middleware('can:admin.documents')->group(function () {
+                Route::get('/', [DocumentController::class, 'index'])->middleware('can:viewAny,'.Document::class)->name('index');
+                Route::get('/nouveau', [DocumentController::class, 'create'])->middleware('can:create,'.Document::class)->name('create');
+                Route::post('/', [DocumentController::class, 'store'])->middleware('can:create,'.Document::class)->name('store');
+
+                Route::prefix('{document}')->whereUuid('document')->group(function () {
+                    Route::get('/', [DocumentController::class, 'show'])->middleware('can:viewAny,'.Document::class)->name('show');
+                    Route::get('/fichier', [DocumentController::class, 'download'])->middleware('can:viewAny,'.Document::class)->name('download');
+                    Route::get('/modifier', [DocumentController::class, 'edit'])->middleware('can:update,document')->name('edit');
+                    Route::put('/', [DocumentController::class, 'update'])->middleware('can:update,document')->name('update');
+                    Route::put('/fichier', [DocumentController::class, 'replaceFile'])->middleware('can:update,document')->name('file');
+                    Route::post('/publication', [DocumentController::class, 'publish'])->middleware('can:publish,document')->name('publish');
+                    Route::post('/depublication', [DocumentController::class, 'unpublish'])->middleware('can:publish,document')->name('unpublish');
+                    Route::delete('/', [DocumentController::class, 'destroy'])->middleware('can:delete,document')->name('destroy');
                 });
             });
 

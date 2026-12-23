@@ -59,6 +59,17 @@ window.addEventListener('pageshow', () => document.querySelectorAll('form[data-s
   form.querySelector('[aria-busy]')?.removeAttribute('aria-busy');
 }));
 
+// Fichier plus gros que la taille acceptée (data-max-bytes) : refusé avant l'envoi, que le serveur viderait sans
+// explication. Le formulaire ne part pas tant que le fichier n'est pas remplacé ; le serveur refait le contrôle.
+document.addEventListener('change', (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.dataset.maxBytes) return;
+  const tooLarge = [...(input.files ?? [])].some((file) => file.size > Number(input.dataset.maxBytes));
+  input.setCustomValidity(tooLarge ? input.dataset.tooLarge : '');
+  input.setAttribute('aria-invalid', tooLarge ? 'true' : 'false');
+  if (tooLarge) input.reportValidity();
+});
+
 // Modale dont le motif a été refusé par le serveur : elle se rouvre avec son message.
 document.querySelector('dialog[data-dialog-auto]')?.showModal();
 
