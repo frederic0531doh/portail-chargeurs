@@ -189,4 +189,26 @@ return [
         'reminder' => ['title' => 'Rappel : votre formation approche', 'body' => 'La session « :title » commence le :date (:city). Inscription :reference.', 'participant' => 'Rappel : la session « :title » commence le :date (:city).'],
         'certificate_ready' => ['title' => 'Attestation disponible', 'body' => 'L’attestation de participation à « :title » (inscription :reference) est disponible dans votre espace.', 'participant' => 'Votre attestation de participation à « :title » est disponible : demandez-la à la structure qui vous a inscrit.'],
     ],
+
+    'ticket' => [
+        'open' => 'Voir le ticket',
+        'open_admin' => 'Ouvrir l’administration',
+        'follow' => 'Suivre mon ticket',
+        'link_validity' => 'Ce lien personnel est valable :days jours. Ne le transmettez pas.',
+        'answer_intro' => 'Réponse de l’assistance :',
+        'opened' => ['title' => 'Ticket :reference reçu', 'body' => 'Votre demande « :subject » est enregistrée sous la référence :reference. L’assistance de l’OIC vous répondra.'],
+        'answered' => ['title' => 'Réponse à votre ticket :reference', 'body' => 'L’assistance de l’OIC a répondu à votre demande « :subject ».'],
+        'in_progress' => ['title' => 'Ticket :reference pris en charge', 'body' => 'Votre demande « :subject » est prise en charge par l’assistance de l’OIC.'],
+        'resolved' => ['title' => 'Ticket :reference résolu', 'body' => 'L’assistance de l’OIC considère votre demande « :subject » comme résolue. Répondez si ce n’est pas le cas : le ticket sera rouvert.'],
+        'auto_closed' => ['title' => 'Ticket :reference clôturé', 'body' => 'Sans réponse de votre part, le ticket « :subject » est clôturé. Ouvrez un nouveau ticket au besoin.'],
+        'staff_opened' => ['title' => 'Nouveau ticket :reference', 'body' => 'Un ticket « :subject » vient d’être ouvert.'],
+        'staff_replied' => ['title' => 'Réponse du demandeur, ticket :reference', 'body' => 'Le demandeur a répondu sur le ticket « :subject ».'],
+        'staff_assigned' => ['title' => 'Ticket :reference confié', 'body' => 'Le ticket « :subject » vous est confié.'],
+    ],
+
+    'payment_refund' => [
+        'title' => 'Paiement remboursé',
+        'body' => 'L’OIC a enregistré le remboursement de :amount pour le dossier :reference.',
+        'transfer' => 'Référence du virement : :transfer',
+    ],
 ];

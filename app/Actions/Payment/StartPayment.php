@@ -9,6 +9,7 @@ use App\Models\Contracts\Payable;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Payment\PaymentGateway;
+use App\Support\Payment\PaymentRefunds;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +43,10 @@ class StartPayment
 
         if ($payable->hasConfirmedPayment()) {
             throw ActionRefused::because('payment.already_paid');
+        }
+
+        if (PaymentRefunds::blocks($payable)) {
+            throw ActionRefused::because('payment.refunded');
         }
 
         $amount = $payable->amountDue();

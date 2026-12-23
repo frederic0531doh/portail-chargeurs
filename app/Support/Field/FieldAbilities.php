@@ -5,6 +5,7 @@ namespace App\Support\Field;
 use App\Enums\FieldRequestStatus;
 use App\Models\FieldRequest;
 use App\Models\User;
+use App\Support\Payment\PaymentRefunds;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -24,7 +25,7 @@ final class FieldAbilities
             'can_cancel' => $request->status->canTransitionTo(FieldRequestStatus::Cancelled)
                 && ($request->status === FieldRequestStatus::Draft || (! $request->isPastDue() && ! $request->isPaid()))
                 && $gate->allows('cancel', $request),
-            'can_pay' => $request->amountDue() !== null && ! $request->isPaid() && $gate->allows('pay', $request),
+            'can_pay' => $request->amountDue() !== null && ! $request->isPaid() && ! PaymentRefunds::blocks($request) && $gate->allows('pay', $request),
         ];
     }
 }

@@ -12,6 +12,7 @@ use App\Models\ActivityLog;
 use App\Models\Contracts\Payable;
 use App\Models\Payment;
 use App\Services\Payment\PaymentEvent;
+use App\Support\Payment\PaymentRefunds;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +64,11 @@ class RecordPaymentEvent
 
         if ($payable->hasConfirmedPayment()) {
             throw ActionRefused::because('payment.already_paid');
+        }
+
+        // Dossier remboursé par l'OIC : il ne se paie plus ; l'argent annoncé est à régulariser.
+        if (PaymentRefunds::blocks($payable)) {
+            throw ActionRefused::because('payment.refunded');
         }
 
         $due = $payable->amountDue();

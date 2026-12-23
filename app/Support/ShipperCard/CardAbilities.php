@@ -6,6 +6,7 @@ use App\Actions\ShipperCard\RequestShipperCardRenewal;
 use App\Models\Organization;
 use App\Models\ShipperCard;
 use App\Models\User;
+use App\Support\Payment\PaymentRefunds;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -21,7 +22,7 @@ final class CardAbilities
 
         return [
             'can_request_renewal' => self::canRequestRenewal($user, $card),
-            'can_pay' => $card->amountDue() !== null && ! $card->hasConfirmedPayment() && $gate->allows('pay', $card),
+            'can_pay' => $card->amountDue() !== null && ! $card->hasConfirmedPayment() && ! PaymentRefunds::blocks($card) && $gate->allows('pay', $card),
             'can_download_pdf' => $card->hasDocument() && $gate->allows('view', $card),
         ];
     }

@@ -353,3 +353,21 @@ Points d'accès ouverts : `/seminars…` et `/observatory…`. Ajouts compatible
 | `code` ajouté | Statut |
 | --- | --- |
 | `seminar_registration.invalid_transition`, `seminar.registration_closed`, `seminar.full`, `seminar.already_registered`, `seminar.cancellation_closed`, `seminar.no_certificate`, `seminar.certificate_pending` | 409 |
+
+## Précisions du module Assistance (2026-12-23)
+
+Points d'accès ouverts : `POST /tickets` (jeton facultatif), `GET /tickets`, `GET /tickets/{uuid}`, `POST /tickets/{uuid}/messages`. Ajouts compatibles : `POST /tickets/{uuid}/close`, téléchargement signé des pièces jointes, `payment.status` = `refunded` déjà prévu, code `payment.refunded`. Règles : `domaine.md`, « Règles de l'assistance ».
+
+- **`POST /tickets`** : en-tête `Idempotency-Key` obligatoire. **Sans jeton** (invité) : `{ name, email, phone?, service?, subject, body }` ; `name` et `email` obligatoires ; pas de pièce jointe. **Avec un jeton de chargeur** (e-mail vérifié, membre d'une structure ; `X-Organization` contrôlé) : `{ service?, subject, body }` en JSON, ou en `multipart/form-data` avec `attachment` (PDF, JPEG, PNG, 5 Mo) ; nom, e-mail et téléphone viennent du compte, la structure est la structure active. Un jeton invalide donne `401`, un e-mail non vérifié `403` `auth.unverified`. `201` et le ticket. `422` par champ, `422` `ticket.rejected`, `429` `ticket.too_many` (`retry_after`). Pour un invité, la réponse ne contient que `uuid`, `reference`, `status`, `status_label`, `created_at` : le suivi se fait par le lien reçu par e-mail.
+- **Ticket** (ressource) : `uuid`, `reference`, `organization` (`null` ou `uuid`, `legal_name`), `service` (`null` ou `slug`, `title`), `subject`, `body`, `status`, `status_label`, `status_color`, `requester` (`name`, `is_me`), `is_assigned` (un agent suit le ticket ; son nom n'est pas communiqué), `attachment` (`null` ou `name`, `mime_type`, `size`, `download_url` signée 15 minutes), `messages_count` (messages visibles), `last_message_at`, `actions` (`can_reply`, `can_close`), `resolved_at`, `closed_at`, `created_at`, `updated_at`. Le détail ajoute `messages` : `uuid`, `body`, `from_requester`, `author` (nom du demandeur, ou « Assistance OIC » pour un agent : le nom des agents n'est pas communiqué, à confirmer par l'OIC), `attachment`, `created_at`. **Les notes internes n'apparaissent jamais**, ni dans `messages`, ni dans `messages_count`.
+- **`GET /tickets`** : tickets de la structure active (`X-Organization` contrôlé), `filter[status]` (valeurs séparées par des virgules), `filter[q]` (référence ou sujet), tri `created_at` ou `updated_at` (défaut `-updated_at`), pagination `?page=`. **`GET /tickets/{uuid}`** : `404` hors de ses structures.
+- **`POST /tickets/{uuid}/messages`** : `{ body }`, `attachment` facultatif en `multipart/form-data`, en-tête `Idempotency-Key` obligatoire. `201` et le ticket à jour. Rouvre un ticket `resolved`. `409` `ticket.closed`.
+- **`POST /tickets/{uuid}/close`** : sans corps ; `200` et le ticket `closed`. `409` `ticket.invalid_transition` s'il est déjà clos.
+- **Push** : `type=ticket`, `uuid`, `event` (`opened`, `answered`, `in_progress`, `resolved`, `closed`).
+- **Paiements** : un paiement remboursé par l'OIC a `status` = `refunded` ; son dossier ne se paie plus en ligne (`actions.can_pay` faux, `409` `payment.refunded`). Push `type=payment`, `event=refunded`. Envois ciblés de l'OIC : push `type=broadcast`, `uuid`.
+
+| `code` ajouté | Statut |
+| --- | --- |
+| `ticket.invalid_transition`, `ticket.closed`, `payment.refunded` | 409 |
+| `ticket.rejected` | 422 |
+| `ticket.too_many` (avec `retry_after`) | 429 |

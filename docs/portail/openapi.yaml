@@ -33,7 +33,7 @@ components:
       description: >-
         Structure affichée par l'application. Si elle n'est plus active, réponse 409 organization.not_active.
         Contrôlé sur /dashboard, /search, /organization…, GET et POST /bsc, /dut, /convoys et /vehicles, et sur les listes,
-        créations et propositions de /freight, et sur GET et POST /field-requests.
+        créations et propositions de /freight, sur GET et POST /field-requests, et sur GET /tickets et POST /tickets avec un jeton.
       schema: { type: string, format: uuid }
   schemas:
     Error:
@@ -516,6 +516,59 @@ components:
         token: { type: string }
         user: { type: object }
         organization: { type: object }
+    TicketAttachment:
+      type: [object, 'null']
+      properties:
+        name: { type: string }
+        mime_type: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        size: { type: integer }
+        download_url: { type: string, description: "Adresse signée, valable 15 minutes, à appeler avec le jeton" }
+    Ticket:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        reference: { type: string, example: TCK-2027-00001 }
+        organization: { type: [object, 'null'], properties: { uuid: { type: string, format: uuid }, legal_name: { type: string } } }
+        service: { type: [object, 'null'], properties: { slug: { type: string }, title: { type: string } } }
+        subject: { type: string }
+        body: { type: string }
+        status: { type: string, enum: [received, in_progress, resolved, closed] }
+        status_label: { type: string }
+        status_color: { type: string }
+        requester: { type: object, properties: { name: { type: string }, is_me: { type: boolean } } }
+        is_assigned: { type: boolean, description: "Un agent suit le ticket ; son nom n'est pas communiqué" }
+        attachment: { $ref: '#/components/schemas/TicketAttachment' }
+        messages_count: { type: integer, description: "Messages visibles ; les notes internes ne sont jamais comptées ni montrées" }
+        last_message_at: { type: [string, 'null'], format: date-time }
+        actions: { type: object, properties: { can_reply: { type: boolean }, can_close: { type: boolean } } }
+        resolved_at: { type: [string, 'null'], format: date-time }
+        closed_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    TicketDetail:
+      allOf:
+        - $ref: '#/components/schemas/Ticket'
+        - type: object
+          properties:
+            messages:
+              type: array
+              items:
+                type: object
+                properties:
+                  uuid: { type: string, format: uuid }
+                  body: { type: string }
+                  from_requester: { type: boolean }
+                  author: { type: object, properties: { name: { type: string, description: "Demandeur, ou « Assistance OIC »" } } }
+                  attachment: { $ref: '#/components/schemas/TicketAttachment' }
+                  created_at: { type: string, format: date-time }
+    GuestTicket:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        reference: { type: string }
+        status: { type: string, enum: [received] }
+        status_label: { type: string }
+        created_at: { type: string, format: date-time }
 paths:
   /auth/login:
     post:
@@ -1633,3 +1686,85 @@ paths:
                 app_version: { type: string, example: 1.0.0 }
       responses:
         '204': { description: Enregistré }
+  /tickets:
+    post:
+      security: [{}, { bearerAuth: [] }]
+      summary: Ouvrir un ticket — sans jeton (invité, nom et e-mail obligatoires) ou avec un jeton de chargeur (structure active)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject, body]
+              properties:
+                name: { type: string, maxLength: 255, description: "Invité seulement, obligatoire" }
+                email: { type: string, format: email, maxLength: 255, description: "Invité seulement, obligatoire" }
+                phone: { type: [string, 'null'], maxLength: 30, description: "Invité seulement" }
+                service: { type: [string, 'null'], description: "Slug d'un service publié" }
+                subject: { type: string, maxLength: 150 }
+                body: { type: string, maxLength: 5000 }
+          multipart/form-data:
+            schema:
+              type: object
+              required: [subject, body]
+              properties:
+                service: { type: string }
+                subject: { type: string }
+                body: { type: string }
+                attachment: { type: string, format: binary, description: "Chargeur seulement : PDF, JPEG ou PNG, 5 Mo" }
+      responses:
+        '201': { description: "Invité : GuestTicket ; chargeur : TicketDetail", content: { application/json: { schema: { type: object, properties: { data: { oneOf: [{ $ref: '#/components/schemas/GuestTicket' }, { $ref: '#/components/schemas/TicketDetail' }] } } } } } }
+        '401': { description: "Jeton envoyé mais invalide", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '403': { description: "auth.unverified", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "validation.failed, ticket.rejected", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { description: "ticket.too_many (retry_after)", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    get:
+      summary: Tickets de la structure active
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[status]', in: query, description: "Valeurs séparées par des virgules", schema: { type: string } }
+        - { name: 'filter[q]', in: query, description: "Référence ou sujet", schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, '-created_at', updated_at, '-updated_at'], default: '-updated_at' } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Ticket' } }, links: { type: object }, meta: { type: object } } } } } }
+  /tickets/{uuid}:
+    get:
+      summary: Un ticket et ses messages visibles (jamais de note interne)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Ticket", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/TicketDetail' } } } } } }
+        '404': { description: "Hors de ses structures", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /tickets/{uuid}/messages:
+    post:
+      summary: Répondre (rouvre un ticket résolu)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [body], properties: { body: { type: string, maxLength: 5000 } } }
+          multipart/form-data:
+            schema: { type: object, required: [body], properties: { body: { type: string }, attachment: { type: string, format: binary } } }
+      responses:
+        '201': { description: "Ticket à jour", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/TicketDetail' } } } } } }
+        '404': { description: "Hors de ses structures", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "ticket.closed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "validation.failed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /tickets/{uuid}/close:
+    post:
+      summary: Clore le ticket (définitif)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Ticket clos", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/TicketDetail' } } } } } }
+        '404': { description: "Hors de ses structures", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "ticket.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }

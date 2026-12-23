@@ -48,6 +48,12 @@ class SeminarSessionPolicy
         return $this->officer($user);
     }
 
+    /** Supprimer une session créée par erreur (jamais publiée, sans inscription : contrôlé par l'action). */
+    public function delete(User $user, ?SeminarSession $session = null): bool
+    {
+        return $this->officer($user);
+    }
+
     /** Saisir la présence des participants. */
     public function recordAttendance(User $user, ?SeminarSession $session = null): bool
     {

@@ -89,6 +89,7 @@ class AppServiceProvider extends ServiceProvider
             'indicator' => Models\Indicator::class,
             'payment' => Models\Payment::class,
             'ticket' => Models\Ticket::class,
+            'notification_broadcast' => Models\NotificationBroadcast::class,
             'api_client' => Models\ApiClient::class,
         ]);
 

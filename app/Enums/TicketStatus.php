@@ -5,7 +5,7 @@ namespace App\Enums;
 use App\Enums\Concerns\IsStatus;
 use App\Enums\Contracts\Status;
 
-/** Ticket d’assistance. */
+/** Ticket d’assistance (docs/portail/workflows.md, « Tickets »). `closed` est définitif. */
 enum TicketStatus: string implements Status
 {
     use IsStatus;
@@ -25,12 +25,17 @@ enum TicketStatus: string implements Status
         };
     }
 
+    public function isOpen(): bool
+    {
+        return $this !== self::Closed;
+    }
+
     public function transitions(): array
     {
         return match ($this) {
-            self::Received => [self::InProgress],
-            self::InProgress => [self::Resolved],
-            self::Resolved => [self::Closed],
+            self::Received => [self::InProgress, self::Resolved, self::Closed],
+            self::InProgress => [self::Resolved, self::Closed],
+            self::Resolved => [self::InProgress, self::Closed], // réponse du demandeur : ticket rouvert
             self::Closed => [],
         };
     }

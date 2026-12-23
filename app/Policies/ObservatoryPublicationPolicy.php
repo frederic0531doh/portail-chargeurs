@@ -47,4 +47,10 @@ class ObservatoryPublicationPolicy
     {
         return $user->hasStaffRole(StaffRole::Editor);
     }
+
+    /** Rétablir une publication retirée (elle revient non publiée). */
+    public function restore(User $user, ?ObservatoryPublication $publication = null): bool
+    {
+        return $user->hasStaffRole(StaffRole::Editor);
+    }
 }

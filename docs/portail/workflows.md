@@ -216,6 +216,7 @@ Session (sans colonne de statut) : créée non publiée ; `PublishSeminarSession
 | session : création, modification | `CreateSeminarSession`, `UpdateSeminarSession` | `create`, `update` (`SeminarSessionPolicy`) |
 | session : publication, retrait | `PublishSeminarSession`, `UnpublishSeminarSession` | `publish` |
 | session : annulation | `CancelSeminarSession` | `cancel` |
+| session : suppression (jamais publiée, sans inscription) | `DeleteSeminarSession` | `delete` |
 | (inscription) → `pending` | `RegisterSeminarParticipant` | `create` (`SeminarRegistrationPolicy`, structure) |
 | `pending` → `confirmed` | `ConfirmSeminarRegistration` (agent), `SeminarRegistration::paymentConfirmed()` (système) | `confirm` |
 | `pending` / `confirmed` → `cancelled` | `CancelSeminarRegistration` (chargeur), `RefuseSeminarRegistration` (agent, motif) | `cancel`, `refuse` |
@@ -230,6 +231,33 @@ Règles détaillées : `domaine.md`, « Règles des séminaires ».
 
 `pending ──webhook prestataire──▶ paid | failed` ; `paid ──A rembourser──▶ refunded`. Le webhook est signé et idempotent (`provider_reference` + `idempotency_key`) ; le reçu PDF est généré à `paid`. Un dossier n'a jamais deux paiements confirmés (`paid_key`). Un montant différent de celui du dossier est refusé et journalisé. Après un échec, le chargeur peut lancer un nouveau paiement.
 
+| Transition | Action (`App\Actions\Payment`) | Permission (`PaymentPolicy`) |
+| --- | --- | --- |
+| (création) → `pending` | `StartPayment` | `pay` (dossier) |
+| `pending` → `paid` / `failed` | `RecordPaymentEvent` (webhook) | système |
+| `pending` → `cancelled` | actions de correction du montant ou de clôture du dossier | système |
+| `paid` → `refunded` (motif, référence du virement ; sans appel au prestataire, à confirmer par l'OIC) | `RecordPaymentRefund` | `refund` (`finance`, `super_admin`) |
+| export comptable | `ExportPayments` | `export` |
+
+Un remboursement ne change pas le statut du dossier payé et ne rouvre rien : le dossier ne se paie plus en ligne (`payment.refunded`) et les décisions refusées jusque-là pour `payment.already_paid` redeviennent possibles par leurs propres actions. Règles : `domaine.md`, « Règles des paiements ».
+
 ## Tickets
 
-`received ──A prendre──▶ in_progress ──A résoudre──▶ resolved ──S 7 jours sans réponse / C──▶ closed`.
+```
+(ouverture C ou invité) ──▶ received ──A prendre / assigner / première réponse visible──▶ in_progress ──A résoudre──▶ resolved
+received ──A résoudre──▶ resolved
+resolved ──C ou invité répond──▶ in_progress
+received / in_progress / resolved ──C ou invité clôt──▶ closed
+resolved ──S 7 jours sans réponse du demandeur──▶ closed
+```
+
+| Transition | Action (`App\Actions\Ticket`) | Permission (`TicketPolicy`) |
+| --- | --- | --- |
+| (ouverture) → `received` | `OpenTicket` (chargeur), `OpenGuestTicket` (invité, protection contre les envois abusifs) | `create` (structure) ; aucune pour l'invité |
+| `received` → `in_progress` | `TakeTicket`, `AssignTicket`, `AnswerTicket` (première réponse visible) | `take`, `assign`, `answer` |
+| `received` / `in_progress` → `resolved` | `ResolveTicket` | `resolve` |
+| `resolved` → `in_progress` | `ReplyToTicket` (réponse du demandeur ; `asGuest()` par le lien signé) | `reply` |
+| → `closed` | `CloseTicket` (demandeur ; `asGuest()`), `CloseResolvedTickets` (commande `portail:close-tickets`, chaque jour à 6 h) | `close` ; système |
+| note interne (sans changement de statut) | `AddTicketNote` | `addNote` |
+
+`closed` est définitif : le demandeur ouvre un nouveau ticket. Règles : `domaine.md`, « Règles de l'assistance ».

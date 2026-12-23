@@ -172,6 +172,10 @@ return [
         'training' => 'Training',
         'alert' => 'Alert',
     ],
+    'broadcast_channel' => [
+        'push' => 'Push notification',
+        'mail' => 'Email',
+    ],
     'notice_push_target' => [
         'all' => 'All shippers',
         'profile' => 'A shipper profile',

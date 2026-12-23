@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\V1\SeminarRegistrationController;
 use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\ShipperCardController;
 use App\Http\Controllers\Api\V1\TelemetryController;
+use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\VehicleController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Middleware\Api\CheckAppVersion;
@@ -61,6 +62,9 @@ Route::name('api.v1.')->group(function () {
         Route::get('/publications/{publication}/download', 'download')->whereUuid('publication')->middleware('signed')->name('publications.download');
         Route::get('/indicators', 'indicators')->name('indicators');
     });
+
+    // Assistance : sans jeton, ticket d'invité ; avec un jeton de chargeur, au nom de la structure active.
+    Route::post('/tickets', [TicketController::class, 'store'])->middleware('idempotent')->name('tickets.store');
 
     // Machines : la signature du prestataire tient lieu d'authentification
     Route::post('/webhooks/payments/{provider}', PaymentWebhookController::class)->whereAlphaNumeric('provider')
@@ -272,6 +276,18 @@ Route::name('api.v1.')->group(function () {
                         Route::get('/certificate', 'certificate')->name('certificate');
                         Route::get('/certificate/download', 'downloadCertificate')->middleware('signed')->name('certificate.download');
                     });
+                });
+            });
+
+            Route::controller(TicketController::class)->prefix('tickets')->name('tickets.')->group(function () {
+                Route::get('/', 'index')->middleware('active.organization')->name('index');
+
+                Route::prefix('{ticket}')->whereUuid('ticket')->middleware('can:view,ticket')->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::post('/messages', 'reply')->middleware('idempotent')->name('messages.store');
+                    Route::post('/close', 'close')->name('close');
+                    Route::get('/attachment', 'attachment')->middleware('signed')->name('attachment');
+                    Route::get('/messages/{message}/attachment', 'messageAttachment')->whereUuid('message')->middleware('signed')->name('messages.attachment');
                 });
             });
 

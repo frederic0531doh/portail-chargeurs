@@ -172,6 +172,10 @@ return [
         'training' => 'Formation',
         'alert' => 'Alerte',
     ],
+    'broadcast_channel' => [
+        'push' => 'Notification push',
+        'mail' => 'E-mail',
+    ],
     'notice_push_target' => [
         'all' => 'Tous les chargeurs',
         'profile' => 'Un profil de chargeur',

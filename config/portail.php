@@ -89,6 +89,24 @@ return [
         'import_ttl_minutes' => 30, // durée de l'aperçu avant son enregistrement
     ],
 
+    /*
+    | Assistance (docs/portail/domaine.md, « Règles de l'assistance »). Seuils prudents, à confirmer par l'OIC ;
+    | délais cibles de réponse [à fournir].
+    */
+    'tickets' => [
+        'subject_max' => 150,
+        'body_max' => 5000,
+        'attachment_max_kb' => 5120, // pièce jointe d'un chargeur ou d'un agent (PDF, JPEG, PNG)
+        'per_user_per_hour' => 10, // ouvertures par compte de chargeur
+        'guest_per_ip_per_hour' => 5, // ouvertures par un invité, par adresse IP
+        'guest_per_email_per_day' => 3, // ouvertures par un invité, par adresse e-mail
+        'guest_min_seconds' => 3, // délai minimal entre l'affichage du formulaire et l'envoi
+        'guest_form_ttl_minutes' => 120, // au-delà, le formulaire est à recharger
+        'guest_replies_per_hour' => 10, // réponses d'un invité, par ticket
+        'guest_link_days' => 30, // validité du lien signé reçu par e-mail, renouvelé à chaque e-mail
+        'auto_close_days' => 7, // ticket résolu sans réponse du demandeur : fermé par portail:close-tickets
+    ],
+
     'organization' => [
         'max_documents' => 20, // pièces de vérification, par structure
         'max_document_kb' => 10240,

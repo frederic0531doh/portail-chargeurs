@@ -23,6 +23,7 @@ class Payment extends Model
             'status' => PaymentStatus::class,
             'amount_xof' => 'integer',
             'paid_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 
@@ -36,6 +37,16 @@ class Payment extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Agent `finance` qui a enregistré le remboursement.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function refunder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'refunded_by');
     }
 
     /** BSC, demande de terrain, carte du chargeur ou inscription à un séminaire. */

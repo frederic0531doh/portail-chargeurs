@@ -22,3 +22,6 @@ Schedule::command('portail:shipper-cards')->dailyAt('07:00')->timezone('Africa/A
 
 // Séminaires : rappel de la veille aux participants confirmés, chaque matin à Abidjan.
 Schedule::command('portail:seminar-reminders')->dailyAt('08:00')->timezone('Africa/Abidjan')->withoutOverlapping();
+
+// Assistance : tickets résolus sans réponse du demandeur depuis portail.tickets.auto_close_days, chaque matin à Abidjan.
+Schedule::command('portail:close-tickets')->dailyAt('06:00')->timezone('Africa/Abidjan')->withoutOverlapping();

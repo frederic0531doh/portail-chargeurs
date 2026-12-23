@@ -189,4 +189,26 @@ return [
         'reminder' => ['title' => 'Reminder: your training is coming up', 'body' => 'The session “:title” starts on :date (:city). Registration :reference.', 'participant' => 'Reminder: the session “:title” starts on :date (:city).'],
         'certificate_ready' => ['title' => 'Certificate available', 'body' => 'The attendance certificate for “:title” (registration :reference) is available in your account.', 'participant' => 'Your attendance certificate for “:title” is available: ask the organisation that registered you.'],
     ],
+
+    'ticket' => [
+        'open' => 'View the ticket',
+        'open_admin' => 'Open the administration',
+        'follow' => 'Follow my ticket',
+        'link_validity' => 'This personal link is valid for :days days. Do not share it.',
+        'answer_intro' => 'Support reply:',
+        'opened' => ['title' => 'Ticket :reference received', 'body' => 'Your request “:subject” is recorded under reference :reference. OIC support will reply to you.'],
+        'answered' => ['title' => 'Reply to your ticket :reference', 'body' => 'OIC support has replied to your request “:subject”.'],
+        'in_progress' => ['title' => 'Ticket :reference in progress', 'body' => 'Your request “:subject” is being handled by OIC support.'],
+        'resolved' => ['title' => 'Ticket :reference resolved', 'body' => 'OIC support considers your request “:subject” resolved. Reply if it is not: the ticket will be reopened.'],
+        'auto_closed' => ['title' => 'Ticket :reference closed', 'body' => 'Without a reply from you, the ticket “:subject” is closed. Open a new ticket if needed.'],
+        'staff_opened' => ['title' => 'New ticket :reference', 'body' => 'A ticket “:subject” has just been opened.'],
+        'staff_replied' => ['title' => 'Requester reply, ticket :reference', 'body' => 'The requester replied on ticket “:subject”.'],
+        'staff_assigned' => ['title' => 'Ticket :reference assigned', 'body' => 'The ticket “:subject” is assigned to you.'],
+    ],
+
+    'payment_refund' => [
+        'title' => 'Payment refunded',
+        'body' => 'The OIC has recorded the refund of :amount for file :reference.',
+        'transfer' => 'Transfer reference: :transfer',
+    ],
 ];

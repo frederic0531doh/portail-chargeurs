@@ -7,6 +7,7 @@ use App\Models\Organization;
 use App\Models\SeminarRegistration;
 use App\Models\SeminarSession;
 use App\Models\User;
+use App\Support\Payment\PaymentRefunds;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -24,7 +25,7 @@ final class RegistrationAbilities
             'can_cancel' => in_array($registration->status, CancelSeminarRegistration::FROM, true)
                 && ! CancelSeminarRegistration::pastDeadline($registration) && ! $registration->hasConfirmedPayment()
                 && $gate->allows('cancel', $registration),
-            'can_pay' => $registration->amountDue() !== null && ! $registration->hasConfirmedPayment() && $gate->allows('pay', $registration),
+            'can_pay' => $registration->amountDue() !== null && ! $registration->hasConfirmedPayment() && ! PaymentRefunds::blocks($registration) && $gate->allows('pay', $registration),
             'can_download_certificate' => $registration->hasCertificate() && $gate->allows('downloadCertificate', $registration),
         ];
     }
