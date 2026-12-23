@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\ServiceController;
+use App\Http\Controllers\Api\V1\ShipperCardController;
 use App\Http\Controllers\Api\V1\TelemetryController;
 use App\Http\Controllers\Api\V1\VehicleController;
 use App\Http\Controllers\Api\V1\VerificationController;
@@ -46,6 +47,7 @@ Route::name('api.v1.')->group(function () {
     Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
     Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
     Route::get('/verify/dut/{token}', [VerificationController::class, 'dut'])->whereAlphaNumeric('token')->name('verify.dut');
+    Route::get('/verify/card/{token}', [VerificationController::class, 'card'])->whereAlphaNumeric('token')->name('verify.card');
     Route::get('/parkings', [ParkingController::class, 'index'])->name('parkings.index');
     Route::get('/track/{token}', ConvoyTrackingController::class)->where('token', ConvoyShareLink::PATTERN)->name('track');
 
@@ -236,6 +238,14 @@ Route::name('api.v1.')->group(function () {
                     Route::post('/cancel', 'cancel')->name('cancel');
                     Route::get('/history', 'history')->name('history');
                 });
+            });
+
+            Route::controller(ShipperCardController::class)->prefix('shipper-card')->name('shipper-card.')->group(function () {
+                Route::get('/', 'show')->middleware('active.organization')->name('show');
+                Route::post('/', 'store')->middleware(['active.organization', 'idempotent'])->name('store');
+                Route::post('/renew', 'renew')->middleware(['active.organization', 'idempotent'])->name('renew');
+                Route::get('/pdf', 'pdf')->middleware('active.organization')->name('pdf');
+                Route::get('/{card}/pdf/download', 'downloadPdf')->whereUuid('card')->middleware(['can:view,card', 'signed'])->name('pdf.download');
             });
 
             Route::controller(PaymentController::class)->prefix('payments')->name('payments.')->group(function () {

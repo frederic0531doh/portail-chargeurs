@@ -40,7 +40,7 @@ class StartPayment
     {
         $payable = $payable->newQuery()->lockForUpdate()->findOrFail($payable->getKey());
 
-        if ($payable->payments()->where('status', PaymentStatus::Paid)->exists()) {
+        if ($payable->hasConfirmedPayment()) {
             throw ActionRefused::because('payment.already_paid');
         }
 

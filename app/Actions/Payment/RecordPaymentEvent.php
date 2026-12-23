@@ -61,7 +61,7 @@ class RecordPaymentEvent
             throw new InvalidTransition($payment, $payment->status, PaymentStatus::Paid);
         }
 
-        if ($payable->payments()->where('status', PaymentStatus::Paid)->exists()) {
+        if ($payable->hasConfirmedPayment()) {
             throw ActionRefused::because('payment.already_paid');
         }
 
@@ -73,7 +73,7 @@ class RecordPaymentEvent
 
         $payment->transitionTo(PaymentStatus::Paid, attributes: [
             'paid_at' => now(),
-            'paid_key' => $payment->payable_type.':'.$payment->payable_id, // contrainte d'unicité en base
+            'paid_key' => $payable->paidKey(), // contrainte d'unicité en base
         ]);
         $payable->paymentConfirmed($payment);
         PaymentConfirmed::dispatch($payment);

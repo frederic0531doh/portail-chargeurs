@@ -34,6 +34,10 @@ return [
         'maintenance' => ['enabled' => false, 'message_fr' => null, 'message_en' => null, 'retry_after' => 600],
         'long_stop_minutes' => 30, // à confirmer par l'OIC
         'gps_retention_days' => null, // [à fournir]
+        'shipper_card' => [
+            'fee_xof' => null, // [à fournir] tarif de la carte et de son renouvellement ; null : rien à payer en ligne
+            'validity_months' => null, // [à fournir] durée de validité ; null : échéance saisie par l'agent
+        ],
     ],
 
     'auth' => [
@@ -63,6 +67,12 @@ return [
     // l'OIC ; `upload_max_filesize` et `post_max_size` de PHP doivent la permettre.
     'documents' => [
         'max_kb' => 20480,
+    ],
+
+    // Carte du chargeur : seuils du contrat (docs/portail/api.md). Tarif et durée : `settings.shipper_card`.
+    'shipper_cards' => [
+        'expiring_days' => 60, // active → expiring
+        'reminder_days' => [60, 30, 7], // rappels au titulaire
     ],
 
     'organization' => [

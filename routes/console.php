@@ -16,3 +16,6 @@ Schedule::command('auth:clear-resets staff_activation')->daily();
 
 // Bourse de Fret : offres arrivées à leur date de clôture, camions dont la disponibilité est passée.
 Schedule::command('portail:expire-freight')->everyFiveMinutes()->withoutOverlapping();
+
+// Cartes du chargeur : échéances (J-60, échéance passée) et rappels J-60, J-30, J-7, chaque matin à Abidjan.
+Schedule::command('portail:shipper-cards')->dailyAt('07:00')->timezone('Africa/Abidjan')->withoutOverlapping();

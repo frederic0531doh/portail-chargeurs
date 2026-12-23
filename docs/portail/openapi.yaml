@@ -144,6 +144,49 @@ components:
         trailer_plate: { type: [string, 'null'] }
         origin: { type: [string, 'null'] }
         destination: { type: [string, 'null'] }
+    ShipperCard:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        number: { type: [string, 'null'], description: "Saisi par l'OIC à l'émission ; format [à fournir]" }
+        organization: { type: object, properties: { uuid: { type: string, format: uuid }, legal_name: { type: string } } }
+        status: { type: string, enum: [pending, active, expiring, expired, suspended] }
+        status_label: { type: string }
+        status_color: { type: string }
+        issued_at: { type: [string, 'null'], format: date-time }
+        expires_at: { type: [string, 'null'], format: date-time, description: "Fin du jour d'échéance, heure d'Abidjan" }
+        days_left: { type: [integer, 'null'], description: "Jours avant l'échéance (négatif après)" }
+        is_valid: { type: boolean }
+        request:
+          type: [object, 'null']
+          description: Demande ou renouvellement en cours
+          properties:
+            kind: { type: string, enum: [first, renewal] }
+            requested_at: { type: string, format: date-time }
+            amount_xof: { type: [integer, 'null'], description: "null : rien à payer en ligne" }
+            is_paid: { type: boolean }
+        suspension_reason: { type: [string, 'null'] }
+        verification_url: { type: [string, 'null'], description: "Contenu du QR code ; null avant l'émission" }
+        payment: { type: [object, 'null'], description: "Dernier paiement de la demande en cours (ressource Payment)" }
+        actions:
+          type: object
+          properties:
+            can_request_renewal: { type: boolean }
+            can_pay: { type: boolean }
+            can_download_pdf: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ShipperCardVerification:
+      type: object
+      properties:
+        number: { type: [string, 'null'] }
+        organization_name: { type: [string, 'null'] }
+        status: { type: string, enum: [active, expiring, expired, suspended] }
+        status_label: { type: string }
+        status_color: { type: string }
+        is_valid: { type: boolean }
+        issued_at: { type: [string, 'null'], format: date-time }
+        expires_at: { type: [string, 'null'], format: date-time }
     Convoy:
       type: object
       properties:
@@ -608,6 +651,66 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/DutVerification' }
         '404': { description: "Jeton inconnu", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /verify/card/{token}:
+    get:
+      security: []
+      summary: Vérifier une carte du chargeur par son QR code
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Numéro, structure, statut et validité ; aucune donnée personnelle
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/ShipperCardVerification' }
+        '404': { description: "Jeton inconnu", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /shipper-card:
+    get:
+      summary: Carte du chargeur de la structure active
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+      responses:
+        '200':
+          description: "data : carte ou null ; meta : can_request, fee_xof et validity_months (null : [à fournir])"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { oneOf: [{ $ref: '#/components/schemas/ShipperCard' }, { type: 'null' }] }
+                  meta: { type: object, properties: { can_request: { type: boolean }, fee_xof: { type: [integer, 'null'] }, validity_months: { type: [integer, 'null'] } } }
+    post:
+      summary: Demander la carte (titulaire ou gestionnaire, structure vérifiée)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ActiveOrganization'
+      responses:
+        '201': { description: "Carte en attente", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/ShipperCard' } } } } } }
+        '403': { description: "Rôle insuffisant ou structure non vérifiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "shipper_card.already_exists", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /shipper-card/renew:
+    post:
+      summary: Demander le renouvellement (conclu par l'OIC, après paiement si un tarif est connu)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ActiveOrganization'
+      responses:
+        '200': { description: "Carte, request.kind = renewal", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/ShipperCard' } } } } } }
+        '403': { description: "Rôle insuffisant ou structure non vérifiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: "Aucune carte", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "shipper_card.invalid_transition ou shipper_card.renewal_pending", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /shipper-card/pdf:
+    get:
+      summary: Adresse signée du PDF (15 minutes)
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+      responses:
+        '200': { description: "download_url, expires_at" }
+        '404': { description: "Aucune carte", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "shipper_card.no_document ou shipper_card.pdf_pending (retry_after)", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /vehicles:
     get:
       summary: Véhicules de la structure active

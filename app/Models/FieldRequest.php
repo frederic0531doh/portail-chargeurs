@@ -8,6 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Models\Concerns\HasReference;
 use App\Models\Concerns\HasStatus;
 use App\Models\Concerns\HasUuid;
+use App\Models\Concerns\PaidOnce;
 use App\Models\Contracts\Payable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['client_uuid', 'type', 'requested_for', 'details'])]
 class FieldRequest extends Model implements Payable
 {
-    use HasFactory, HasReference, HasStatus, HasUuid, SoftDeletes;
+    use HasFactory, HasReference, HasStatus, HasUuid, PaidOnce, SoftDeletes;
 
     /** Envoyées et pas encore closes : confiables à un agent. */
     public const OPEN = [FieldRequestStatus::Submitted, FieldRequestStatus::InReview, FieldRequestStatus::Confirmed];

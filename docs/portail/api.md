@@ -77,7 +77,7 @@ API REST JSON consommée par l'**application mobile** (iOS et Android) des charg
 | Bourse de Fret | `GET /freight/offers` (place de marché, filtres origine, destination, marchandise, date) · `GET /freight/offers/mine` · `POST /freight/offers` · `GET/PATCH /freight/offers/{uuid}` · `POST /freight/offers/{uuid}/publish` · `POST /freight/offers/{uuid}/cancel` · `GET /freight/offers/{uuid}/proposals` · `POST /freight/offers/{uuid}/proposals` (transporteur) · `POST /freight/proposals/{uuid}/accept` · `POST /freight/proposals/{uuid}/withdraw` · `GET/POST /freight/capacities` |
 | Convois | `GET /convoys` (filtre statut) · `POST /convoys` · `GET /convoys/{uuid}` (véhicules, points de passage, événements) · `GET /convoys/{uuid}/positions?since=` · `POST /convoys/{uuid}/share` (lien de suivi temporaire) · `GET/POST /vehicles` |
 | Services de terrain | `GET /field-requests?filter[type]=escort` · `POST /field-requests` (`type` + `details`) · `GET/PATCH /field-requests/{uuid}` · `POST /field-requests/{uuid}/submit` · `POST /field-requests/{uuid}/cancel` |
-| Carte du chargeur | `GET /shipper-card` · `POST /shipper-card/renew` · `GET /shipper-card/pdf` |
+| Carte du chargeur | `GET /shipper-card` · `POST /shipper-card` (demande) · `POST /shipper-card/renew` · `GET /shipper-card/pdf` (détail : « Précisions du module Carte du chargeur ») |
 | SYSANEV | `GET /sysanev/link` (URL d'accès authentifiée) · `GET /sysanev/simulations` (si SYSANEV expose une API) |
 | Séminaires | `POST /seminars/{uuid}/registrations` · `GET /seminars/registrations` · `DELETE /seminars/registrations/{uuid}` |
 | Paiements | `POST /payments` (`payable_type`, `payable_uuid`) → `{ payment, checkout_url }` · `GET /payments/{uuid}` · `GET /payments/{uuid}/receipt` |
@@ -309,3 +309,20 @@ Points d'accès ouverts : `/field-requests…` et `/parkings`. Ajouts compatible
 | `code` ajouté | Statut |
 | --- | --- |
 | `field_request.invalid_transition`, `field_request.not_editable`, `field_request.past_due`, `field_request.started` | 409 |
+
+## Précisions du module Carte du chargeur (2026-12-23)
+
+Points d'accès ouverts : `/shipper-card…` et `/verify/card/{token}`. Ajouts compatibles : `POST /shipper-card` (première demande), `payable_type` = `shipper_card` dans `POST /payments`. Règles : `domaine.md`, « Règles de la carte du chargeur ».
+
+- **`GET /shipper-card`** (structure active, `X-Organization` contrôlé) → `{ data: carte | null, meta: { can_request, fee_xof, validity_months } }`. `fee_xof` et `validity_months` sont `null` tant que l'OIC ne les a pas fournis.
+- **Carte** : `uuid`, `number` (`null` avant l'émission), `organization` (`uuid`, `legal_name`), `status`, `status_label`, `status_color`, `issued_at`, `expires_at`, `days_left` (jours d'Abidjan avant l'échéance, négatif après, `null` avant l'émission), `is_valid`, `request` (`null`, ou `kind` = `first` | `renewal`, `requested_at`, `amount_xof` — `null` : rien à payer en ligne —, `is_paid`), `suspension_reason`, `verification_url` (contenu du QR code, `null` avant l'émission), `payment` (dernier paiement de la demande en cours, ou `null`), `actions` (`can_request_renewal`, `can_pay`, `can_download_pdf`), `created_at`, `updated_at`.
+- **`POST /shipper-card`** : en-tête `Idempotency-Key` obligatoire, sans corps ; titulaire ou gestionnaire, structure vérifiée. `201` et la carte `pending`. `409` `shipper_card.already_exists` si la structure a déjà une carte.
+- **`POST /shipper-card/renew`** : en-tête `Idempotency-Key` obligatoire, sans corps ; mêmes droits. `200` et la carte (statut inchangé, `request.kind` = `renewal`). `404` sans carte, `409` `shipper_card.invalid_transition` (carte en attente ou suspendue), `409` `shipper_card.renewal_pending`. Le renouvellement est conclu par l'OIC.
+- **Paiement** : `POST /payments` avec `payable_type` = `shipper_card` et `payable_uuid` = `uuid` de la carte, quand `actions.can_pay` est vrai.
+- **`GET /shipper-card/pdf`** → `{ data: { download_url, expires_at } }`. `404` sans carte, `409` `shipper_card.no_document` (carte en attente, suspendue ou expirée), `409` `shipper_card.pdf_pending` (`retry_after`) tant que le document se prépare.
+- **`GET /verify/card/{token}`** (sans jeton d'accès) → `{ data: { number, organization_name, status, status_label, status_color, is_valid, issued_at, expires_at } }`. Jeton inconnu : `404`.
+- **Push** : `type=shipper_card`, `uuid`, et `event` (`issued`, `renewed`, `suspended`, `reactivated`, `expired`, `reminder`) ; `days` pour un rappel (J-60, J-30, J-7, au titulaire).
+
+| `code` ajouté | Statut |
+| --- | --- |
+| `shipper_card.invalid_transition`, `shipper_card.already_exists`, `shipper_card.renewal_pending`, `shipper_card.payment_required`, `shipper_card.no_document`, `shipper_card.pdf_pending` | 409 |

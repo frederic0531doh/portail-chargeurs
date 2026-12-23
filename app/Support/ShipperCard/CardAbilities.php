@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Support\ShipperCard;
+
+use App\Actions\ShipperCard\RequestShipperCardRenewal;
+use App\Models\ShipperCard;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Boutons proposés au chargeur : droit donné par la policy et état de la carte. Bloc `actions` de l'API, et écran du
+ * portail. Chaque action refait ces contrôles.
+ */
+final class CardAbilities
+{
+    /** @return array{can_request_renewal: bool, can_pay: bool, can_download_pdf: bool} */
+    public static function for(?User $user, ShipperCard $card): array
+    {
+        $gate = Gate::forUser($user);
+
+        return [
+            'can_request_renewal' => self::canRequestRenewal($user, $card),
+            'can_pay' => $card->amountDue() !== null && ! $card->hasConfirmedPayment() && $gate->allows('pay', $card),
+            'can_download_pdf' => $card->hasDocument() && $gate->allows('view', $card),
+        ];
+    }
+
+    public static function canRequestRenewal(?User $user, ShipperCard $card): bool
+    {
+        return in_array($card->status, RequestShipperCardRenewal::FROM, true) && ! $card->hasOpenRequest()
+            && Gate::forUser($user)->allows('requestRenewal', $card);
+    }
+}

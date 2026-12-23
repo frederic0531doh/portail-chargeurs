@@ -188,9 +188,11 @@ Règles détaillées : `domaine.md`, « Règles des services de terrain ».
 
 ```
 pending ──A émettre (après paiement si payant)──▶ active ──S J-60──▶ expiring ──S échéance──▶ expired
-active / expiring ──C renouveler + paiement──▶ active (nouvelle échéance)
-active ──A suspendre──▶ suspended
+active / expiring / expired ──C demander le renouvellement (+ paiement si payant), A renouveler──▶ active (nouvelle échéance)
+active / expiring ──A suspendre (motif)──▶ suspended ──A réactiver──▶ active | expiring | expired (selon l'échéance)
 ```
+
+Le renouvellement est conclu par l'OIC (`account_officer`), après le paiement si un tarif est connu : la durée de validité est `[à fournir]`, aucune échéance n'est donc calculée seule. Rappels J-60, J-30 et J-7 au titulaire. Règles détaillées : `domaine.md`, « Règles de la carte du chargeur ».
 
 ## Séminaires
 

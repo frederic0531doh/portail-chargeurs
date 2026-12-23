@@ -10,6 +10,7 @@ use App\Enums\Packaging;
 use App\Models\Concerns\HasReference;
 use App\Models\Concerns\HasStatus;
 use App\Models\Concerns\HasUuid;
+use App\Models\Concerns\PaidOnce;
 use App\Models\Contracts\Payable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['client_uuid', 'vessel_name', 'voyage_number', 'bill_of_lading', 'port_of_loading', 'port_of_discharge', 'eta', 'shipper_name', 'consignee_name', 'goods_description', 'hs_code', 'packaging', 'containers_count', 'container_numbers', 'gross_weight_kg', 'fob_value', 'currency'])]
 class BscRequest extends Model implements Payable
 {
-    use HasFactory, HasReference, HasStatus, HasUuid, SoftDeletes;
+    use HasFactory, HasReference, HasStatus, HasUuid, PaidOnce, SoftDeletes;
 
     protected $attributes = ['status' => 'draft'];
 

@@ -120,6 +120,23 @@ return [
         'cancelled' => ['title' => 'DUT cancelled', 'body' => 'The OIC has cancelled DUT :reference. It is no longer valid on the road.'],
     ],
 
+    'shipper_card' => [
+        'open' => 'View my card',
+        'renew' => 'Renew my card',
+        'open_admin' => 'Open the administration',
+        'issued' => ['title' => 'Shipper card issued', 'body' => 'Your shipper card :number has been issued. It is valid until :date.'],
+        'renewed' => ['title' => 'Shipper card renewed', 'body' => 'Your shipper card :number has been renewed until :date.'],
+        'suspended' => ['title' => 'Shipper card suspended', 'body' => 'The OIC has suspended your shipper card :number.'],
+        'reactivated' => ['title' => 'Shipper card reactivated', 'body' => 'The OIC has lifted the suspension of your shipper card :number.'],
+        'expired' => ['title' => 'Shipper card expired', 'body' => 'Your shipper card :number expired on :date. Request its renewal from your account.'],
+        'reminder' => [
+            'title' => 'Shipper card to renew',
+            'body' => '{0} Your shipper card :number expires today. Request its renewal.|{1} Your shipper card :number expires tomorrow (:date). Request its renewal.|[2,*] Your shipper card :number expires in :count days (:date). Request its renewal.',
+        ],
+        'to_review' => ['title' => 'Shipper card to issue', 'body' => 'Organisation :name is waiting for its shipper card.'],
+        'renewal_to_review' => ['title' => 'Shipper card to renew', 'body' => 'Organisation :name is waiting for the renewal of its shipper card.'],
+    ],
+
     'convoy' => [
         'open' => 'Track the convoy',
         'departed' => ['title' => 'Convoy departed', 'body' => 'Convoy :reference is on its way.'],

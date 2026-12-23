@@ -120,6 +120,23 @@ return [
         'cancelled' => ['title' => 'DUT annulé', 'body' => 'L’OIC a annulé le DUT :reference. Il n’est plus valable sur la route.'],
     ],
 
+    'shipper_card' => [
+        'open' => 'Voir ma carte',
+        'renew' => 'Renouveler ma carte',
+        'open_admin' => 'Ouvrir l’administration',
+        'issued' => ['title' => 'Carte du chargeur émise', 'body' => 'Votre carte du chargeur :number est émise. Elle est valable jusqu’au :date.'],
+        'renewed' => ['title' => 'Carte du chargeur renouvelée', 'body' => 'Votre carte du chargeur :number est renouvelée jusqu’au :date.'],
+        'suspended' => ['title' => 'Carte du chargeur suspendue', 'body' => 'L’OIC a suspendu votre carte du chargeur :number.'],
+        'reactivated' => ['title' => 'Carte du chargeur réactivée', 'body' => 'L’OIC a levé la suspension de votre carte du chargeur :number.'],
+        'expired' => ['title' => 'Carte du chargeur expirée', 'body' => 'Votre carte du chargeur :number a expiré le :date. Demandez son renouvellement depuis votre espace.'],
+        'reminder' => [
+            'title' => 'Carte du chargeur à renouveler',
+            'body' => '{0} Votre carte du chargeur :number expire aujourd’hui. Demandez son renouvellement.|{1} Votre carte du chargeur :number expire demain (:date). Demandez son renouvellement.|[2,*] Votre carte du chargeur :number expire dans :count jours (:date). Demandez son renouvellement.',
+        ],
+        'to_review' => ['title' => 'Carte du chargeur à émettre', 'body' => 'La structure :name attend l’émission de sa carte du chargeur.'],
+        'renewal_to_review' => ['title' => 'Carte du chargeur à renouveler', 'body' => 'La structure :name attend le renouvellement de sa carte du chargeur.'],
+    ],
+
     'convoy' => [
         'open' => 'Suivre le convoi',
         'departed' => ['title' => 'Convoi parti', 'body' => 'Le convoi :reference est en route.'],
