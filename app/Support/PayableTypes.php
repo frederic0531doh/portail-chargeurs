@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\BscRequest;
 use App\Models\Contracts\Payable;
 use App\Models\FieldRequest;
+use App\Models\SeminarRegistration;
 use App\Models\ShipperCard;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,6 +16,7 @@ final class PayableTypes
         'bsc' => BscRequest::class,
         'field_request' => FieldRequest::class,
         'shipper_card' => ShipperCard::class,
+        'seminar_registration' => SeminarRegistration::class,
     ];
 
     /** Dossier du chargeur ou 404 ; la policy est vérifiée par StartPayment. */

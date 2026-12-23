@@ -8,7 +8,7 @@ use InvalidArgumentException;
 /** Générateur unique des références métier : `BSC-2026-04812`, `CV-0412`… */
 final class Reference
 {
-    private const YEARLY = ['BSC', 'DUT', 'FRET', 'PARC', 'ERD', 'TRS', 'ESC', 'TCK'];
+    private const YEARLY = ['BSC', 'DUT', 'FRET', 'PARC', 'ERD', 'TRS', 'ESC', 'TCK', 'FORM'];
 
     private const CONTINUOUS = ['CV'];
 

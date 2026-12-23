@@ -15,6 +15,7 @@ class ObservatoryPublicationFactory extends Factory
             'kind' => PublicationKind::Bulletin,
             'title_fr' => fake()->sentence(3),
             'published_at' => now(),
+            'is_published' => true,
             'is_public' => true,
         ];
     }

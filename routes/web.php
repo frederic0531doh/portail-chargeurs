@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DocumentDownloadController;
+use App\Http\Controllers\ObservatoryPublicationDownloadController;
 use App\Http\Controllers\Portail\AccessController;
 use App\Http\Controllers\Portail\App\BscController;
 use App\Http\Controllers\Portail\App\BscFileController;
@@ -40,6 +41,8 @@ Route::get('/services', [ServiceController::class, 'index'])->name('services.ind
 Route::get('/services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
 // Document publié (module Documents, portail-api) : 404 s'il n'est pas publié, retiré ou sans fichier.
 Route::get('/documents/{document:uuid}', DocumentDownloadController::class)->whereUuid('document')->middleware('throttle:60,1,download-document')->name('documents.download');
+// Publication de l'Observatoire (portail-api) : publique pour tous, réservée aux chargeurs connectés ; 404 sinon.
+Route::get('/observatoire/publications/{publication:uuid}', ObservatoryPublicationDownloadController::class)->whereUuid('publication')->middleware('throttle:60,1,download-publication')->name('observatory.publications.download');
 Route::get('/aide', HelpController::class)->name('help');
 // QR code d'un DUT : jamais en cache, car un DUT peut être annulé. Limite large : un réseau mobile partage ses adresses IP.
 Route::get('/verifier/dut/{token}', [VerificationController::class, 'dut'])->middleware([KeepAddressPrivate::class, 'throttle:60,1,verify-dut'])->name('verify.dut');

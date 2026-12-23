@@ -198,6 +198,30 @@ Le renouvellement est conclu par l'OIC (`account_officer`), après le paiement s
 
 Inscription : `pending ──A confirmer──▶ confirmed ──A présence──▶ attended` (attestation PDF) ; `pending / confirmed ──C annuler──▶ cancelled`. Capacité vérifiée dans l'action.
 
+```
+(inscription C) ──▶ pending ──A confirmer (sans tarif) / S paiement confirmé (avec tarif)──▶ confirmed ──A présence (après le début)──▶ attended ──S──▶ attestation PDF
+pending / confirmed ──C annuler (jusqu'à 48 h avant le début, non payée)──▶ cancelled
+pending / confirmed ──A refuser (motif)──▶ cancelled
+pending / confirmed ──A annuler la session (motif)──▶ cancelled
+```
+
+Session (sans colonne de statut) : créée non publiée ; `PublishSeminarSession` / `UnpublishSeminarSession` ; `CancelSeminarSession` (avant le début, définitive : `cancelled_at`).
+
+| Transition | Action (`App\Actions\Seminar`) | Permission |
+| --- | --- | --- |
+| session : création, modification | `CreateSeminarSession`, `UpdateSeminarSession` | `create`, `update` (`SeminarSessionPolicy`) |
+| session : publication, retrait | `PublishSeminarSession`, `UnpublishSeminarSession` | `publish` |
+| session : annulation | `CancelSeminarSession` | `cancel` |
+| (inscription) → `pending` | `RegisterSeminarParticipant` | `create` (`SeminarRegistrationPolicy`, structure) |
+| `pending` → `confirmed` | `ConfirmSeminarRegistration` (agent), `SeminarRegistration::paymentConfirmed()` (système) | `confirm` |
+| `pending` / `confirmed` → `cancelled` | `CancelSeminarRegistration` (chargeur), `RefuseSeminarRegistration` (agent, motif) | `cancel`, `refuse` |
+| `confirmed` → `attended` | `RecordSeminarAttendance` | `recordAttendance` (`SeminarSessionPolicy`) |
+| attestation | `GenerateSeminarCertificate` (file), `RegenerateSeminarCertificate` | `regenerateCertificate`, téléchargement `downloadCertificate` |
+| export CSV | `ExportSeminarRegistrations` | `export` (`SeminarSessionPolicy`) |
+| rappel de la veille | `RemindSeminarParticipants` (commande `portail:seminar-reminders`) | système |
+
+Règles détaillées : `domaine.md`, « Règles des séminaires ».
+
 ## Paiements
 
 `pending ──webhook prestataire──▶ paid | failed` ; `paid ──A rembourser──▶ refunded`. Le webhook est signé et idempotent (`provider_reference` + `idempotency_key`) ; le reçu PDF est généré à `paid`. Un dossier n'a jamais deux paiements confirmés (`paid_key`). Un montant différent de celui du dossier est refusé et journalisé. Après un échec, le chargeur peut lancer un nouveau paiement.

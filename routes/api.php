@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\FreightProposalController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MyOrganizationController;
+use App\Http\Controllers\Api\V1\ObservatoryController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationDocumentController;
 use App\Http\Controllers\Api\V1\OrganizationInvitationController;
@@ -27,6 +28,8 @@ use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\SeminarController;
+use App\Http\Controllers\Api\V1\SeminarRegistrationController;
 use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\ShipperCardController;
 use App\Http\Controllers\Api\V1\TelemetryController;
@@ -50,6 +53,14 @@ Route::name('api.v1.')->group(function () {
     Route::get('/verify/card/{token}', [VerificationController::class, 'card'])->whereAlphaNumeric('token')->name('verify.card');
     Route::get('/parkings', [ParkingController::class, 'index'])->name('parkings.index');
     Route::get('/track/{token}', ConvoyTrackingController::class)->where('token', ConvoyShareLink::PATTERN)->name('track');
+    // Séminaires et Observatoire : un jeton envoyé, facultatif, calcule les boutons et ouvre les publications réservées.
+    Route::get('/seminars', [SeminarController::class, 'index'])->name('seminars.index');
+    Route::get('/seminars/{session}', [SeminarController::class, 'show'])->whereUuid('session')->name('seminars.show');
+    Route::prefix('observatory')->name('observatory.')->controller(ObservatoryController::class)->group(function () {
+        Route::get('/publications', 'publications')->name('publications.index');
+        Route::get('/publications/{publication}/download', 'download')->whereUuid('publication')->middleware('signed')->name('publications.download');
+        Route::get('/indicators', 'indicators')->name('indicators');
+    });
 
     // Machines : la signature du prestataire tient lieu d'authentification
     Route::post('/webhooks/payments/{provider}', PaymentWebhookController::class)->whereAlphaNumeric('provider')
@@ -246,6 +257,22 @@ Route::name('api.v1.')->group(function () {
                 Route::post('/renew', 'renew')->middleware(['active.organization', 'idempotent'])->name('renew');
                 Route::get('/pdf', 'pdf')->middleware('active.organization')->name('pdf');
                 Route::get('/{card}/pdf/download', 'downloadPdf')->whereUuid('card')->middleware(['can:view,card', 'signed'])->name('pdf.download');
+            });
+
+            Route::prefix('seminars')->name('seminars.')->group(function () {
+                Route::post('/{session}/registrations', [SeminarController::class, 'register'])->whereUuid('session')
+                    ->middleware(['can:view,session', 'active.organization', 'idempotent'])->name('registrations.store');
+
+                Route::controller(SeminarRegistrationController::class)->prefix('registrations')->name('registrations.')->group(function () {
+                    Route::get('/', 'index')->middleware('active.organization')->name('index');
+
+                    Route::prefix('{registration}')->whereUuid('registration')->middleware('can:view,registration')->group(function () {
+                        Route::get('/', 'show')->name('show');
+                        Route::delete('/', 'destroy')->name('destroy');
+                        Route::get('/certificate', 'certificate')->name('certificate');
+                        Route::get('/certificate/download', 'downloadCertificate')->middleware('signed')->name('certificate.download');
+                    });
+                });
             });
 
             Route::controller(PaymentController::class)->prefix('payments')->name('payments.')->group(function () {

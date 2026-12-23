@@ -175,4 +175,15 @@ return [
             'open' => 'Open the administration',
         ],
     ],
+
+    'seminar' => [
+        'open' => 'View my registrations',
+        'registered' => ['title' => 'Registration recorded', 'body' => 'Registration :reference for “:title” (:city, :date) is recorded. The OIC will confirm it.', 'participant' => 'You are registered for “:title” (:city, :date). The OIC will confirm your registration.'],
+        'confirmed' => ['title' => 'Registration confirmed', 'body' => 'Registration :reference for “:title” (:city, :date) is confirmed.', 'participant' => 'Your registration for “:title” (:city, :date) is confirmed.'],
+        'cancelled' => ['title' => 'Registration cancelled', 'body' => 'Registration :reference for “:title” is cancelled.', 'participant' => 'Your registration for “:title” (:date) is cancelled.'],
+        'refused' => ['title' => 'Registration declined', 'body' => 'The OIC declined registration :reference for “:title”.', 'participant' => 'The OIC declined your registration for “:title” (:date).'],
+        'session_cancelled' => ['title' => 'Session cancelled', 'body' => 'The OIC cancelled the session “:title” on :date. Registration :reference is cancelled.', 'participant' => 'The OIC cancelled the session “:title” on :date.'],
+        'reminder' => ['title' => 'Reminder: your training is coming up', 'body' => 'The session “:title” starts on :date (:city). Registration :reference.', 'participant' => 'Reminder: the session “:title” starts on :date (:city).'],
+        'certificate_ready' => ['title' => 'Certificate available', 'body' => 'The attendance certificate for “:title” (registration :reference) is available in your account.', 'participant' => 'Your attendance certificate for “:title” is available: ask the organisation that registered you.'],
+    ],
 ];

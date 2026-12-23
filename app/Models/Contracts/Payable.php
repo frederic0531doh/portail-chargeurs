@@ -6,7 +6,7 @@ use App\Models\Payment;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
- * Dossier payable en ligne : BSC, demande de terrain, carte du chargeur ; séminaire ensuite. Le modèle a une
+ * Dossier payable en ligne : BSC, demande de terrain, carte du chargeur, inscription à un séminaire. Le modèle a une
  * colonne `organization_id`, une policy `pay` et un type public dans App\Support\PayableTypes.
  */
 interface Payable

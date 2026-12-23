@@ -75,6 +75,20 @@ return [
         'reminder_days' => [60, 30, 7], // rappels au titulaire
     ],
 
+    // Séminaires de formation : règles prudentes, à confirmer par l'OIC. Tarif : `seminar_sessions.fee_xof` ([à fournir]).
+    'seminars' => [
+        'cancellation_hours' => 48, // annulation par le chargeur jusqu'à ce délai avant le début
+        'capacity_max' => 10000,
+    ],
+
+    // Observatoire : publications PDF et import CSV des indicateurs.
+    'observatory' => [
+        'max_kb' => 20480, // publication PDF
+        'import_max_kb' => 2048, // fichier CSV
+        'import_max_rows' => 5000, // lignes de données, en-tête non compris
+        'import_ttl_minutes' => 30, // durée de l'aperçu avant son enregistrement
+    ],
+
     'organization' => [
         'max_documents' => 20, // pièces de vérification, par structure
         'max_document_kb' => 10240,

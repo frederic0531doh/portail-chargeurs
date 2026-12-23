@@ -2,6 +2,7 @@
 
 namespace App\Support\Files;
 
+use App\Rules\PdfDocument;
 use App\Rules\PublicDocumentFile;
 use App\Rules\RealDocument;
 use Closure;
@@ -27,7 +28,7 @@ final class PrivateUpload
      * @template T
      *
      * @param  Closure(Closure(): array{path: string, original_name: string, mime_type: string, size: int}): T  $save
-     * @param  class-string<RealDocument|PublicDocumentFile>  $rule  règle qui a validé le fichier (types admis)
+     * @param  class-string<RealDocument|PublicDocumentFile|PdfDocument>  $rule  règle qui a validé le fichier (types admis)
      * @return T
      */
     public static function transaction(UploadedFile $file, string $folder, Closure $save, string $rule = RealDocument::class): mixed

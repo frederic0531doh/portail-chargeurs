@@ -176,6 +176,85 @@ components:
             can_download_pdf: { type: boolean }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+    SeminarSession:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        kind: { type: string, enum: [seminar, workshop, conference] }
+        kind_label: { type: string }
+        title: { type: string, description: "Langue de Accept-Language, repli sur le français" }
+        description: { type: [string, 'null'] }
+        city: { type: string }
+        venue: { type: [string, 'null'] }
+        starts_at: { type: [string, 'null'], format: date-time }
+        ends_at: { type: [string, 'null'], format: date-time }
+        capacity: { type: [integer, 'null'], description: "null : places non comptées" }
+        seats_left: { type: [integer, 'null'] }
+        fee_xof: { type: [integer, 'null'], description: "null : rien à payer en ligne ([à fournir])" }
+        is_cancelled: { type: boolean }
+        cancellation_reason: { type: [string, 'null'] }
+        registration_open: { type: boolean }
+        cancellation_deadline: { type: [string, 'null'], format: date-time, description: "Limite d'annulation par le chargeur (48 h avant le début, à confirmer)" }
+        actions: { type: object, properties: { can_register: { type: boolean, description: "Faux sans jeton" } } }
+    SeminarRegistration:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        reference: { type: string, example: FORM-2027-00001 }
+        session:
+          type: object
+          properties:
+            uuid: { type: string, format: uuid }
+            title: { type: string }
+            kind: { type: string }
+            city: { type: string }
+            starts_at: { type: [string, 'null'], format: date-time }
+            ends_at: { type: [string, 'null'], format: date-time }
+            is_cancelled: { type: boolean }
+        organization: { type: object, properties: { uuid: { type: string, format: uuid }, legal_name: { type: string } } }
+        participant: { type: object, properties: { name: { type: string }, email: { type: string, format: email }, phone: { type: [string, 'null'] } } }
+        status: { type: string, enum: [pending, confirmed, attended, cancelled] }
+        status_label: { type: string }
+        status_color: { type: string }
+        amount_xof: { type: [integer, 'null'], description: "Tarif à l'inscription ; null : rien à payer en ligne" }
+        is_paid: { type: boolean }
+        payment: { type: [object, 'null'], description: "Dernier paiement (ressource Payment)" }
+        cancellation_reason: { type: [string, 'null'], description: "Motif d'un refus ou de l'annulation de la session" }
+        cancellation_deadline: { type: [string, 'null'], format: date-time }
+        certificate_ready: { type: boolean }
+        actions:
+          type: object
+          properties:
+            can_cancel: { type: boolean }
+            can_pay: { type: boolean }
+            can_download_certificate: { type: boolean }
+        confirmed_at: { type: [string, 'null'], format: date-time }
+        attended_at: { type: [string, 'null'], format: date-time }
+        cancelled_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ObservatoryPublication:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        kind: { type: string, enum: [bulletin, study, report] }
+        kind_label: { type: string }
+        title: { type: string }
+        summary: { type: [string, 'null'] }
+        published_at: { type: string, format: date-time }
+        is_public: { type: boolean, description: "Faux : réservée aux chargeurs connectés" }
+        file: { type: [object, 'null'], properties: { mime_type: { type: string }, size: { type: integer } } }
+        download_url: { type: [string, 'null'], description: "Adresse signée de 15 minutes ; publication réservée : avec le jeton" }
+    IndicatorSeries:
+      type: object
+      properties:
+        mode: { type: string, enum: [maritime, port, road] }
+        key: { type: string }
+        label: { type: string }
+        unit: { type: [string, 'null'] }
+        source: { type: [string, 'null'] }
+        points: { type: array, items: { type: object, properties: { period: { type: string, example: '2026-11' }, value: { type: number } } } }
+        mode_label: { type: string }
     ShipperCardVerification:
       type: object
       properties:
@@ -711,6 +790,119 @@ paths:
         '200': { description: "download_url, expires_at" }
         '404': { description: "Aucune carte", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '409': { description: "shipper_card.no_document ou shipper_card.pdf_pending (retry_after)", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /seminars:
+    get:
+      security: [{}, { bearerAuth: [] }]
+      summary: Calendrier des séminaires publiés (jeton facultatif, pour actions.can_register)
+      parameters:
+        - { name: 'filter[kind]', in: query, schema: { type: string, enum: [seminar, workshop, conference] } }
+        - { name: 'filter[city]', in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [starts_at, '-starts_at'], default: starts_at } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/SeminarSession' } }, links: { type: object }, meta: { type: object } } } } } }
+  /seminars/{uuid}:
+    get:
+      security: [{}, { bearerAuth: [] }]
+      summary: Une session publiée
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Session", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/SeminarSession' } } } } } }
+        '404': { description: "Session inconnue ou non publiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /seminars/{uuid}/registrations:
+    post:
+      summary: Inscrire un participant au nom de la structure active (titulaire ou gestionnaire, structure vérifiée)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ActiveOrganization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participant_name, participant_email]
+              properties:
+                participant_name: { type: string, maxLength: 255 }
+                participant_email: { type: string, format: email, maxLength: 255 }
+                participant_phone: { type: [string, 'null'], maxLength: 30 }
+      responses:
+        '201': { description: "Inscription en attente", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/SeminarRegistration' } } } } } }
+        '403': { description: "Rôle insuffisant ou structure non vérifiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: "Session inconnue ou non publiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "seminar.registration_closed, seminar.full, seminar.already_registered, organization.not_active", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: "validation.failed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /seminars/registrations:
+    get:
+      summary: Inscriptions de la structure active
+      parameters:
+        - $ref: '#/components/parameters/ActiveOrganization'
+        - { name: 'filter[status]', in: query, description: "Valeurs séparées par des virgules", schema: { type: string } }
+        - { name: 'filter[session]', in: query, schema: { type: string, format: uuid } }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, '-created_at'], default: '-created_at' } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/SeminarRegistration' } }, links: { type: object }, meta: { type: object } } } } } }
+  /seminars/registrations/{uuid}:
+    get:
+      summary: Une inscription
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Inscription", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/SeminarRegistration' } } } } } }
+        '404': { description: "Hors de ses structures", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    delete:
+      summary: Annuler l'inscription (titulaire ou gestionnaire, jusqu'à 48 h avant le début)
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "Inscription annulée", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/SeminarRegistration' } } } } } }
+        '403': { description: "Rôle insuffisant ou structure suspendue", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: "Hors de ses structures", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "seminar.cancellation_closed, payment.already_paid, seminar_registration.invalid_transition", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /seminars/registrations/{uuid}/certificate:
+    get:
+      summary: Adresse signée de l'attestation de participation (15 minutes), participant présent seulement
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "download_url, expires_at" }
+        '404': { description: "Hors de ses structures", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: "seminar.no_certificate ou seminar.certificate_pending (retry_after)", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /observatory/publications:
+    get:
+      security: [{}, { bearerAuth: [] }]
+      summary: "Publications de l'Observatoire (sans jeton : publiques ; avec un jeton de chargeur à l'e-mail vérifié : réservées comprises)"
+      parameters:
+        - { name: 'filter[kind]', in: query, schema: { type: string, enum: [bulletin, study, report] } }
+        - { name: sort, in: query, schema: { type: string, enum: [published_at, '-published_at'], default: '-published_at' } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: "Liste paginée", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/ObservatoryPublication' } }, links: { type: object }, meta: { type: object } } } } } }
+  /observatory/publications/{uuid}/download:
+    get:
+      security: [{}, { bearerAuth: [] }]
+      summary: Fichier PDF, par l'adresse signée download_url
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: "PDF en pièce jointe" }
+        '403': { description: "Signature absente ou échue", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: "Publication inconnue, non parue, ou réservée sans jeton", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /observatory/indicators:
+    get:
+      security: []
+      summary: Indicateurs, en séries par mode et par indicateur
+      parameters:
+        - { name: 'filter[mode]', in: query, schema: { type: string, enum: [maritime, port, road] } }
+        - { name: 'filter[key]', in: query, schema: { type: string } }
+        - { name: 'filter[from]', in: query, schema: { type: string, example: '2026-01' } }
+        - { name: 'filter[to]', in: query, schema: { type: string, example: '2026-12' } }
+      responses:
+        '200': { description: "Séries, sans pagination", content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/IndicatorSeries' } } } } } } }
+        '422': { description: "validation.failed", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /vehicles:
     get:
       summary: Véhicules de la structure active

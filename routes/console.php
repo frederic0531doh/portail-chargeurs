@@ -19,3 +19,6 @@ Schedule::command('portail:expire-freight')->everyFiveMinutes()->withoutOverlapp
 
 // Cartes du chargeur : échéances (J-60, échéance passée) et rappels J-60, J-30, J-7, chaque matin à Abidjan.
 Schedule::command('portail:shipper-cards')->dailyAt('07:00')->timezone('Africa/Abidjan')->withoutOverlapping();
+
+// Séminaires : rappel de la veille aux participants confirmés, chaque matin à Abidjan.
+Schedule::command('portail:seminar-reminders')->dailyAt('08:00')->timezone('Africa/Abidjan')->withoutOverlapping();

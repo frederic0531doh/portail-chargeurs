@@ -175,4 +175,15 @@ return [
             'open' => 'Ouvrir l’administration',
         ],
     ],
+
+    'seminar' => [
+        'open' => 'Voir mes inscriptions',
+        'registered' => ['title' => 'Inscription enregistrée', 'body' => 'L’inscription :reference à « :title » (:city, :date) est enregistrée. L’OIC la confirmera.', 'participant' => 'Vous êtes inscrit à « :title » (:city, :date). L’OIC confirmera votre inscription.'],
+        'confirmed' => ['title' => 'Inscription confirmée', 'body' => 'L’inscription :reference à « :title » (:city, :date) est confirmée.', 'participant' => 'Votre inscription à « :title » (:city, :date) est confirmée.'],
+        'cancelled' => ['title' => 'Inscription annulée', 'body' => 'L’inscription :reference à « :title » est annulée.', 'participant' => 'Votre inscription à « :title » (:date) est annulée.'],
+        'refused' => ['title' => 'Inscription refusée', 'body' => 'L’OIC n’a pas retenu l’inscription :reference à « :title ».', 'participant' => 'L’OIC n’a pas retenu votre inscription à « :title » (:date).'],
+        'session_cancelled' => ['title' => 'Session annulée', 'body' => 'La session « :title » du :date est annulée par l’OIC. L’inscription :reference est annulée.', 'participant' => 'La session « :title » du :date est annulée par l’OIC.'],
+        'reminder' => ['title' => 'Rappel : votre formation approche', 'body' => 'La session « :title » commence le :date (:city). Inscription :reference.', 'participant' => 'Rappel : la session « :title » commence le :date (:city).'],
+        'certificate_ready' => ['title' => 'Attestation disponible', 'body' => 'L’attestation de participation à « :title » (inscription :reference) est disponible dans votre espace.', 'participant' => 'Votre attestation de participation à « :title » est disponible : demandez-la à la structure qui vous a inscrit.'],
+    ],
 ];
