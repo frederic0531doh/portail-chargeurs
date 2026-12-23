@@ -327,6 +327,13 @@ Points d'accès ouverts : `/shipper-card…` et `/verify/card/{token}`. Ajouts c
 | --- | --- |
 | `shipper_card.invalid_transition`, `shipper_card.already_exists`, `shipper_card.renewal_pending`, `shipper_card.payment_required`, `shipper_card.no_document`, `shipper_card.pdf_pending` | 409 |
 
+Compléments du 2026-12-23 (ajouts compatibles, avant la publication de tout client ; décisions prises par l'OIC dans l'administration, aucune route nouvelle) :
+
+- **Statut `refused`** : l'OIC a refusé la première demande. `refusal_reason` (nouveau champ de la carte, `null` sinon) porte le motif à afficher. `number`, `verification_url` et `request` sont `null`, toutes les `actions` sont fausses, et `meta.can_request` redevient vrai (titulaire ou gestionnaire, structure vérifiée) : `POST /shipper-card` renvoie alors `201` et **la même carte** (même `uuid`) repassée à `pending`, `refusal_reason` effacé. L'application doit afficher ce statut (`status_label`, `status_color`) et le motif ; un `status` inconnu se traite comme une carte sans action.
+- **Renouvellement clos par l'OIC** (ou par une suspension, s'il n'était pas payé) : `request` redevient `null`, le statut ne change pas ; `refusal_reason` porte le motif d'une clôture par l'agent (`null` après une suspension, dont le motif est `suspension_reason`). `actions.can_request_renewal` redevient vrai si la carte le permet.
+- **Carte émise au guichet** : la structure trouve une carte `active` sans l'avoir demandée.
+- **Push** : `event` peut aussi valoir `refused` et `renewal_closed`.
+
 ## Précisions des modules Séminaires et Observatoire (2026-12-23)
 
 Points d'accès ouverts : `/seminars…` et `/observatory…`. Ajouts compatibles : `GET /seminars/{uuid}`, `GET /seminars/registrations/{uuid}`, `GET /seminars/registrations/{uuid}/certificate`, `GET /observatory/publications/{uuid}/download`, `payable_type` = `seminar_registration` dans `POST /payments`. Règles : `domaine.md`, « Règles des séminaires » et « Règles de l'Observatoire ».

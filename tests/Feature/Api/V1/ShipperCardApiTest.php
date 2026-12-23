@@ -1,8 +1,11 @@
 <?php
 
+use App\Actions\ShipperCard\CloseShipperCardRenewal;
 use App\Actions\ShipperCard\GenerateShipperCardPdf;
+use App\Actions\ShipperCard\RefuseShipperCardRequest;
 use App\Enums\OrganizationRole;
 use App\Enums\ShipperCardStatus;
+use App\Enums\StaffRole;
 use App\Models\ActivityLog;
 use App\Models\Organization;
 use App\Models\ShipperCard;
@@ -123,4 +126,41 @@ test('vérification publique d’une carte, sans jeton d’accès', function () 
     $card->forceFill(['status' => ShipperCardStatus::Expired])->save();
     $this->getJson("/api/v1/verify/card/{$card->qr_token}")->assertOk()->assertJsonPath('data.is_valid', false)->assertJsonPath('data.status', 'expired');
     $this->getJson('/api/v1/verify/card/inconnu')->assertNotFound()->assertJsonPath('code', 'not_found');
+});
+
+test('demande refusée : statut refused, motif, puis nouvelle demande sur la même carte', function () {
+    $uuid = $this->postJson('/api/v1/shipper-card', headers: ($this->key)())->assertCreated()->json('data.uuid');
+    app(RefuseShipperCardRequest::class)->handle(ShipperCard::query()->sole(), User::factory()->staff(StaffRole::AccountOfficer)->create(), 'Pièces incomplètes');
+
+    $this->getJson('/api/v1/shipper-card')->assertOk()
+        ->assertJsonPath('data.status', 'refused')->assertJsonPath('data.status_label', 'Demande refusée')->assertJsonPath('data.status_color', 'draft')
+        ->assertJsonPath('data.refusal_reason', 'Pièces incomplètes')->assertJsonPath('data.request', null)->assertJsonPath('data.number', null)
+        ->assertJsonPath('data.actions', ['can_request_renewal' => false, 'can_pay' => false, 'can_download_pdf' => false])
+        ->assertJsonPath('meta.can_request', true);
+
+    asShipper(User::factory()->inOrganization($this->organization, OrganizationRole::Agent)->create());
+    $this->getJson('/api/v1/shipper-card')->assertOk()->assertJsonPath('meta.can_request', false);
+    $this->postJson('/api/v1/shipper-card', headers: ($this->key)())->assertForbidden();
+
+    asShipper($this->owner);
+    $this->postJson('/api/v1/shipper-card', headers: ($this->key)())->assertCreated()
+        ->assertJsonPath('data.uuid', $uuid)->assertJsonPath('data.status', 'pending')->assertJsonPath('data.refusal_reason', null)
+        ->assertJsonPath('data.request.kind', 'first');
+    $this->getJson('/api/v1/shipper-card')->assertJsonPath('meta.can_request', false);
+    $this->postJson('/api/v1/shipper-card', headers: ($this->key)())->assertConflict()->assertJsonPath('code', 'shipper_card.already_exists');
+});
+
+test('renouvellement clos par l’OIC : demande nulle, motif, nouvelle demande possible ; une autre structure ne voit rien', function () {
+    $card = cardAt(ShipperCardStatus::Active, $this->organization);
+    $this->postJson('/api/v1/shipper-card/renew', headers: ($this->key)())->assertOk()->assertJsonPath('data.request.kind', 'renewal');
+    app(CloseShipperCardRenewal::class)->handle($card, User::factory()->staff(StaffRole::AccountOfficer)->create(), 'Doublon');
+
+    $this->getJson('/api/v1/shipper-card')->assertOk()
+        ->assertJsonPath('data.status', 'active')->assertJsonPath('data.request', null)->assertJsonPath('data.refusal_reason', 'Doublon')
+        ->assertJsonPath('data.actions.can_request_renewal', true);
+
+    $other = Organization::factory()->verified()->create();
+    asShipper(User::factory()->inOrganization($other)->create());
+    $this->getJson('/api/v1/shipper-card')->assertOk()->assertJsonPath('data', null);
+    $this->postJson('/api/v1/shipper-card/renew', headers: ($this->key)())->assertNotFound();
 });

@@ -30,6 +30,20 @@ class ShipperCardChanged implements ShouldDispatchAfterCommit
 
     public const EXPIRED = 'expired';
 
-    /** @param  string|null  $reason  motif d'une suspension, communiqué au chargeur */
-    public function __construct(public readonly ShipperCard $card, public readonly string $change, public readonly ?string $reason = null) {}
+    /** Première demande refusée par l'agent (motif). */
+    public const REFUSED = 'refused';
+
+    /** Renouvellement demandé, clos par l'agent (motif). */
+    public const RENEWAL_CLOSED = 'renewal_closed';
+
+    /**
+     * @param  string|null  $reason  motif d'une suspension, d'un refus ou d'une clôture, communiqué au chargeur
+     * @param  bool  $requestClosed  la suspension a clos un renouvellement demandé
+     */
+    public function __construct(
+        public readonly ShipperCard $card,
+        public readonly string $change,
+        public readonly ?string $reason = null,
+        public readonly bool $requestClosed = false,
+    ) {}
 }

@@ -35,7 +35,7 @@ class RequestShipperCardRenewal
                 throw ActionRefused::because('shipper_card.renewal_pending');
             }
 
-            $card->forceFill(['requested_at' => now(), 'amount_xof' => CardValidity::fee()])->save();
+            $card->forceFill(['requested_at' => now(), 'amount_xof' => CardValidity::fee(), 'refusal_reason' => null])->save();
             $card->logActivity('shipper_card.renewal_requested', ['amount_xof' => $card->amount_xof], $user);
             ShipperCardChanged::dispatch($card, ShipperCardChanged::RENEWAL_REQUESTED);
 

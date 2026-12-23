@@ -129,6 +129,9 @@ return [
         'suspended' => ['title' => 'Carte du chargeur suspendue', 'body' => 'L’OIC a suspendu votre carte du chargeur :number.'],
         'reactivated' => ['title' => 'Carte du chargeur réactivée', 'body' => 'L’OIC a levé la suspension de votre carte du chargeur :number.'],
         'expired' => ['title' => 'Carte du chargeur expirée', 'body' => 'Votre carte du chargeur :number a expiré le :date. Demandez son renouvellement depuis votre espace.'],
+        'refused' => ['title' => 'Demande de carte refusée', 'body' => 'L’OIC a refusé votre demande de carte du chargeur. Vous pouvez faire une nouvelle demande depuis votre espace.'],
+        'renewal_closed' => ['title' => 'Demande de renouvellement close', 'body' => 'L’OIC a clos votre demande de renouvellement de la carte du chargeur :number.'],
+        'renewal_closed_by_suspension' => 'Votre demande de renouvellement en cours est close.',
         'reminder' => [
             'title' => 'Carte du chargeur à renouveler',
             'body' => '{0} Votre carte du chargeur :number expire aujourd’hui. Demandez son renouvellement.|{1} Votre carte du chargeur :number expire demain (:date). Demandez son renouvellement.|[2,*] Votre carte du chargeur :number expire dans :count jours (:date). Demandez son renouvellement.',

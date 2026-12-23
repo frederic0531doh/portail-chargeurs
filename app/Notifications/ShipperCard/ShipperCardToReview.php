@@ -30,8 +30,8 @@ class ShipperCardToReview extends Notification implements ShouldQueue
 
     public function toMail(User $notifiable): MailMessage
     {
-        // Écran de portail-admin, dès qu'il existe ; l'administration est en français, sans préfixe de langue.
-        $path = Route::has('admin.cards.index') ? 'admin/cartes' : 'admin';
+        // Fiche de la carte (portail-admin, `admin.cards.show`) ; l'administration est en français, sans préfixe de langue.
+        $path = Route::has('admin.cards.show') ? 'admin/cartes/'.$this->card->uuid : 'admin';
 
         return (new MailMessage)
             ->subject($this->text('title'))

@@ -3,6 +3,7 @@
 namespace App\Support\ShipperCard;
 
 use App\Actions\ShipperCard\RequestShipperCardRenewal;
+use App\Models\Organization;
 use App\Models\ShipperCard;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -23,6 +24,13 @@ final class CardAbilities
             'can_pay' => $card->amountDue() !== null && ! $card->hasConfirmedPayment() && $gate->allows('pay', $card),
             'can_download_pdf' => $card->hasDocument() && $gate->allows('view', $card),
         ];
+    }
+
+    /** Première demande : structure sans carte, ou dont la demande a été refusée. */
+    public static function canRequest(?User $user, Organization $organization, ?ShipperCard $card): bool
+    {
+        return ($card === null || $card->isRefused())
+            && Gate::forUser($user)->allows('create', [ShipperCard::class, $organization]);
     }
 
     public static function canRequestRenewal(?User $user, ShipperCard $card): bool

@@ -72,6 +72,24 @@ class ShipperCardPolicy extends OrganizationOwnedPolicy
         return $this->officer($user);
     }
 
+    /** Refuser une première demande (`pending → refused`), avec un motif. */
+    public function refuse(User $user, ShipperCard $card): bool
+    {
+        return $this->officer($user);
+    }
+
+    /** Clore un renouvellement demandé, avec un motif. */
+    public function closeRenewal(User $user, ShipperCard $card): bool
+    {
+        return $this->officer($user);
+    }
+
+    /** Créer et émettre la carte d'une structure venue au guichet, sans demande en ligne. */
+    public function issueAtCounter(User $user, Organization $organization): bool
+    {
+        return $this->officer($user);
+    }
+
     private function officer(User $user): bool
     {
         return $user->hasStaffRole(...$this->staffRoles());

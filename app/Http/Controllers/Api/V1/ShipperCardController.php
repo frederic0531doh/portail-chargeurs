@@ -9,11 +9,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\ShipperCardResource;
 use App\Models\ShipperCard;
 use App\Support\Files\PrivateFile;
+use App\Support\ShipperCard\CardAbilities;
 use App\Support\ShipperCard\CardValidity;
 use Dedoc\Scramble\Attributes\HeaderParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Carte du chargeur de la structure active (une par structure). */
@@ -28,14 +28,14 @@ class ShipperCardController extends Controller
         return response()->json([
             'data' => $card ? new ShipperCardResource($card) : null,
             'meta' => [
-                'can_request' => $card === null && Gate::allows('create', [ShipperCard::class, $organization]),
+                'can_request' => CardAbilities::canRequest($request->user(), $organization, $card),
                 'fee_xof' => CardValidity::fee(),
                 'validity_months' => CardValidity::months(),
             ],
         ]);
     }
 
-    /** Première demande de carte (201). Titulaire ou gestionnaire, structure vérifiée. */
+    /** Première demande de carte (201), ou nouvelle demande après un refus (même carte). Titulaire ou gestionnaire, structure vérifiée. */
     #[HeaderParameter('Idempotency-Key', description: 'UUID généré par l’application ; la même clé renvoie la même réponse pendant 24 h.', required: true, format: 'uuid')]
     public function store(Request $request, RequestShipperCard $requestCard): JsonResponse
     {

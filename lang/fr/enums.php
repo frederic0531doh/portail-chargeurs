@@ -78,6 +78,7 @@ return [
         'expiring' => 'À renouveler',
         'expired' => 'Expirée',
         'suspended' => 'Suspendue',
+        'refused' => 'Demande refusée',
     ],
     'seminar_registration_status' => [
         'pending' => 'En attente',

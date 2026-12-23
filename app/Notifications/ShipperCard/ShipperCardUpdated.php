@@ -12,16 +12,23 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** Carte émise, renouvelée, suspendue (avec le motif), réactivée ou expirée : titulaires et gestionnaires. */
+/**
+ * Carte émise, renouvelée, suspendue (avec le motif), réactivée ou expirée, demande refusée ou renouvellement clos
+ * (avec le motif) : titulaires et gestionnaires.
+ */
 class ShipperCardUpdated extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    /** @param  string  $change  constante de App\Events\ShipperCardChanged */
+    /**
+     * @param  string  $change  constante de App\Events\ShipperCardChanged
+     * @param  bool  $requestClosed  la suspension a clos un renouvellement demandé
+     */
     public function __construct(
         public readonly ShipperCard $card,
         public readonly string $change,
         public readonly ?string $reason = null,
+        public readonly bool $requestClosed = false,
     ) {
         $this->afterCommit();
     }
@@ -39,6 +46,7 @@ class ShipperCardUpdated extends Notification implements ShouldQueue
             ->greeting(__('notifications.greeting', ['name' => $notifiable->name]))
             ->line($this->text('body'))
             ->lineIf($this->reason !== null, __('notifications.reason', ['reason' => $this->reason]))
+            ->lineIf($this->requestClosed, __('notifications.shipper_card.renewal_closed_by_suspension'))
             ->action(__('notifications.shipper_card.open'), PortailUrl::to('espace/carte', app()->getLocale()))
             ->salutation(__('notifications.salutation'));
     }
@@ -52,7 +60,7 @@ class ShipperCardUpdated extends Notification implements ShouldQueue
             'event' => $this->change,
             'number' => $this->card->number,
             'title' => $this->text('title'),
-            'body' => $this->text('body'),
+            'body' => $this->requestClosed ? $this->text('body').' '.__('notifications.shipper_card.renewal_closed_by_suspension') : $this->text('body'),
             'reason' => $this->reason,
         ];
     }

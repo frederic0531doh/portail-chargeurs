@@ -114,6 +114,8 @@ return [
     'shipper_card_payment_required' => 'This request has a fee: it can be completed once the payment is confirmed.',
     'shipper_card_no_document' => 'The document is only available for a card that is currently valid.',
     'shipper_card_pdf_pending' => 'The document is being prepared. Please try again in a moment.',
+    'shipper_card_organization_not_verified' => 'The organisation must be verified by the OIC before its card is issued.',
+    'shipper_card_no_open_request' => 'No request is in progress for this card.',
     'payment_already_paid' => 'This file has already been paid.',
     'payment_amount_changed' => 'The amount of this file has just been corrected by the OIC. Check it, then start the payment again.',
     'payment_not_due' => 'There is nothing to pay on this file at the moment.',

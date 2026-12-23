@@ -11,6 +11,8 @@ use App\Models\Contracts\Payable;
 use App\Support\PortailUrl;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -57,6 +59,32 @@ class ShipperCard extends Model implements Payable
     protected function reference(): Attribute
     {
         return Attribute::get(fn () => $this->number);
+    }
+
+    /**
+     * Numéro contenant le terme (recherche globale de l'administration), cartes émises seulement. Les caractères
+     * `\`, `%` et `_` sont retirés ; un terme vide ne trouve rien.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function searchNumber(Builder $query, string $term): void
+    {
+        $term = trim(str_replace(['\\', '%', '_'], '', $term));
+
+        if ($term === '') {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->whereNotNull('number')->whereLike('number', "%{$term}%");
+    }
+
+    /** Première demande refusée par l'OIC : une nouvelle demande est possible. */
+    public function isRefused(): bool
+    {
+        return $this->status === ShipperCardStatus::Refused;
     }
 
     /** Carte émise au moins une fois : numéro, QR code et dates sont écrits. */

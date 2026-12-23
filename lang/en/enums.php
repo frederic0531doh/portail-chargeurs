@@ -78,6 +78,7 @@ return [
         'expiring' => 'Due for renewal',
         'expired' => 'Expired',
         'suspended' => 'Suspended',
+        'refused' => 'Request refused',
     ],
     'seminar_registration_status' => [
         'pending' => 'Pending',

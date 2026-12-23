@@ -7,7 +7,8 @@ use App\Enums\Contracts\Status;
 
 /**
  * Carte du chargeur. `active`, `expiring` ou `expired → active` : renouvellement ; `suspended → active`, `expiring` ou
- * `expired` : réactivation, selon l'échéance.
+ * `expired` : réactivation, selon l'échéance. `pending → refused` : demande refusée ; `refused → pending` : nouvelle
+ * demande, `refused → active` : émission au guichet.
  */
 enum ShipperCardStatus: string implements Status
 {
@@ -18,13 +19,14 @@ enum ShipperCardStatus: string implements Status
     case Expiring = 'expiring';
     case Expired = 'expired';
     case Suspended = 'suspended';
+    case Refused = 'refused';
 
     public function color(): string
     {
         return match ($this) {
             self::Pending, self::Expiring, self::Suspended => 'wait',
             self::Active => 'ok',
-            self::Expired => 'draft',
+            self::Expired, self::Refused => 'draft',
         };
     }
 
@@ -37,11 +39,12 @@ enum ShipperCardStatus: string implements Status
     public function transitions(): array
     {
         return match ($this) {
-            self::Pending => [self::Active],
+            self::Pending => [self::Active, self::Refused],
             self::Active => [self::Active, self::Expiring, self::Suspended],
             self::Expiring => [self::Active, self::Expired, self::Suspended],
             self::Expired => [self::Active],
             self::Suspended => [self::Active, self::Expiring, self::Expired],
+            self::Refused => [self::Pending, self::Active],
         };
     }
 }

@@ -33,6 +33,7 @@ class ShipperCardResource extends JsonResource
                 'is_paid' => $this->hasConfirmedPayment(),
             ] : null,
             'suspension_reason' => $this->suspension_reason,
+            'refusal_reason' => $this->refusal_reason, // motif d'un refus (statut refused) ou d'un renouvellement clos par l'OIC
             'verification_url' => $this->verificationUrl(),
             'payment' => $payment ? new PaymentResource($payment->setRelation('payable', $this->resource)) : null,
             'actions' => CardAbilities::for($request->user(), $this->resource),

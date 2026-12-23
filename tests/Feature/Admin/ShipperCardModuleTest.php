@@ -235,11 +235,11 @@ test('l’agent refait et télécharge le PDF d’une carte en cours de validit�
     $this->get(route('admin.cards.pdf', $card))->assertOk()->assertDownload('carte-chargeur-cc-42.pdf');
 });
 
-test('l’e-mail aux agents mène à la file des cartes', function () {
+test('l’e-mail aux agents mène à la fiche de la carte', function () {
     $card = app(RequestShipperCard::class)->handle($this->organization, $this->owner);
 
     Notification::assertSentTo($this->officer, ShipperCardToReview::class, function (ShipperCardToReview $notification) {
-        expect($notification->toMail($this->officer)->actionUrl)->toBe(route('admin.cards.index'));
+        expect($notification->toMail($this->officer)->actionUrl)->toBe(route('admin.cards.show', $notification->card));
 
         return true;
     });

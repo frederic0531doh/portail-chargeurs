@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
 trait SettlesShipperCard
 {
     /** Demande conclue : rappels remis à zéro, PDF à refaire. */
-    private const CLOSED_REQUEST = ['requested_at' => null, 'reminder_days' => null, 'pdf_path' => null, 'suspension_reason' => null];
+    private const CLOSED_REQUEST = ['requested_at' => null, 'reminder_days' => null, 'pdf_path' => null, 'suspension_reason' => null, 'refusal_reason' => null];
 
     /** Une demande payante en cours se conclut après son paiement. */
     private function ensurePaid(ShipperCard $card): void

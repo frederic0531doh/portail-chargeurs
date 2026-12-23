@@ -114,6 +114,8 @@ return [
     'shipper_card_payment_required' => 'Cette demande est payante : elle se conclut après la confirmation du paiement.',
     'shipper_card_no_document' => 'Le document n’est disponible que pour une carte en cours de validité.',
     'shipper_card_pdf_pending' => 'Le document est en cours de préparation. Réessayez dans un instant.',
+    'shipper_card_organization_not_verified' => 'La structure doit être vérifiée par l’OIC avant l’émission de sa carte.',
+    'shipper_card_no_open_request' => 'Aucune demande n’est en cours pour cette carte.',
     'payment_already_paid' => 'Ce dossier est déjà payé.',
     'payment_amount_changed' => 'Le montant de ce dossier vient d’être corrigé par l’OIC. Vérifiez-le, puis relancez le paiement.',
     'payment_not_due' => 'Ce dossier n’a rien à payer pour l’instant.',

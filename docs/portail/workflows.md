@@ -190,7 +190,11 @@ Règles détaillées : `domaine.md`, « Règles des services de terrain ».
 pending ──A émettre (après paiement si payant)──▶ active ──S J-60──▶ expiring ──S échéance──▶ expired
 active / expiring / expired ──C demander le renouvellement (+ paiement si payant), A renouveler──▶ active (nouvelle échéance)
 active / expiring ──A suspendre (motif)──▶ suspended ──A réactiver──▶ active | expiring | expired (selon l'échéance)
+pending ──A refuser (motif, demande non payée)──▶ refused ──C nouvelle demande──▶ pending
+(aucune carte) / refused ──A émettre au guichet (structure vérifiée)──▶ active
 ```
+
+Un renouvellement demandé (statut inchangé) peut être clos par l'agent avec un motif, s'il n'est pas payé ; la suspension clôt un renouvellement non payé, un renouvellement payé reste ouvert jusqu'à la réactivation.
 
 Le renouvellement est conclu par l'OIC (`account_officer`), après le paiement si un tarif est connu : la durée de validité est `[à fournir]`, aucune échéance n'est donc calculée seule. Rappels J-60, J-30 et J-7 au titulaire. Règles détaillées : `domaine.md`, « Règles de la carte du chargeur ».
 

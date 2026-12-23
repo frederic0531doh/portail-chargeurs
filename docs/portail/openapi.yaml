@@ -150,7 +150,7 @@ components:
         uuid: { type: string, format: uuid }
         number: { type: [string, 'null'], description: "Saisi par l'OIC à l'émission ; format [à fournir]" }
         organization: { type: object, properties: { uuid: { type: string, format: uuid }, legal_name: { type: string } } }
-        status: { type: string, enum: [pending, active, expiring, expired, suspended] }
+        status: { type: string, enum: [pending, active, expiring, expired, suspended, refused], description: "refused : première demande refusée par l'OIC, nouvelle demande possible (POST /shipper-card)" }
         status_label: { type: string }
         status_color: { type: string }
         issued_at: { type: [string, 'null'], format: date-time }
@@ -166,6 +166,7 @@ components:
             amount_xof: { type: [integer, 'null'], description: "null : rien à payer en ligne" }
             is_paid: { type: boolean }
         suspension_reason: { type: [string, 'null'] }
+        refusal_reason: { type: [string, 'null'], description: "Motif du refus de la première demande, ou de la clôture d'un renouvellement par l'OIC" }
         verification_url: { type: [string, 'null'], description: "Contenu du QR code ; null avant l'émission" }
         payment: { type: [object, 'null'], description: "Dernier paiement de la demande en cours (ressource Payment)" }
         actions:
@@ -762,12 +763,12 @@ paths:
                   data: { oneOf: [{ $ref: '#/components/schemas/ShipperCard' }, { type: 'null' }] }
                   meta: { type: object, properties: { can_request: { type: boolean }, fee_xof: { type: [integer, 'null'] }, validity_months: { type: [integer, 'null'] } } }
     post:
-      summary: Demander la carte (titulaire ou gestionnaire, structure vérifiée)
+      summary: Demander la carte (titulaire ou gestionnaire, structure vérifiée ; aussi après un refus)
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/ActiveOrganization'
       responses:
-        '201': { description: "Carte en attente", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/ShipperCard' } } } } } }
+        '201': { description: "Carte en attente (après un refus : la même carte, repassée à pending)", content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/ShipperCard' } } } } } }
         '403': { description: "Rôle insuffisant ou structure non vérifiée", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '409': { description: "shipper_card.already_exists", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /shipper-card/renew:

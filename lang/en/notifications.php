@@ -129,6 +129,9 @@ return [
         'suspended' => ['title' => 'Shipper card suspended', 'body' => 'The OIC has suspended your shipper card :number.'],
         'reactivated' => ['title' => 'Shipper card reactivated', 'body' => 'The OIC has lifted the suspension of your shipper card :number.'],
         'expired' => ['title' => 'Shipper card expired', 'body' => 'Your shipper card :number expired on :date. Request its renewal from your account.'],
+        'refused' => ['title' => 'Shipper card request refused', 'body' => 'The OIC has refused your shipper card request. You can make a new request from your account.'],
+        'renewal_closed' => ['title' => 'Renewal request closed', 'body' => 'The OIC has closed your renewal request for shipper card :number.'],
+        'renewal_closed_by_suspension' => 'Your pending renewal request has been closed.',
         'reminder' => [
             'title' => 'Shipper card to renew',
             'body' => '{0} Your shipper card :number expires today. Request its renewal.|{1} Your shipper card :number expires tomorrow (:date). Request its renewal.|[2,*] Your shipper card :number expires in :count days (:date). Request its renewal.',
