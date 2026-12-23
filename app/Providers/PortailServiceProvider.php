@@ -24,7 +24,7 @@ class PortailServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(['components.portail.sidebar', 'components.portail.topbar'], ShipperComposer::class);
-        View::composer(['components.portail.header', 'components.portail.footer', 'portail.home', 'portail.help', 'portail.services.show'], SiteComposer::class);
+        View::composer(['components.portail.header', 'components.portail.footer', 'portail.home', 'portail.help', 'portail.services.show', 'portail.app.tickets.aside', 'portail.help.ticket', 'portail.help.ticket-expired'], SiteComposer::class);
 
         $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler) {
             $handler->renderable($this->returnToUpload(...));

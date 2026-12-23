@@ -65,7 +65,7 @@ test('la fiche BSC reprend les rubriques de la maquette, dans l’ordre', functi
         'Pièces à fournir', 'Connaissement (Bill of Lading)', '[Autres pièces à confirmer par l’OIC]',
         'Questions fréquentes', 'aria-expanded="true"', 'Puis-je faire ma demande sans compte ?', 'aria-expanded="false"', 'Comment suivre l’état de ma demande ?',
         'Compte chargeur requis', 'Faire une demande de BSC', 'Se connecter et demander', 'Créer un compte chargeur',
-        'Documents à télécharger', 'Aucun document disponible', 'Une question ?', '+225 27 21 25 99 33', 'Nous contacter',
+        'Documents à télécharger', 'Aucun document disponible', 'Une question ?', '+225 27 21 25 99 33', 'href="http://localhost/aide?service=bsc#ticket"', 'Créer un ticket',
         'Autres plateformes en ligne', 'DUT en ligne', 'Bourse de Fret électronique', 'Géolocalisation des convois', 'SYSANEV',
     ], false)->assertDontSee('Informations à venir')->assertDontSee('Quel est le coût du BSC ?')->assertDontSee('Que faire en cas d’erreur sur un BSC validé ?');
 });

@@ -38,7 +38,8 @@
     <div class="sb-grp" style="padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12)">
         {{-- Absent de la maquette : accès à la structure. Le profil s'ouvre depuis la barre supérieure. --}}
         <a href="{{ route('app.organization') }}" @class(['sb-a', 'on' => $active === 'organization']) @if ($active === 'organization') aria-current="page" @endif><x-portail.icon name="org" />{{ __('portail.app.organization') }}</a>
-        <a href="{{ route('app.tickets.index') }}" @class(['sb-a', 'on' => $active === 'tickets']) @if ($active === 'tickets') aria-current="page" @endif><x-portail.icon name="ticket" />{{ __('portail.sidebar.support') }}</a>
+        @php($openTickets = $counters['tickets'] ?? 0)
+        <a href="{{ route('app.tickets.index') }}" @class(['sb-a', 'on' => $active === 'tickets']) @if ($active === 'tickets') aria-current="page" @endif><x-portail.icon name="ticket" />{{ __('portail.sidebar.support') }}@if ($openTickets)<span class="n"><span aria-hidden="true">{{ $openTickets }}</span><span class="sr-only">{{ trans_choice('portail.sidebar.tickets_open', $openTickets) }}</span></span>@endif</a>
         <form method="post" action="{{ route('logout') }}" style="margin: 0">@csrf<button type="submit" class="sb-a"><x-portail.icon name="login" />{{ __('portail.sidebar.logout') }}</button></form>
     </div>
 </nav>

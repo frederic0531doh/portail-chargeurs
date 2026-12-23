@@ -9,7 +9,7 @@
         <div style="display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; padding-bottom: 44px; border-bottom: 1px solid rgba(255,255,255,.12)">
             <p style="margin: 0; font-family: Jost, sans-serif; font-weight: 700; font-size: 38px; line-height: 44px; letter-spacing: -0.02em; max-width: 640px">{{ __('portail.footer.question') }} <span style="color: #F27E2F">{{ __('portail.footer.answer') }}</span></p>
             <div style="display: flex; flex-wrap: wrap; gap: 12px">
-                <x-portail.pill :href="route('help')" icon="arrow">{{ __('portail.actions.contact') }}</x-portail.pill>
+                <x-portail.pill :href="route('help').'#ticket'" icon="arrow">{{ __('portail.help.create_ticket') }}</x-portail.pill>
                 @if (filled($links['website'] ?? null))
                     <x-portail.pill :href="$links['website']" variant="ghost">{{ __('portail.footer.site') }}</x-portail.pill>
                 @endif

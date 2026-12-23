@@ -37,12 +37,21 @@ class ShipperCounters extends Counters
             ->count();
     }
 
+    /** Tickets reçus ou en cours de la structure (Ticket::open()), quel que soit le demandeur. */
+    public function ticketsOpen(): int
+    {
+        return $this->counted->tickets()->open()->count();
+    }
+
     /** @return array<string, int> entrée du menu => dossiers en cours */
     public function menu(): array
     {
         $field = $this->fieldPending()->groupBy(fn (array $row) => self::menuKey($row['type']))
             ->map(fn (Collection $rows) => $rows->sum('total'));
 
-        return ['bsc' => $this->bscPending(), 'geo' => $this->convoysActive(), ...$field, 'form' => $this->seminarsOpen()];
+        return [
+            'bsc' => $this->bscPending(), 'geo' => $this->convoysActive(), ...$field, 'form' => $this->seminarsOpen(),
+            'tickets' => $this->ticketsOpen(),
+        ];
     }
 }

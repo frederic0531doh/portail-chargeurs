@@ -24,6 +24,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -80,6 +81,12 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e instanceof EmailCorrectionRefused && ! $request->expectsJson()) {
                 return to_route($request->user()?->hasVerifiedEmail() ? 'app.dashboard' : 'verification.notice')
                     ->with('error', $e->getMessage())->withInput($request->only('email'));
+            }
+
+            // Lien de suivi d'un ticket invité expiré ou altéré : page qui explique comment en obtenir un nouveau.
+            if ($e instanceof InvalidSignatureException && $request->routeIs('help.tickets.*')) {
+                return response()->view('portail.help.ticket-expired', ['days' => config('portail.tickets.guest_link_days')], 403)
+                    ->header('X-Robots-Tag', 'noindex, nofollow');
             }
 
             if ($e instanceof RegistrationClosed && ! $request->expectsJson()) {

@@ -135,11 +135,13 @@ test('tous les liens internes et les ancres répondent', function (string $home)
 
     expect($links)->not->toContain('#')->not->toContain('');
 
-    $links->filter(fn (string $href) => str_starts_with($href, 'http://localhost'))->each(function (string $href) use ($html) {
+    $links->filter(fn (string $href) => str_starts_with($href, 'http://localhost'))->each(function (string $href) use ($html, $home) {
         [$url, $anchor] = array_pad(explode('#', $href, 2), 2, null);
-        $anchor ? expect($html)->toContain('id="'.$anchor.'"') : null;
+        $response = $this->get($url);
+        // Ancre de l'accueil, ou d'une autre page (« Créer un ticket » : /aide#ticket).
+        $anchor ? expect(rtrim($url, '/') === rtrim($home, '/') ? $html : $response->getContent())->toContain('id="'.$anchor.'"', $href) : null;
 
-        $status = $this->get($url)->status();
+        $status = $response->status();
         expect($status)->toBe(str_ends_with($url, '/espace') ? 302 : 200, $href);
     });
 

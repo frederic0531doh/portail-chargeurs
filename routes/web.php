@@ -13,13 +13,16 @@ use App\Http\Controllers\Portail\App\FieldController;
 use App\Http\Controllers\Portail\App\FreightCapacityController;
 use App\Http\Controllers\Portail\App\FreightController;
 use App\Http\Controllers\Portail\App\FreightProposalController;
+use App\Http\Controllers\Portail\App\NotificationController;
 use App\Http\Controllers\Portail\App\OrganizationController;
 use App\Http\Controllers\Portail\App\OrganizationDocumentController;
 use App\Http\Controllers\Portail\App\OrganizationMemberController;
 use App\Http\Controllers\Portail\App\SeminarController;
+use App\Http\Controllers\Portail\App\TicketController;
 use App\Http\Controllers\Portail\App\VehicleController;
 use App\Http\Controllers\Portail\ComponentDemoController;
 use App\Http\Controllers\Portail\CorrectEmailController;
+use App\Http\Controllers\Portail\GuestTicketController;
 use App\Http\Controllers\Portail\HelpController;
 use App\Http\Controllers\Portail\HomeController;
 use App\Http\Controllers\Portail\InvitationController;
@@ -45,6 +48,17 @@ Route::get('/documents/{document:uuid}', DocumentDownloadController::class)->whe
 // Publication de l'Observatoire (portail-api) : publique pour tous, réservée aux chargeurs connectés ; 404 sinon.
 Route::get('/observatoire/publications/{publication:uuid}', ObservatoryPublicationDownloadController::class)->whereUuid('publication')->middleware('throttle:60,1,download-publication')->name('observatory.publications.download');
 Route::get('/aide', HelpController::class)->name('help');
+// Ticket sans compte (OpenGuestTicket : champ piège, délai de saisie et limites par adresse IP et par e-mail).
+Route::post('/aide/tickets', [GuestTicketController::class, 'store'])->middleware('throttle:20,1,guest-ticket')->name('help.tickets.store');
+// Suivi par le lien signé des e-mails (GuestTicketLink::ROUTE) ; lien expiré ou altéré : page « lien expiré » (bootstrap/app.php).
+Route::controller(GuestTicketController::class)->prefix('aide/tickets/{ticket}')->whereUuid('ticket')->name('help.tickets.')
+    ->middleware([KeepAddressPrivate::class, 'throttle:60,1,guest-ticket-page', 'signed'])->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('/reponse', 'reply')->name('reply');
+        Route::post('/cloture', 'close')->name('close');
+        Route::get('/piece-jointe', 'attachment')->name('attachment');
+        Route::get('/messages/{message}/piece-jointe', 'messageAttachment')->whereUuid('message')->name('messages.attachment');
+    });
 // QR code d'un DUT : jamais en cache, car un DUT peut être annulé. Limite large : un réseau mobile partage ses adresses IP.
 Route::get('/verifier/dut/{token}', [VerificationController::class, 'dut'])->middleware([KeepAddressPrivate::class, 'throttle:60,1,verify-dut'])->name('verify.dut');
 // Suivi partagé d'un convoi (ShareConvoy) : mêmes précautions que le QR code d'un DUT.
@@ -206,7 +220,13 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
         Route::get('/inscriptions/{registration}/attestation', 'certificate')->whereUuid('registration')->name('certificate'); // adresse signée
     });
 
-    Route::view('/notifications', 'portail.app.notifications')->name('notifications');
+    // Notifications en base de la personne connectée (404 pour celle d'une autre personne)
+    Route::controller(NotificationController::class)->prefix('notifications')->name('notifications')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/lecture', 'readAll')->name('.read-all');
+        Route::get('/{notification}', 'open')->whereUuid('notification')->name('.open');
+        Route::post('/{notification}/lecture', 'read')->whereUuid('notification')->name('.read');
+    });
     Route::view('/profil', 'portail.app.profile')->name('profile');
 
     Route::get('/structure', [OrganizationController::class, 'show'])->name('organization');
@@ -236,7 +256,20 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
         });
     });
 
-    Route::view('/assistance', 'portail.app.tickets.index')->name('tickets.index');
+    // Assistance : tickets de la structure active ; un ticket hors des structures de la personne donne 404 (TicketPolicy::view).
+    Route::controller(TicketController::class)->prefix('assistance')->name('tickets.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nouveau', 'create')->name('create');
+        Route::post('/nouveau', 'store')->middleware(CheckShownOrganization::class)->name('store');
+
+        Route::prefix('{ticket}')->whereUuid('ticket')->middleware('can:view,ticket')->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('/reponse', 'reply')->name('reply');
+            Route::post('/cloture', 'close')->name('close');
+            Route::get('/piece-jointe', 'attachment')->name('attachment');
+            Route::get('/messages/{message}/piece-jointe', 'messageAttachment')->whereUuid('message')->name('messages.attachment');
+        });
+    });
 });
 
 // Démonstration des composants : 404 hors environnement local

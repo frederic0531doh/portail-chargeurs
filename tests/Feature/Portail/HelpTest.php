@@ -27,10 +27,11 @@ test('la page présente les coordonnées, les questions, le compte et les fiches
             'Treichville, rue Le Havre, Zone portuaire', '01 BP 3709 Abidjan 01', 'Horaires d’ouverture', '[à fournir]',
             'Questions fréquentes', 'BSC en ligne — Bordereau de Suivi de Cargaison', 'href="http://localhost/services/bsc"', 'Puis-je faire ma demande sans compte ?',
             'Votre compte', 'href="http://localhost/connexion"', 'href="http://localhost/inscription"', 'href="http://localhost/mot-de-passe-oublie"',
-            'id="fiches"', 'Plateformes en ligne', 'Services de terrain', 'Accompagnement',
-        ], false)->assertDontSee('Quel est le coût du BSC ?')->assertDontSee('préciser par l’OIC')->assertDontSee('ticket')->assertDontSee('jusqu’à sa résolution')->assertDontSee('provisoire')->assertDontSee('portail.help')->getContent();
+            'id="ticket"', '02 — Écrire à l’assistance', 'Envoyer ma question',
+            'id="fiches"', '03 — Fiches des services', 'Plateformes en ligne', 'Services de terrain', 'Accompagnement',
+        ], false)->assertDontSee('Quel est le coût du BSC ?')->assertDontSee('préciser par l’OIC')->assertDontSee('jusqu’à sa résolution')->assertDontSee('provisoire')->assertDontSee('portail.help')->getContent();
 
-    expect(substr_count($html, '<h1'))->toBe(1)->and(substr_count($html, '<form'))->toBe(1); // langue
+    expect(substr_count($html, '<h1'))->toBe(1)->and(substr_count($html, '<form'))->toBe(2); // langue, ticket
     $sheets = substr($html, strpos($html, 'id="fiches"'), strpos($html, '<footer') - strpos($html, 'id="fiches"'));
     expect(preg_match_all('~href="http://localhost/services/[a-z-]+"~', $sheets))->toBe(12);
 });
@@ -117,14 +118,15 @@ test('une coordonnée absente ou attendue est marquée, sans lien vide', functio
 
 test('tous les accès à l’aide mènent à la page', function (string $prefix, string $label) {
     $help = 'http://localhost'.$prefix.'/aide';
-    $count = fn (string $path) => substr_count($this->get('http://localhost'.$prefix.$path)->getContent(), 'href="'.$help.'"');
+    // Page Aide, ou son formulaire de ticket (#ticket, ?service=).
+    $count = fn (string $path) => preg_match_all('~href="'.preg_quote($help, '~').'["#?]~', $this->get('http://localhost'.$prefix.$path)->getContent());
 
-    expect($count('/'))->toBe(4) // en-tête, liste des invités, section #aide, pied de page
+    expect($count('/'))->toBe(4) // en-tête, liste des invités, section #aide (« Créer un ticket »), pied de page
         ->and($count('/services/bsc'))->toBe(3)
         ->and($count('/aide'))->toBe(2)
         ->and($count('/inconnu'))->toBe(1);
     $this->get('http://localhost'.$prefix.'/')->assertSee('id="aide"', false)->assertSee($label)->assertDontSee('/#aide"', false);
-})->with([['', 'Ouvrir la page Aide'], ['/en', 'Open the Help page']]);
+})->with([['', 'Créer un ticket'], ['/en', 'Create a ticket']]);
 
 test('l’accueil, l’inscription et l’aide annoncent la même règle d’ouverture', function (string $locale, string $rule) {
     $prefix = 'http://localhost'.($locale === 'en' ? '/en' : '');

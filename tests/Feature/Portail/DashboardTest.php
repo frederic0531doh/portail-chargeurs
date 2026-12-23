@@ -370,7 +370,7 @@ test('le nombre de requêtes SQL reste stable quand les dossiers augmentent', fu
         $fill();
     }
 
-    expect($count())->toBe($few)->and($few)->toBeLessThanOrEqual(22);
+    expect($count())->toBe($few)->and($few)->toBeLessThanOrEqual(23); // dont le compteur des tickets du menu
 })->with(['', '?q=2026']);
 
 test('les dossiers de démonstration donnent les chiffres attendus', function () {

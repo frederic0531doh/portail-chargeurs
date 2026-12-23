@@ -1,12 +1,18 @@
 {{--
-    Aide (aucune maquette) : bandeau et cartes de la fiche service. Styles : pages/service.css et pages/aide.css.
-    TODO portail-api : formulaire de ticket sans compte, à ajouter ici avec le module Assistance.
+    Aide (aucune maquette) : bandeau et cartes de la fiche service. Styles : pages/service.css, pages/aide.css et
+    pages/assistance.css. Ticket sans compte (#ticket) : GuestTicketController, protégé par TicketSpamGuard (champ piège
+    et jeton de formulaire). Un chargeur connecté est renvoyé vers son espace.
 --}}
 @extends('layouts.portail-public', ['active' => 'Aide', 'title' => __('portail.nav.help'), 'description' => __('portail.help.description')])
 
 @php
     $address = array_filter([$contact['address'] ?? null, $contact['postal_box'] ?? null], \App\Http\Controllers\Portail\Support\Catalog::isProvided(...));
     $byCategory = $published->groupBy(fn ($service) => $service->category->value);
+    $isShipper = (bool) auth()->user()?->isShipper();
+    $services = ['' => __('portail.help.form.service_none'), ...$published->mapWithKeys(fn ($service) => [$service->slug => (string) $service->t('title')])->all()];
+    $chosen = is_string(request()->query('service')) && isset($services[request()->query('service')]) ? request()->query('service') : '';
+    $sent = session('ticket_sent');
+    $refused = session('ticket_refused');
 @endphp
 
 @section('content')
@@ -77,6 +83,69 @@
                             @endif
                             <a href="{{ route('password.request') }}" class="hp-forgot">{{ __('portail.auth.forgot') }}</a>
                         @endif
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section class="ep-sec hp-ticket" id="ticket" aria-labelledby="titre-ticket" tabindex="-1">
+        <div class="ep-wrap">
+            <x-portail.section-head id="titre-ticket" :eyebrow="__('portail.help.ticket_eyebrow')" :title="__('portail.help.ticket_title')" :accent="__('portail.help.ticket_accent')" />
+            <div class="ep-split sv-split">
+                <div class="main">
+                    @if ($sent)
+                        <div class="ep-card hp-sent" role="status">
+                            <span class="pt-ic" aria-hidden="true"><x-portail.icon name="check" /></span>
+                            <h3 class="ep-h3">{{ __('portail.help.form.sent_title') }}</h3>
+                            <p class="ep-txt">{{ __('portail.help.form.sent', ['reference' => $sent['reference'], 'email' => $sent['email']]) }}</p>
+                            <p class="ep-sm">{{ __('portail.help.form.sent_spam') }}</p>
+                        </div>
+                    @elseif ($isShipper)
+                        <div class="ep-card hp-sent">
+                            <p class="ep-txt">{{ __('portail.help.form.member') }}</p>
+                            <x-portail.pill :href="route('app.tickets.create', array_filter(['service' => $chosen]))" icon="arrow">{{ __('portail.help.form.member_action') }}</x-portail.pill>
+                        </div>
+                    @else
+                        <form method="post" action="{{ route('help.tickets.store') }}" class="ep-card dc-form hp-form" novalidate data-once>
+                            @csrf
+                            <input type="hidden" name="{{ \App\Support\Ticket\TicketSpamGuard::FORM_TOKEN }}" value="{{ \App\Support\Ticket\TicketSpamGuard::formToken() }}">
+                            {{-- Champ piège : invisible et hors de l'ordre de tabulation, il doit rester vide. --}}
+                            <div class="hp-trap" aria-hidden="true">
+                                <label for="f-{{ \App\Support\Ticket\TicketSpamGuard::HONEYPOT }}">{{ __('portail.help.form.honeypot') }}</label>
+                                <input type="text" id="f-{{ \App\Support\Ticket\TicketSpamGuard::HONEYPOT }}" name="{{ \App\Support\Ticket\TicketSpamGuard::HONEYPOT }}" value="" tabindex="-1" autocomplete="off">
+                            </div>
+
+                            @if ($refused)
+                                <div class="flash flash--error hp-refused" role="alert">
+                                    <p class="ep-h4">{{ __('portail.help.form.'.($refused['code'] === 'ticket.too_many' ? 'too_many_title' : 'rejected_title')) }}</p>
+                                    <p>{{ $refused['message'] }}</p>
+                                </div>
+                            @elseif ($errors->any())
+                                <p class="flash flash--error" role="alert">{{ __('portail.bsc.errors.summary') }}</p>
+                            @endif
+
+                            <p class="ep-sm">{{ __('portail.help.form.lead') }}</p>
+                            <div class="ep-form">
+                                <x-portail.field name="name" :label="__('portail.help.form.name')" required maxlength="255" autocomplete="name" />
+                                <x-portail.field name="email" type="email" :label="__('portail.help.form.email')" required maxlength="255" autocomplete="email" :help="__('portail.help.form.email_help')" />
+                                <x-portail.field name="phone" type="tel" :label="__('portail.help.form.phone')" maxlength="30" autocomplete="tel" />
+                                <x-portail.field name="service" type="select" :label="__('portail.help.form.service')" :options="$services" :value="$chosen" />
+                                <x-portail.field name="subject" :label="__('portail.help.form.subject')" required :maxlength="config('portail.tickets.subject_max')" full />
+                                <x-portail.field name="body" type="textarea" :label="__('portail.help.form.body')" required rows="7" :maxlength="config('portail.tickets.body_max')" :help="__('portail.help.form.body_help', ['max' => \App\Http\Controllers\Portail\Support\Figure::format(config('portail.tickets.body_max'))])" full />
+                            </div>
+                            <p class="ep-xs">{{ __('portail.help.form.no_attachment') }}</p>
+                            <x-portail.pill type="submit" icon="arrow" class="tk-submit">{{ __('portail.help.form.submit') }}</x-portail.pill>
+                        </form>
+                    @endif
+                </div>
+
+                <aside class="side">
+                    <div class="ep-dark">
+                        <h3 class="ep-h3">{{ __('portail.help.form.other') }}</h3>
+                        <p class="ep-sm hm-contact"><x-portail.contact-link type="phone" :value="$contact['phone'] ?? null" /><br><x-portail.contact-link type="email" :value="$contact['email'] ?? null" /></p>
+                        <p class="ep-num-label">{{ __('portail.help.form.delay') }}</p>
+                        <p class="ep-sm" lang="fr">[à fournir]</p>
                     </div>
                 </aside>
             </div>

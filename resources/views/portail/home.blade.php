@@ -175,9 +175,7 @@
                 <h3 class="ep-h3" style="font-size: 26px; line-height: 32px">{{ __('portail.help.title') }}</h3>
                 <p class="ep-sm">{{ __('portail.help.text') }}</p>
                 <p class="ep-sm hm-contact"><x-portail.contact-link type="phone" :value="$contact['phone'] ?? null" /><br><x-portail.contact-link type="email" :value="$contact['email'] ?? null" /></p>
-                {{-- TODO portail-api : bouton « Créer un ticket » de la maquette, à remettre avec l'action de ticket invité. --}}
-                <p class="ep-sm">{{ __('portail.help.form_soon') }}</p>
-                <x-portail.pill :href="route('help')" icon="arrow" class="hm-help">{{ __('portail.help.open') }}</x-portail.pill>
+                <x-portail.pill :href="route('help').'#ticket'" icon="arrow" class="hm-help">{{ __('portail.help.create_ticket') }}</x-portail.pill>
             </div>
         </div>
     </section>

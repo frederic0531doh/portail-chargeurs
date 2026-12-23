@@ -111,6 +111,7 @@ class OrganizationController extends Controller
             'convoy' => [$organization->convoys(), 'app.convoys.show'],
             'freight' => [$organization->freightOffers(), 'app.freight.offers.show'],
             'field_request' => [$organization->fieldRequests(), 'app.field.show'],
+            'ticket' => [$organization->tickets(), 'app.tickets.show'],
         ];
 
         foreach ($types as $type => [$files, $route]) {
