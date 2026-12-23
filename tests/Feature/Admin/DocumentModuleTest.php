@@ -213,7 +213,7 @@ test('la fiche service mène à la fiche du document lié', function () {
     $this->actingAs($this->editor)->get(route('admin.services.show', $service))->assertOk()
         ->assertSeeHtml('href="'.route('admin.documents.show', $document).'"')
         ->assertSeeHtml('href="'.route('admin.documents.download', $document).'"')
-        ->assertDontSeeHtml('href="'.route('services.document', [$service, $document]).'"');
+        ->assertDontSeeHtml('href="'.url('/services/'.$service->slug.'/documents/'));
 });
 
 /**

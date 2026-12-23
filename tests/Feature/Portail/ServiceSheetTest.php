@@ -170,7 +170,7 @@ test('seuls les documents publiés et présents sont proposés au téléchargeme
     $hidden = $create(['title_fr' => 'Guide masqué', 'path' => 'documents/guide.pdf', 'is_published' => false]);
     $lost = $create(['title_fr' => 'Guide perdu', 'path' => 'documents/absent.pdf']);
     $empty = $service->documents()->whereNull('path')->first();
-    $url = fn (Document $document, string $slug = 'bsc') => FICHES."{$slug}/documents/{$document->uuid}";
+    $url = fn (Document $document) => route('documents.download', $document);
 
     $html = $this->get(FICHES.'bsc')->assertSee('Guide prêt / 2026')->assertSee('href="http://localhost/documents/'.$ready->uuid.'"', false)
         ->assertDontSee('Guide masqué')->assertDontSee('Guide perdu')->assertDontSee('Procédure d’obtention')
@@ -178,11 +178,9 @@ test('seuls les documents publiés et présents sont proposés au téléchargeme
     expect(substr_count($html, 'sv-doc"'))->toBe(1)->and($html)->toContain('ep-chip--tint">PDF<');
 
     $this->get($url($ready))->assertOk()->assertDownload('guide-pret-2026.pdf');
-    foreach ([$url($hidden), $url($lost), $url($empty), $url($ready, 'dut'), FICHES.'bsc/documents/1'] as $refused) {
-        $this->get($refused)->assertNotFound();
+    foreach ([$url($hidden), $url($lost), $url($empty), FICHES."bsc/documents/{$ready->uuid}"] as $refused) {
+        $this->get($refused)->assertNotFound(); // la dernière : ancienne adresse services.document, retirée
     }
-    $service->update(['is_published' => false]);
-    $this->get($url($ready))->assertNotFound();
 });
 
 test('un document déposé depuis l’administration (disque privé) apparaît sur la fiche une fois publié', function () {
@@ -196,8 +194,7 @@ test('un document déposé depuis l’administration (disque privé) apparaît s
         ->assertDontSee('Guide en préparation')->assertDontSee(route('documents.download', $draft));
 
     $this->get(route('documents.download', $published))->assertOk()->assertDownload('guide-du-dut-depose.pdf');
-    $this->get(FICHES."dut/documents/{$published->uuid}")->assertOk(); // ancienne adresse, lue sur le bon disque
-    $this->get(FICHES."dut/documents/{$draft->uuid}")->assertNotFound();
+    $this->get(route('documents.download', $draft))->assertNotFound();
 });
 
 test('le bouton dépend du visiteur', function () {

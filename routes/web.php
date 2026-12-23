@@ -38,7 +38,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
-Route::get('/services/{service:slug}/documents/{document:uuid}', [ServiceController::class, 'document'])->whereUuid('document')->name('services.document');
 // Document publié (module Documents, portail-api) : 404 s'il n'est pas publié, retiré ou sans fichier.
 Route::get('/documents/{document:uuid}', DocumentDownloadController::class)->whereUuid('document')->middleware('throttle:60,1,download-document')->name('documents.download');
 Route::get('/aide', HelpController::class)->name('help');

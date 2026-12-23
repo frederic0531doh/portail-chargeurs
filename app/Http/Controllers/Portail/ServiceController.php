@@ -14,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ServiceController extends Controller
 {
@@ -63,17 +62,6 @@ class ServiceController extends Controller
             },
             'actionUrl' => $this->actionUrl($request, $service),
         ]);
-    }
-
-    /**
-     * Ancienne adresse de téléchargement, gardée pour les liens déjà diffusés : le fichier est lu sur son disque
-     * (Document::download()). La fiche service lie désormais vers `documents.download`.
-     */
-    public function document(Service $service, Document $document): StreamedResponse
-    {
-        abort_unless($service->is_published && $document->service_id === $service->id && $document->isDownloadable(), 404);
-
-        return $document->download();
     }
 
     /**
