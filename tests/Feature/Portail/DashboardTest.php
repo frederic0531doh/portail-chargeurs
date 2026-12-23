@@ -16,6 +16,7 @@ use App\Models\DutDocument;
 use App\Models\FieldRequest;
 use App\Models\FreightOffer;
 use App\Models\FreightProposal;
+use App\Models\ObservatoryPublication;
 use App\Models\Organization;
 use App\Models\SeminarSession;
 use App\Models\Service;
@@ -324,6 +325,23 @@ test('la carte, le prochain séminaire et les services viennent de la base', fun
     $html = $this->get(ESPACE)->assertSee('Carte du chargeur à renouveler')->assertSee('N° C-77 · valide jusqu’au 1 mars 2027')
         ->assertSeeInOrder(['Session de janvier', '15 janv. 2027 · Bouaké'])->getContent();
     expect(substr_count($html, 'class="svc"'))->toBe(11);
+});
+
+test('la dernière publication de l’Observatoire est la plus récente lisible par le chargeur, réservée comprise', function () {
+    ObservatoryPublication::factory()->create(['title_fr' => 'Bulletin public', 'published_at' => '2026-12-01 10:00:00']);
+    ObservatoryPublication::factory()->create(['title_fr' => 'Étude réservée', 'published_at' => '2026-12-10 10:00:00', 'is_public' => false]);
+    ObservatoryPublication::factory()->create(['title_fr' => 'Rapport non publié', 'published_at' => '2026-12-15 10:00:00', 'is_published' => false]);
+    ObservatoryPublication::factory()->create(['title_fr' => 'Bulletin à paraître', 'published_at' => '2026-12-30 10:00:00']);
+
+    $this->get(ESPACE)->assertOk()->assertSeeInOrder([__('portail.dashboard.publication'), 'Étude réservée', '10 déc. 2026'])
+        ->assertDontSee('Rapport non publié')->assertDontSee('Bulletin à paraître')->assertDontSee('Bulletin public');
+});
+
+test('le prochain séminaire n’est jamais une session annulée', function () {
+    SeminarSession::factory()->create(['title_fr' => 'Session annulée', 'starts_at' => '2027-01-05 09:00:00', 'cancelled_at' => now()]);
+    SeminarSession::factory()->create(['title_fr' => 'Session maintenue', 'starts_at' => '2027-01-20 09:00:00']);
+
+    $this->get(ESPACE)->assertSee('Session maintenue')->assertDontSee('Session annulée');
 });
 
 test('le nombre de requêtes SQL reste stable quand les dossiers augmentent', function (string $query) {

@@ -31,7 +31,54 @@
 .cc-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .cc-actions{margin-top:auto}
 
+/* SYSANEV (à venir) */
+.ep-dark.cc-sysanev{gap:14px;padding:32px;scroll-margin-top:20px}
+.cc-sysanev p{margin:0;max-width:640px}
+.cc-sysanev .ep-h3{margin:0;font-size:30px;line-height:36px;font-weight:700}
+.cc-sysanev-tag{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cc-sysanev-tag .mx-eyebrow{color:#BDC8DC}
+.cc-badge{display:inline-flex;padding:5px 12px;border-radius:999px;background:#F27E2F;color:#FFFFFF;font-weight:700;font-size:12.5px}
+
+/* Séminaires et Observatoire */
+.cc-bottom{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.ep-card.cc-seminars{flex:999 1 520px;min-width:0;padding:24px;gap:14px;scroll-margin-top:20px}
+.cc-seminars-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.cc-seminars-head .ep-h3{margin:0}
+.ep-chip.cc-chip{min-height:36px;cursor:pointer;font-family:inherit}
+.ep-chip.cc-chip:hover{border-color:#065495}
+.cc-panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cc-panel:focus-visible{outline:3px solid #F27E2F;outline-offset:4px;border-radius:12px}
+.cc-panel p{margin:0}
+.cc-session{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cc-session-tags{display:flex;flex-wrap:wrap;gap:6px}
+.cc-cancelled .ep-label{text-decoration:line-through;text-decoration-thickness:1px}
+.cc-cell-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.cc-cell-actions form{margin:0}
+.cc-cell-actions code{font-size:12px;overflow-wrap:anywhere;white-space:normal}
+.cc-break{overflow-wrap:anywhere}
+.cc-alert{color:#B42318;font-weight:600}
+.cc-register{display:flex;flex-direction:column;gap:16px;padding:20px;border-radius:18px;background:#F5F8FC;border:1px solid #DCE5EF;scroll-margin-top:20px}
+.cc-register-head{display:flex;flex-direction:column;gap:4px}
+.cc-register-head .ep-h4{margin:0}
+.cc-otl{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px;scroll-margin-top:20px}
+.cc-otl > .mx-eyebrow{margin:0}
+.ep-row.cc-otl-row{justify-content:space-between}
+.ep-row.cc-otl-row svg{flex:none;color:#065495}
+.cc-otl-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cc-otl-text .ep-label{margin:0;overflow-wrap:anywhere}
+.cc-otl-summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep-row.cc-otl-indicators{flex-direction:column;align-items:stretch;gap:14px}
+.cc-mode{display:flex;flex-direction:column;gap:8px}
+.cc-mode-title{margin:0;font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.cc-values{margin:0;display:flex;flex-direction:column;gap:8px}
+.cc-value{display:flex;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid #EAF1F8;font-size:14px}
+.cc-value dt{color:#1F2A37;min-width:0;overflow-wrap:anywhere}
+.cc-value dd{margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.cc-value dd b{color:#061A33;white-space:nowrap}
+
 @media (max-width:640px){
+  .ep-dark.cc-sysanev{padding:24px}
+  .cc-sysanev .ep-h3{font-size:24px;line-height:30px}
   .ep-dark.cc-card{padding:24px}
   .cc-name{font-size:24px;line-height:28px}
 }

@@ -16,6 +16,7 @@ use App\Http\Controllers\Portail\App\FreightProposalController;
 use App\Http\Controllers\Portail\App\OrganizationController;
 use App\Http\Controllers\Portail\App\OrganizationDocumentController;
 use App\Http\Controllers\Portail\App\OrganizationMemberController;
+use App\Http\Controllers\Portail\App\SeminarController;
 use App\Http\Controllers\Portail\App\VehicleController;
 use App\Http\Controllers\Portail\ComponentDemoController;
 use App\Http\Controllers\Portail\CorrectEmailController;
@@ -196,7 +197,14 @@ Route::middleware(['auth', 'verified', 'shipper'])->prefix('espace')->name('app.
         Route::get('/pdf', 'pdf')->name('pdf'); // adresse signée
         Route::get('/paiements/{payment}/recu', 'receipt')->whereUuid('payment')->name('receipt'); // adresse signée
     });
-    Route::get('/seminaires', [CardController::class, 'seminars'])->name('seminars.index');
+    // Séminaires, affichés dans /espace/carte#seminaires : inscriptions de la structure active seulement (404 sinon).
+    Route::controller(SeminarController::class)->prefix('seminaires')->name('seminars.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{session}/inscriptions', 'register')->whereUuid('session')->middleware(CheckShownOrganization::class)->name('register');
+        Route::post('/inscriptions/{registration}/annulation', 'cancel')->whereUuid('registration')->name('cancel');
+        Route::post('/inscriptions/{registration}/paiement', 'pay')->whereUuid('registration')->middleware(CheckShownOrganization::class)->name('pay');
+        Route::get('/inscriptions/{registration}/attestation', 'certificate')->whereUuid('registration')->name('certificate'); // adresse signée
+    });
 
     Route::view('/notifications', 'portail.app.notifications')->name('notifications');
     Route::view('/profil', 'portail.app.profile')->name('profile');

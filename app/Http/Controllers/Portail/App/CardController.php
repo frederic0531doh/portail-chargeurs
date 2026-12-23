@@ -8,8 +8,11 @@ use App\Actions\ShipperCard\RequestShipperCardRenewal;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portail\Support\CardScreen;
-use App\Http\Controllers\Portail\Support\DemoData;
+use App\Http\Controllers\Portail\Support\ObservatoryScreen;
+use App\Http\Controllers\Portail\Support\SeminarScreen;
 use App\Models\Payment;
+use App\Models\SeminarRegistration;
+use App\Models\SeminarSession;
 use App\Models\ShipperCard;
 use App\Services\Payment\FakePaymentGateway;
 use App\Support\Files\PrivateFile;
@@ -24,13 +27,14 @@ use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Carte du chargeur de la structure active (App-CarteChargeur.dc.html, partie carte) : demande, renouvellement,
- * paiement, PDF et reçu. Chaque action refait ses contrôles ; une transition impossible revient avec un message
- * (bootstrap/app.php). Les sections SYSANEV, séminaires et Observatoire restent provisoires.
+ * Carte du chargeur de la structure active et services d'accompagnement (App-CarteChargeur.dc.html) : demande,
+ * renouvellement, paiement, PDF et reçu de la carte ; calendrier et inscriptions aux séminaires (SeminarController) ;
+ * publications et indicateurs de l'Observatoire. Chaque action refait ses contrôles ; une transition impossible revient
+ * avec un message (bootstrap/app.php). SYSANEV reste « à venir ».
  */
 class CardController extends Controller
 {
-    public function __construct(private CardScreen $screen) {}
+    public function __construct(private CardScreen $screen, private SeminarScreen $seminars, private ObservatoryScreen $observatory) {}
 
     public function show(Request $request): View
     {
@@ -38,6 +42,9 @@ class CardController extends Controller
         $organization = $user->currentOrganization();
         $card = (new Overview($organization))->card()?->setRelation('organization', $organization);
         $payment = $card?->requestPayment();
+        $registrations = $this->seminars->registrations($organization)->each->setRelation('organization', $organization);
+        $sessions = $this->seminars->sessions();
+        $opened = $sessions->firstWhere('uuid', $request->query('inscription'));
 
         return view('portail.app.card', [
             'organization' => $organization,
@@ -45,7 +52,7 @@ class CardController extends Controller
             'state' => $this->screen->state($card),
             'screen' => $this->screen,
             'can' => $card ? CardAbilities::for($user, $card) : null,
-            'canRequest' => $card === null && Gate::allows('create', [ShipperCard::class, $organization]),
+            'canRequest' => CardAbilities::canRequest($user, $organization, $card),
             'blockers' => $this->screen->blockers($user, $organization),
             'qrCode' => $card ? CardQrCode::dataUri($card) : null,
             'pdfReady' => $card !== null && $this->screen->pdfReady($user, $card),
@@ -57,8 +64,17 @@ class CardController extends Controller
             'months' => CardValidity::months(),
             'members' => $organization->members()->count(),
             'documents' => $this->screen->documents($organization),
-            // TODO portail-api : SeminarSession (module Séminaires et Observatoire)
-            'seminars' => DemoData::seminars(),
+            'seminars' => $this->seminars,
+            'sessions' => $sessions,
+            'registrations' => $registrations,
+            'registeredBySession' => $this->seminars->registeredBySession($registrations),
+            'registrable' => $sessions->filter(fn (SeminarSession $session) => $this->seminars->canRegister($user, $organization, $session))->keyBy('uuid'),
+            'openedSession' => $opened && $this->seminars->canRegister($user, $organization, $opened) ? $opened->uuid : null,
+            'canEnroll' => Gate::allows('create', [SeminarRegistration::class, $organization]),
+            'seminarBlockers' => $this->screen->blockers($user, $organization, 'seminars'),
+            'seminarTab' => session('seminar_tab') === 'mine' ? 'mine' : 'calendar',
+            'publications' => $this->observatory->publications($user),
+            'indicators' => $this->observatory->indicators(),
         ]);
     }
 
@@ -109,11 +125,6 @@ class CardController extends Controller
         return $request->hasValidSignature()
             ? PrivateFile::download($payment->receipt_path, 'recu-carte-chargeur.pdf')
             : to_route('app.card')->with('error', __('portail.bsc.flash.link_expired'));
-    }
-
-    public function seminars(): RedirectResponse
-    {
-        return redirect()->to(route('app.card').'#seminaires');
     }
 
     /** Carte de la structure active : 404 sans carte. */

@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\URL;
  */
 class CardScreen
 {
-    /** État de l'écran : `none` (aucune carte), `pending`, `active`, `expiring`, `expired` ou `suspended`. */
+    /** État de l'écran : `none` (aucune carte), `pending`, `active`, `expiring`, `expired`, `suspended` ou `refused`. */
     public function state(?ShipperCard $card): string
     {
         return $card === null ? 'none' : $card->status->value;
@@ -63,11 +63,12 @@ class CardScreen
     }
 
     /**
-     * Pourquoi cet utilisateur ne peut ni demander, ni renouveler, ni payer ; vide s'il le peut.
+     * Pourquoi cet utilisateur ne peut ni demander, ni renouveler, ni payer ; vide s'il le peut. `$subject` : `card`
+     * (carte du chargeur) ou `seminars` (inscriptions aux séminaires), qui suivent la même règle (OrganizationPolicy::submit).
      *
      * @return list<string>
      */
-    public function blockers(User $user, Organization $organization): array
+    public function blockers(User $user, Organization $organization, string $subject = 'card'): array
     {
         if ($user->can('submit', $organization)) {
             return [];
@@ -76,7 +77,7 @@ class CardScreen
         $status = $organization->verification_status;
         $isMember = $user->organizationRole($organization) === OrganizationRole::Agent;
 
-        return array_map(fn (string $key) => __('portail.card.blocked.'.$key), array_keys(array_filter([
+        return array_map(fn (string $key) => __("portail.{$subject}.blocked.".$key), array_keys(array_filter([
             $status->value => $status !== VerificationStatus::Verified,
             'role' => $isMember && $status !== VerificationStatus::Suspended,
         ])));

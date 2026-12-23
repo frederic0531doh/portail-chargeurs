@@ -38,7 +38,7 @@ class DashboardController extends Controller
             'live' => $dashboard->isLive(),
             'services' => $catalog->all(),
             'seminar' => $dashboard->nextSeminar(),
-            'publication' => $dashboard->lastPublication(),
+            'publication' => $dashboard->lastPublication($request->user()),
         ]);
     }
 }

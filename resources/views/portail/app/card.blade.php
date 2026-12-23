@@ -1,7 +1,9 @@
 {{--
-    Carte du chargeur et services d'accompagnement (App-CarteChargeur.dc.html). Partie carte branchée sur ShipperCard :
-    visuel (numéro, structure, profil, validité, QR code) et encadré de statut (demande, paiement, renouvellement, PDF).
-    Les boutons suivent CardAbilities et ShipperCardPolicy. SYSANEV, séminaires et Observatoire : provisoires.
+    Carte du chargeur et services d'accompagnement (App-CarteChargeur.dc.html). Carte branchée sur ShipperCard :
+    visuel (numéro, structure, profil, validité, QR code) et encadré de statut (demande, refus, paiement, renouvellement,
+    PDF), boutons selon CardAbilities et ShipperCardPolicy. Séminaires (#seminaires) : calendrier, inscription et
+    inscriptions de la structure, boutons selon RegistrationAbilities. Observatoire (#observatoire) : publications
+    visibles du chargeur et indicateurs. SYSANEV (#sysanev) : à venir.
 --}}
 @php
     use App\Enums\PaymentStatus;
@@ -12,11 +14,13 @@
     $issued = $card?->isIssued() ?? false;
     $openRequest = $card?->hasOpenRequest() ?? false;
     $isRenewal = $openRequest && $issued;
-    $muted = in_array($state, ['expired', 'suspended'], true) || ($issued && ! $card->isValid());
+    $muted = in_array($state, ['expired', 'suspended', 'refused'], true) || ($issued && ! $card->isValid());
     $daysLeft = $card ? $screen->daysLeft($card) : null;
     $amount = $openRequest ? $card->amountDue() : null;
     // Raisons affichées là où le titulaire aurait un bouton : demande, paiement dû, renouvellement possible.
-    $showBlockers = $state === 'none' || ($amount !== null && ! $isPaid) || (in_array($state, ['active', 'expiring', 'expired'], true) && ! $openRequest);
+    $showBlockers = in_array($state, ['none', 'refused'], true) || ($amount !== null && ! $isPaid) || (in_array($state, ['active', 'expiring', 'expired'], true) && ! $openRequest);
+    // Dernière demande de renouvellement close par l'OIC (motif effacé à la demande suivante).
+    $renewalClosed = $issued && ! $openRequest && $state !== 'refused' && filled($card->refusal_reason);
     $hasActions = $canRequest || ($can && ($can['can_request_renewal'] || $can['can_pay'])) || $pdfReady || $receipt;
 @endphp
 @extends('layouts.portail-app', ['active' => 'carte', 'title' => __('portail.services.carte')])
@@ -64,6 +68,13 @@
             @if ($state === 'suspended')
                 <p class="dc-reason">{{ filled($card->suspension_reason) ? __('portail.card.reason', ['reason' => $card->suspension_reason]) : __('portail.card.reason_missing') }}</p>
             @endif
+            @if ($state === 'refused')
+                <p class="dc-reason">{{ filled($card->refusal_reason) ? __('portail.card.reason', ['reason' => $card->refusal_reason]) : __('portail.card.reason_missing') }}</p>
+            @endif
+            @if ($renewalClosed)
+                <p class="ep-sm">{{ __('portail.card.renewal_closed') }}</p>
+                <p class="dc-reason">{{ __('portail.card.reason', ['reason' => $card->refusal_reason]) }}</p>
+            @endif
 
             <dl class="cc-dl">
                 @if ($issued)
@@ -100,7 +111,7 @@
                         <form method="post" action="{{ route('app.card.store') }}" data-once>
                             @csrf
                             <x-portail.creation-fields />
-                            <x-portail.pill type="submit" icon="arrow">{{ __('portail.card.actions.request') }}</x-portail.pill>
+                            <x-portail.pill type="submit" icon="arrow">{{ __('portail.card.actions.'.($state === 'refused' ? 'request_again' : 'request')) }}</x-portail.pill>
                         </form>
                     @endif
                     @if ($can && $can['can_request_renewal'])
@@ -158,16 +169,17 @@
         </section>
     </div>
 
-    {{-- Sections provisoires, intégrées au module Séminaires et Observatoire. --}}
+    {{-- SYSANEV : à venir, l'OIC n'a pas choisi son mode d'intégration. Aperçu chiffré de la maquette non repris. --}}
     <x-portail.draft-notice>{{ __('portail.card.later') }}</x-portail.draft-notice>
-    <section class="ep-card" id="sysanev"><h2 class="ep-h3">{{ __('portail.services.sysanev') }}</h2><p class="ep-sm">{{ __('portail.app.soon') }}</p></section>
-    <section class="ep-card" id="seminaires" style="padding: 24px; gap: 14px">
-        <h2 class="ep-h3">{{ __('portail.services.form_long') }}</h2>
-        <x-portail.data-table min-width="620px" :caption="__('portail.services.form_long')" :columns="[__('portail.table.session'), __('portail.table.date'), __('portail.table.place')]">
-            @foreach ($seminars as $seminar)
-                <tr lang="fr"><td>{{ $seminar['title'] }}</td><td>{{ $seminar['date'] }}</td><td>{{ $seminar['city'] }}</td></tr>
-            @endforeach
-        </x-portail.data-table>
+    <section id="sysanev" class="ep-dark cc-sysanev" aria-labelledby="cc-sysanev">
+        <span class="cc-sysanev-tag"><span class="cc-badge">{{ __('portail.services.sysanev') }}</span><span class="mx-eyebrow">{{ __('portail.card.sysanev.eyebrow') }}</span></span>
+        <h2 class="ep-h3" id="cc-sysanev">{{ __('portail.card.sysanev.title') }}</h2>
+        <p class="ep-sm">{{ __('portail.card.sysanev.text') }}</p>
+        <p class="ep-sm"><b>{{ __('portail.app.soon') }}</b> · {{ __('portail.app.soon_text') }}</p>
     </section>
-    <section class="ep-card" id="observatoire"><h2 class="ep-h3">{{ __('portail.services.otl_long') }}</h2><p class="ep-sm">{{ __('portail.app.soon') }}</p></section>
+
+    <div class="cc-bottom">
+        @include('portail.app.card.seminars')
+        @include('portail.app.card.observatory')
+    </div>
 @endsection

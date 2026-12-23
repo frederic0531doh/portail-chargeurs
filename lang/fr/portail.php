@@ -1598,7 +1598,7 @@ return [
 
     // Carte du chargeur (App-CarteChargeur.dc.html, partie carte)
     'card' => [
-        'later' => 'Sections suivantes provisoires (données d’exemple) : SYSANEV, séminaires de formation et Observatoire seront ouverts avec leurs données.',
+        'later' => 'SYSANEV : section provisoire, ouverte dès que l’OIC aura choisi son mode d’intégration.',
         'visual' => [
             'eyebrow' => 'Carte du chargeur',
             'number' => 'N° :number',
@@ -1619,9 +1619,16 @@ return [
             'expired' => 'Votre carte est échue : elle n’est plus valable. Demandez son renouvellement.',
             'suspended' => 'Votre carte est suspendue par l’OIC : elle n’est plus valable et ne peut pas être renouvelée pour l’instant.',
             'renewal' => 'Votre demande de renouvellement est envoyée à l’OIC.',
+            'refused' => 'L’OIC a refusé votre demande de carte. Vous pouvez envoyer une nouvelle demande.',
         ],
         'reason' => 'Motif : :reason',
         'reason_missing' => 'Le motif n’a pas été communiqué : contactez l’OIC.',
+        'renewal_closed' => 'L’OIC a clos votre dernière demande de renouvellement. Vous pouvez en envoyer une nouvelle.',
+        'sysanev' => [
+            'eyebrow' => 'Simulation de coûts',
+            'title' => 'Anticipez le coût total de votre prochaine importation',
+            'text' => 'Prévision, évaluation des risques douaniers et simulation du coût total, depuis votre compte chargeur.',
+        ],
         'fields' => [
             'issued' => 'Émise le',
             'expires' => 'Échéance',
@@ -1644,6 +1651,7 @@ return [
         ],
         'actions' => [
             'request' => 'Demander la carte',
+            'request_again' => 'Envoyer une nouvelle demande',
             'renew' => 'Demander le renouvellement',
             'pay' => 'Payer en ligne',
             'pay_again' => 'Reprendre le paiement',
@@ -1667,6 +1675,79 @@ return [
             'requested' => 'Votre demande de carte est envoyée à l’OIC.',
             'renewal_requested' => 'Votre demande de renouvellement est envoyée à l’OIC.',
         ],
+    ],
+
+    // Séminaires de formation (App-CarteChargeur.dc.html, #seminaires)
+    'seminars' => [
+        'upcoming' => 'À venir',
+        'mine' => 'Mes inscriptions · :count',
+        'calendar_caption' => 'Calendrier des sessions de formation',
+        'mine_caption' => 'Inscriptions de votre structure',
+        'empty' => 'Aucune session programmée pour l’instant',
+        'empty_text' => 'Les prochaines sessions de l’OIC seront annoncées ici.',
+        'mine_empty' => 'Aucune inscription pour votre structure',
+        'mine_empty_text' => 'Inscrivez un participant depuis l’onglet « À venir ».',
+        'fee' => 'Tarif : :amount',
+        'fee_missing' => 'Tarif : [à fournir]',
+        'seats_left' => '{1} 1 place restante|[2,*] :count places restantes',
+        'seats_unlimited' => 'Places non limitées',
+        'full' => 'Complet',
+        'closed' => 'Inscriptions closes',
+        'cancelled' => 'Session annulée',
+        'registered' => '{1} Inscrit|[2,*] :count inscrits',
+        'register' => 'S’inscrire',
+        'participant' => 'Participant',
+        'actions' => 'Actions',
+        'to_pay' => 'Montant à payer : :amount',
+        'paid' => 'Paiement reçu.',
+        'awaiting_oic' => 'En attente de confirmation par l’OIC.',
+        'pay' => 'Payer en ligne',
+        'pay_again' => 'Reprendre le paiement',
+        'certificate' => 'Télécharger l’attestation',
+        'certificate_pending' => 'Attestation en cours de préparation.',
+        'cancel' => 'Annuler l’inscription',
+        'cancel_text' => 'La place est aussitôt libérée. Annulation possible en ligne jusqu’au :deadline.',
+        'cancel_confirm' => 'Confirmer l’annulation',
+        'cancel_until' => 'Annulation en ligne jusqu’au :deadline',
+        'cancel_closed' => 'Délai d’annulation en ligne passé : contactez l’OIC.',
+        'cancel_paid' => 'Inscription payée : son annulation se fait auprès de l’OIC.',
+        'form' => [
+            'title' => 'Inscrire un participant',
+            'session' => 'Session :',
+            'participant_name' => 'Nom du participant',
+            'participant_email' => 'E-mail du participant',
+            'participant_phone' => 'Téléphone du participant',
+            'email_help' => 'Une même adresse ne s’inscrit qu’une fois à une session.',
+            'phone_help' => 'Facultatif.',
+            'submit' => 'Confirmer l’inscription',
+            'close' => 'Fermer',
+        ],
+        'blocked' => [
+            'pending' => 'L’inscription aux séminaires s’ouvrira dès que l’OIC aura vérifié votre structure.',
+            'rejected' => 'L’OIC a refusé la vérification de votre structure : l’inscription aux séminaires est fermée. Contactez l’OIC.',
+            'suspended' => 'Votre structure est suspendue par l’OIC : aucune inscription n’est possible.',
+            'role' => 'Avec votre rôle, vous consultez le calendrier et les inscriptions. L’inscription d’un participant revient au titulaire ou à un gestionnaire de votre structure.',
+        ],
+        'flash' => [
+            'registered' => 'Inscription :reference enregistrée.',
+            'cancelled' => 'Inscription :reference annulée.',
+        ],
+        'errors' => [
+            'email' => 'Saisissez une adresse e-mail valide, comme nom@exemple.ci.',
+            'phone' => 'Saisissez un numéro de téléphone valide : chiffres, espaces et « + » seulement.',
+        ],
+    ],
+
+    // Observatoire des Transports et de la Logistique (App-CarteChargeur.dc.html, #observatoire)
+    'observatory' => [
+        'reserved' => 'Réservée aux chargeurs',
+        'download' => 'Télécharger le PDF',
+        'publications_empty' => 'Aucune publication pour l’instant',
+        'publications_empty_text' => 'Les bulletins et études de l’Observatoire paraîtront ici.',
+        'indicators' => 'Indicateurs clés du transport',
+        'indicators_text' => 'Tableaux mis à jour par l’Observatoire',
+        'indicators_empty' => 'Aucun indicateur publié pour l’instant.',
+        'source' => 'Source : :source',
     ],
 
     'table' => [

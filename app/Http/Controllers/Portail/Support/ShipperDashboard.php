@@ -9,6 +9,7 @@ use App\Models\ObservatoryPublication;
 use App\Models\Organization;
 use App\Models\SeminarSession;
 use App\Models\ShipperCard;
+use App\Models\User;
 use App\Support\DisplayDate;
 use App\Support\Shipper\Overview;
 use Carbon\CarbonInterface;
@@ -68,18 +69,18 @@ class ShipperDashboard
         return $this->overview->card();
     }
 
-    /** Prochaine session publiée ; une session publiée sans date passe après celles qui en ont une. */
+    /** Prochaine session publiée et non annulée ; une session sans date passe après celles qui en ont une. */
     public function nextSeminar(): ?SeminarSession
     {
-        return SeminarSession::query()->where('is_published', true)
+        return SeminarSession::query()->where('is_published', true)->whereNull('cancelled_at')
             ->where(fn (Builder $query) => $query->where('starts_at', '>=', now())->orWhereNull('starts_at'))
             ->orderByRaw('case when starts_at is null then 1 else 0 end')->orderBy('starts_at')->orderBy('id')->first();
     }
 
-    public function lastPublication(): ?ObservatoryPublication
+    /** Dernière publication de l'Observatoire lisible par cet utilisateur (publiée, parue, publique ou réservée). */
+    public function lastPublication(User $user): ?ObservatoryPublication
     {
-        return ObservatoryPublication::query()->where('is_public', true)->where('published_at', '<=', now())
-            ->latest('published_at')->latest('id')->first();
+        return ObservatoryPublication::query()->visibleTo($user)->latest('published_at')->latest('id')->first();
     }
 
     private function bscNote(): string

@@ -1596,7 +1596,7 @@ return [
 
     // Shipper card (App-CarteChargeur.dc.html, card section)
     'card' => [
-        'later' => 'Following sections are provisional (sample data): SYSANEV, training seminars and the Observatory will open with their data.',
+        'later' => 'SYSANEV: provisional section, opened once the OIC has chosen how it will be integrated.',
         'visual' => [
             'eyebrow' => 'Shipper card',
             'number' => 'No. :number',
@@ -1617,9 +1617,16 @@ return [
             'expired' => 'Your card has expired: it is no longer valid. Request its renewal.',
             'suspended' => 'Your card is suspended by the OIC: it is no longer valid and cannot be renewed for now.',
             'renewal' => 'Your renewal request has been sent to the OIC.',
+            'refused' => 'The OIC refused your card request. You can send a new request.',
         ],
         'reason' => 'Reason: :reason',
         'reason_missing' => 'No reason was given: contact the OIC.',
+        'renewal_closed' => 'The OIC closed your last renewal request. You can send a new one.',
+        'sysanev' => [
+            'eyebrow' => 'Cost simulation',
+            'title' => 'Anticipate the total cost of your next import',
+            'text' => 'Forecasting, customs risk assessment and total cost simulation, from your shipper account.',
+        ],
         'fields' => [
             'issued' => 'Issued on',
             'expires' => 'Expiry',
@@ -1642,6 +1649,7 @@ return [
         ],
         'actions' => [
             'request' => 'Request the card',
+            'request_again' => 'Send a new request',
             'renew' => 'Request renewal',
             'pay' => 'Pay online',
             'pay_again' => 'Resume payment',
@@ -1665,6 +1673,79 @@ return [
             'requested' => 'Your card request has been sent to the OIC.',
             'renewal_requested' => 'Your renewal request has been sent to the OIC.',
         ],
+    ],
+
+    // Training seminars (App-CarteChargeur.dc.html, #seminaires)
+    'seminars' => [
+        'upcoming' => 'Upcoming',
+        'mine' => 'My registrations · :count',
+        'calendar_caption' => 'Training session calendar',
+        'mine_caption' => 'Your organisation’s registrations',
+        'empty' => 'No session scheduled yet',
+        'empty_text' => 'The OIC’s next sessions will be announced here.',
+        'mine_empty' => 'No registration for your organisation',
+        'mine_empty_text' => 'Register a participant from the “Upcoming” tab.',
+        'fee' => 'Fee: :amount',
+        'fee_missing' => 'Fee: [à fournir]',
+        'seats_left' => '{1} 1 seat left|[2,*] :count seats left',
+        'seats_unlimited' => 'Unlimited seats',
+        'full' => 'Full',
+        'closed' => 'Registration closed',
+        'cancelled' => 'Session cancelled',
+        'registered' => '{1} Registered|[2,*] :count registered',
+        'register' => 'Register',
+        'participant' => 'Participant',
+        'actions' => 'Actions',
+        'to_pay' => 'Amount due: :amount',
+        'paid' => 'Payment received.',
+        'awaiting_oic' => 'Awaiting confirmation by the OIC.',
+        'pay' => 'Pay online',
+        'pay_again' => 'Resume payment',
+        'certificate' => 'Download the certificate',
+        'certificate_pending' => 'Certificate being prepared.',
+        'cancel' => 'Cancel the registration',
+        'cancel_text' => 'The seat is released at once. Online cancellation is possible until :deadline.',
+        'cancel_confirm' => 'Confirm cancellation',
+        'cancel_until' => 'Online cancellation until :deadline',
+        'cancel_closed' => 'The online cancellation deadline has passed: contact the OIC.',
+        'cancel_paid' => 'Paid registration: cancellation is handled by the OIC.',
+        'form' => [
+            'title' => 'Register a participant',
+            'session' => 'Session:',
+            'participant_name' => 'Participant’s name',
+            'participant_email' => 'Participant’s email',
+            'participant_phone' => 'Participant’s phone',
+            'email_help' => 'The same address can register only once for a session.',
+            'phone_help' => 'Optional.',
+            'submit' => 'Confirm registration',
+            'close' => 'Close',
+        ],
+        'blocked' => [
+            'pending' => 'Seminar registration will open once the OIC has verified your organisation.',
+            'rejected' => 'The OIC refused to verify your organisation: seminar registration is closed. Contact the OIC.',
+            'suspended' => 'Your organisation is suspended by the OIC: no registration is possible.',
+            'role' => 'With your role, you can view the calendar and registrations. Registering a participant is up to the owner or a manager of your organisation.',
+        ],
+        'flash' => [
+            'registered' => 'Registration :reference recorded.',
+            'cancelled' => 'Registration :reference cancelled.',
+        ],
+        'errors' => [
+            'email' => 'Enter a valid email address, such as name@example.ci.',
+            'phone' => 'Enter a valid phone number: digits, spaces and “+” only.',
+        ],
+    ],
+
+    // Transport and Logistics Observatory (App-CarteChargeur.dc.html, #observatoire)
+    'observatory' => [
+        'reserved' => 'Shippers only',
+        'download' => 'Download the PDF',
+        'publications_empty' => 'No publication yet',
+        'publications_empty_text' => 'The Observatory’s bulletins and studies will appear here.',
+        'indicators' => 'Key transport indicators',
+        'indicators_text' => 'Tables updated by the Observatory',
+        'indicators_empty' => 'No indicator published yet.',
+        'source' => 'Source: :source',
     ],
 
     'table' => [

@@ -119,6 +119,38 @@ test('carte suspendue : motif affiché, ni renouvellement ni PDF', function () {
     $this->post(CARD_URL.'/renouvellement', ($this->form)())->assertSessionHas('error');
 });
 
+test('demande refusée : motif affiché, sans numéro, QR code ni PDF, nouvelle demande possible', function () {
+    $card = cardAt(ShipperCardStatus::Refused, $this->organization, ['number' => null, 'qr_token' => null, 'issued_at' => null, 'expires_at' => null, 'refusal_reason' => 'Pièce RCCM illisible.']);
+
+    $this->get(CARD_URL)->assertOk()->assertSee('Demande refusée')->assertSee('N° attribué à l’émission')->assertSee('QR code à l’émission')
+        ->assertSee('L’OIC a refusé votre demande de carte.')->assertSee("Motif\u{00A0}: Pièce RCCM illisible.")
+        ->assertSee('action="'.CARD_URL.'/demande"', false)->assertSee('Envoyer une nouvelle demande')
+        ->assertDontSee('Télécharger (PDF)')->assertDontSee('Voir la page de vérification')->assertDontSee('src="data:image/svg+xml;base64,', false);
+
+    $this->post(CARD_URL.'/demande', ($this->form)())->assertRedirect(CARD_URL)->assertSessionHas('success');
+    expect($card->fresh())->status->toBe(ShipperCardStatus::Pending)->refusal_reason->toBeNull();
+    $this->get(CARD_URL)->assertDontSee('Pièce RCCM illisible.')->assertDontSee('Envoyer une nouvelle demande');
+});
+
+test('demande refusée : un membre « agent » lit le motif sans pouvoir redemander', function () {
+    cardAt(ShipperCardStatus::Refused, $this->organization, ['number' => null, 'qr_token' => null, 'refusal_reason' => 'Pièce RCCM illisible.']);
+    $this->actingAs(User::factory()->inOrganization($this->organization, OrganizationRole::Agent)->create());
+
+    $this->get(CARD_URL)->assertOk()->assertSee('Pièce RCCM illisible.')->assertDontSee('Envoyer une nouvelle demande')
+        ->assertSee('Avec votre rôle, vous consultez la carte.');
+    $this->post(CARD_URL.'/demande', ($this->form)())->assertForbidden();
+});
+
+test('renouvellement clos par l’OIC : motif affiché, nouveau renouvellement possible', function () {
+    cardAt(ShipperCardStatus::Expiring, $this->organization, ['expires_at' => ShipperCard::endOfDay('2027-02-15'), 'requested_at' => null, 'refusal_reason' => 'Demande faite en double.']);
+
+    $this->get(CARD_URL)->assertOk()->assertSee('À renouveler')->assertSee('L’OIC a clos votre dernière demande de renouvellement.')
+        ->assertSee("Motif\u{00A0}: Demande faite en double.")->assertSee('Demander le renouvellement');
+
+    $this->post(CARD_URL.'/renouvellement', ($this->form)())->assertRedirect(CARD_URL);
+    $this->get(CARD_URL)->assertDontSee('Demande faite en double.')->assertSee('Votre demande de renouvellement est envoyée à l’OIC.');
+});
+
 test('le titulaire demande le renouvellement, une seule fois', function () {
     $card = cardAt(ShipperCardStatus::Expiring, $this->organization, ['expires_at' => ShipperCard::endOfDay('2027-02-15')]);
 
