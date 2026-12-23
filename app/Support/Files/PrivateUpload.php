@@ -2,6 +2,7 @@
 
 namespace App\Support\Files;
 
+use App\Rules\PublicDocumentFile;
 use App\Rules\RealDocument;
 use Closure;
 use Illuminate\Http\UploadedFile;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
-/** Réception d'une pièce de chargeur : type lu dans le contenu, disque privé, chemin aléatoire, nom d'origine assaini. */
+/** Réception d'un fichier : type lu dans le contenu, disque privé, chemin aléatoire, nom d'origine assaini. */
 final class PrivateUpload
 {
     /** @return list<mixed> */
@@ -26,15 +27,16 @@ final class PrivateUpload
      * @template T
      *
      * @param  Closure(Closure(): array{path: string, original_name: string, mime_type: string, size: int}): T  $save
+     * @param  class-string<RealDocument|PublicDocumentFile>  $rule  règle qui a validé le fichier (types admis)
      * @return T
      */
-    public static function transaction(UploadedFile $file, string $folder, Closure $save): mixed
+    public static function transaction(UploadedFile $file, string $folder, Closure $save, string $rule = RealDocument::class): mixed
     {
         $path = null;
 
-        $store = function () use ($file, $folder, &$path): array {
-            $type = RealDocument::typeOf($file);
-            $extension = RealDocument::TYPES[$type][0];
+        $store = function () use ($file, $folder, $rule, &$path): array {
+            $type = $rule::typeOf($file);
+            $extension = $rule::TYPES[$type][0];
             $path = Storage::disk('private')->putFileAs($folder, $file, Str::uuid().'.'.$extension);
 
             return [

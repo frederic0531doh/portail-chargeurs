@@ -59,6 +59,12 @@ return [
         'max_document_kb' => 10240,
     ],
 
+    // Documents à télécharger (procédures, guides, formulaires, textes) : PDF, Word, Excel. Taille à confirmer par
+    // l'OIC ; `upload_max_filesize` et `post_max_size` de PHP doivent la permettre.
+    'documents' => [
+        'max_kb' => 20480,
+    ],
+
     'organization' => [
         'max_documents' => 20, // pièces de vérification, par structure
         'max_document_kb' => 10240,

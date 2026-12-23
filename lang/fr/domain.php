@@ -130,4 +130,6 @@ return [
     'notice_push_expired' => 'Cet avis est échu : il ne peut plus être envoyé en notification push.',
     'notice_push_already_sent' => 'Cet avis a déjà été envoyé en notification push. Pour une nouvelle annonce, créez un nouvel avis.',
     'notice_push_no_recipients' => 'Aucun chargeur ne correspond à ce ciblage : rien n’a été envoyé.',
+    'document_file_type' => 'Le fichier doit être un document PDF, Word (.doc, .docx) ou Excel (.xls, .xlsx) valide, sans macro, et son extension doit correspondre à son contenu.',
+    'document_file_missing' => 'Ce document n’a pas de fichier disponible : déposez-en un avant de le publier.',
 ];

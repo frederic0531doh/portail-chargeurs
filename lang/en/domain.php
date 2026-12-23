@@ -130,4 +130,6 @@ return [
     'notice_push_expired' => 'This notice has expired: it can no longer be sent as a push notification.',
     'notice_push_already_sent' => 'This notice has already been sent as a push notification. For a new announcement, create a new notice.',
     'notice_push_no_recipients' => 'No shipper matches this targeting: nothing was sent.',
+    'document_file_type' => 'The file must be a valid PDF, Word (.doc, .docx) or Excel (.xls, .xlsx) document, without macros, and its extension must match its content.',
+    'document_file_missing' => 'This document has no file available: upload one before publishing it.',
 ];
