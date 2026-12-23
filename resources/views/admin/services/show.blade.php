@@ -193,8 +193,9 @@
                                     <td class="whitespace-nowrap">
                                         @if ($document->path === null)
                                             <span class="badge badge-warning badge-outline badge-sm">Fichier à fournir</span>
-                                        @elseif ($document->is_published && $service->is_published)
-                                            <a class="link link-primary inline-flex items-center gap-1" href="{{ route('services.document', [$service, $document]) }}">
+                                        @elseif (($canReadDocument = auth()->user()->can('viewAny', App\Models\Document::class)) || $document->is_published)
+                                            {{-- Agent des documents : son téléchargement, publié ou non ; sinon l'adresse publique d'un document publié. --}}
+                                            <a class="link link-primary inline-flex items-center gap-1" href="{{ $canReadDocument ? route('admin.documents.download', $document) : route('documents.download', $document) }}">
                                                 <x-admin.icon name="download" class="size-4" />Télécharger<span class="sr-only"> {{ $document->title_fr }}</span>
                                             </a>
                                             @if ($size = ServiceSheet::size($document->size))<span class="text-sm text-base-content/70">({{ $size }})</span>@endif

@@ -5,14 +5,12 @@ namespace App\Support\Admin;
 use App\Enums\FieldRequestStatus;
 use App\Enums\FieldRequestType;
 use App\Enums\SeminarRegistrationStatus;
-use App\Enums\ShipperCardStatus;
 use App\Enums\TicketStatus;
 use App\Enums\VerificationStatus;
 use App\Models\BscRequest;
 use App\Models\FieldRequest;
 use App\Models\Organization;
 use App\Models\SeminarRegistration;
-use App\Models\ShipperCard;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\Cache;
 
@@ -47,7 +45,8 @@ class QueueCounts
 
         return [
             AdminModule::Organizations->value => Organization::query()->where('verification_status', VerificationStatus::Pending)->count(),
-            AdminModule::Cards->value => ShipperCard::query()->where('status', ShipperCardStatus::Pending)->count(),
+            // Premières demandes et renouvellements demandés (onglets « à traiter » de la file).
+            AdminModule::Cards->value => CardQueue::toProcess()->count(),
             AdminModule::Bsc->value => BscRequest::query()->whereIn('status', BscQueue::TO_INSTRUCT)->count(),
             AdminModule::Convoys->value => ConvoyAlertState::Pending->query()->count(),
             AdminModule::Parking->value => (int) ($field[FieldRequestType::Parking->value] ?? 0),

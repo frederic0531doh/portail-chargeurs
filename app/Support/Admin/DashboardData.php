@@ -30,7 +30,7 @@ class DashboardData
 
         foreach ([
             [AdminModule::Organizations, 'Comptes à vérifier', 'structures en attente de vérification'],
-            [AdminModule::Cards, 'Cartes à émettre', 'cartes du chargeur en attente'],
+            [AdminModule::Cards, 'Cartes à traiter', 'demandes et renouvellements de carte'],
             [AdminModule::Bsc, 'BSC à instruire', 'soumis ou en traitement'],
             [AdminModule::Seminars, 'Inscriptions à confirmer', 'séminaires de formation'],
             [AdminModule::Tickets, 'Tickets ouverts', 'reçus ou en cours'],

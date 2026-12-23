@@ -11,7 +11,7 @@
         <button type="button" class="{{ $class }}" data-dialog-open="action-{{ $action->key }}" aria-haspopup="dialog">{{ $action->label }}</button>
         <x-admin.confirm-modal :id="'action-'.$action->key" :title="$action->label" :action="$action->url" :style="$action->style"
             :submit="$action->label" :reason="$action->needsReason" :reason-hint="$action->reasonHint" :reason-help="$action->reasonHelp"
-            :warning="$action->warning" :fields="$action->fields" :key-name="$action->key" :dismiss="$action->dismiss">
+            :warning="$action->warning" :fields="$action->fields" :key-name="$action->key" :dismiss="$action->dismiss" :reason-max="$action->reasonMax">
             @if ($action->confirm)
                 <p>{{ $action->confirm }}</p>
             @endif

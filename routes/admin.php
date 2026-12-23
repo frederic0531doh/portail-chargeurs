@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\ServiceDocumentController;
 use App\Http\Controllers\Admin\ServiceFaqController;
 use App\Http\Controllers\Admin\ServiceRequirementController;
 use App\Http\Controllers\Admin\ServiceStepController;
+use App\Http\Controllers\Admin\ShipperCardController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TelemetryClientController;
 use App\Http\Controllers\Admin\WarehouseLotController;
@@ -42,6 +43,7 @@ use App\Models\FreightCapacity;
 use App\Models\FreightOffer;
 use App\Models\Notice;
 use App\Models\Service;
+use App\Models\ShipperCard;
 use App\Models\Vehicle;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Support\Facades\Route;
@@ -88,6 +90,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::post('/reactivation', [OrganizationController::class, 'reactivate'])->name('reactivate');
                     Route::post('/pieces/{document}/acceptation', [OrganizationController::class, 'acceptDocument'])->whereUuid('document')->name('documents.accept');
                     Route::post('/pieces/{document}/refus', [OrganizationController::class, 'rejectDocument'])->whereUuid('document')->name('documents.reject');
+                });
+            });
+
+            // Cartes du chargeur : émission, renouvellement, suspension, réactivation et PDF (App\Actions\ShipperCard).
+            Route::prefix('cartes')->name('cards.')->middleware(['can:admin.cards', Authorize::using('viewAny', ShipperCard::class)])->group(function () {
+                Route::get('/', [ShipperCardController::class, 'index'])->name('index');
+
+                Route::prefix('{card}')->whereUuid('card')->group(function () {
+                    Route::get('/', [ShipperCardController::class, 'show'])->name('show');
+                    Route::get('/pdf', [ShipperCardController::class, 'pdf'])->name('pdf');
+                    Route::post('/pdf', [ShipperCardController::class, 'regeneratePdf'])->name('pdf.regenerate');
+                    Route::post('/emission', [ShipperCardController::class, 'issue'])->name('issue');
+                    Route::post('/renouvellement', [ShipperCardController::class, 'renew'])->name('renew');
+                    Route::post('/suspension', [ShipperCardController::class, 'suspend'])->name('suspend');
+                    Route::post('/reactivation', [ShipperCardController::class, 'reactivate'])->name('reactivate');
                 });
             });
 

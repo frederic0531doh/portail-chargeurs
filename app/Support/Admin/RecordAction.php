@@ -29,6 +29,7 @@ final readonly class RecordAction
         /** @var array<string, mixed> */
         public array $formData = [],
         public string $dismiss = 'Annuler',
+        public int $reasonMax = 2000,
     ) {}
 
     /**
@@ -43,8 +44,10 @@ final readonly class RecordAction
      * @param  string|null  $reasonHelp  aide affichée sous le champ du motif
      * @param  string|null  $warning  avertissement mis en valeur dans la confirmation
      * @param  array<string, string>  $fields  champs cachés envoyés avec la décision
-     * @param  string|null  $form  vue des champs propres à cette action, ajoutés dans la modale ; elle reçoit `action`
+     * @param  string|null  $form  vue des champs propres à cette action, ajoutés dans la modale ; elle reçoit `action` et `formData`
+     * @param  array<string, mixed>  $formData
      * @param  string  $dismiss  bouton qui ferme la modale, à changer si la décision est elle-même une annulation
+     * @param  int  $reasonMax  longueur maximale du motif, celle de la règle de l'action métier
      */
     public static function transition(
         string $key,
@@ -62,14 +65,16 @@ final readonly class RecordAction
         ?string $warning = null,
         array $fields = [],
         ?string $form = null,
+        array $formData = [],
         string $dismiss = 'Annuler',
+        int $reasonMax = 2000,
     ): self {
         $current = $record->currentStatus();
         $available = $current->canTransitionTo($to)
             && ($from === [] || in_array($current, $from, true))
             && Gate::allows($ability, $record);
 
-        return new self($key, $label, $url, $style, $reason, $confirm, $available, $reasonHint, $reasonHelp, $warning, $fields, $form, dismiss: $dismiss);
+        return new self($key, $label, $url, $style, $reason, $confirm, $available, $reasonHint, $reasonHelp, $warning, $fields, $form, $formData, $dismiss, $reasonMax);
     }
 
     /**
